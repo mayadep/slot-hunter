@@ -76,6 +76,7 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
       if (s.spinsUsed >= 1 && a.swapsLeft > 0) {
         for (let i = 0; i < 9; i++) {
           for (let j = i + 1; j < 9; j++) {
+            if (!(j === i + 3 || (j === i + 1 && i % 3 !== 2))) continue; // 상하좌우 인접 칸만
             const x = s.board[i];
             const y = s.board[j];
             if ((x || y) && !(x && y && x.unit === y.unit && x.level === y.level)) out.push({ type: 'swap', a: i, b: j });
@@ -96,6 +97,9 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
         const i = Number((action as { a?: unknown }).a);
         const j = Number((action as { b?: unknown }).b);
         if (a.swapsLeft <= 0 || s.spinsUsed < 1 || !(i >= 0 && i < 9 && j >= 0 && j < 9) || i === j) throw new Error('invalid swap');
+        const lo = Math.min(i, j);
+        const hi = Math.max(i, j);
+        if (!(hi === lo + 3 || (hi === lo + 1 && lo % 3 !== 2))) throw new Error('invalid swap: not adjacent');
         const tmp = s.board[i] ?? null;
         s.board[i] = s.board[j] ?? null;
         s.board[j] = tmp;
