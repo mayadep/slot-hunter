@@ -129,3 +129,10 @@
 - 변경: src/systems/agency.ts protectLevel 2→1
 - 결과(시드 777, 비공식): greedy .197→.220(밴드 진입), random .053→.023(밴드 내), optimal(40런) .200→.300, dry p90 11 유지. test 50 pass / lint / build 통과
 - 다음: optimal 격차(.3 vs .6) 지속 개선 — protectLevel 0(보호 해제) 또는 홀드 가치 구조, dry p90 진단, 공식 측정(scale 1)
+- 참고: protectLevel 1 은 사실상 "배치된 유닛은 절대 교체되지 않음"(레벨≥1). protectLevel 0 은 동일 동작이라 무의미
+
+## #1.14 | Phase 1 | 튜닝 | 롤백
+- 진단: optimal .300 (목표 .6~.8). 홀드가 이제 의미를 가지므로 홀드 횟수 증가가 효과를 낸다는 가설
+- 변경(롤백됨): holdsPerWave 2→3
+- 결과(시드 777): greedy .220→.230, random .023→.030, optimal(40런) .300→.250 → optimal 개선 없음, 롤백
+- 다음: 홀드 횟수 노브는 무효. 교체 불가 규칙 하에서 결정 영향력(잭팟 지정, 홀드 선택) 진단 / dry p90 11 진단
