@@ -151,3 +151,10 @@
 - 결과: dry p90 11→7 로 줄었으나 greedy .220→.160 (밴드 .20 미만 이탈), avgWaves 21.6→17.7 → 롤백
 - 판정: dry 는 스핀 수 노브로는 승률과 맞교환. 원인은 포화 후 불일치 심볼이 보호 유닛 위에서 무효가 되는 구조. dry p90 2회 연속 기각 → 1회 더 기각 시 냉각
 - 다음: 포화 후 스핀이 의미를 갖는 구조 가설 1개 (아군 전력 상승이므로 random 상한 .05 확인)
+
+## #1.17 | Phase 1 | 진단+튜닝 | 롤백
+- 진단(공식 측정, 시드 20261202): random .039 / greedy .241 / optimal(300) .260 / dry p90 11 / decision_spread.meaningless .0049(목표 ≥.02) / top_build_share .359 / skill delta .124 / power_threat 0. 하드조건 전부 통과
+- 가설: gaugeMax 3→2 로 잭팟을 자주 주면 잭팟 지정이 의미 있는 결정이 되어 optimal 이 오른다
+- 변경(롤백됨): agency.ts gaugeMax 3→2
+- 결과(시드 777): random .023→.017, greedy .220→.233, optimal(40) .300→.275 → optimal 개선 없음, 롤백
+- 다음: 파라미터 노브는 소진. protectLevel=1(교체 불가)이 결정 여지를 없앰 — 교체/이동을 결정으로 만드는 구조 변경 필요, 아니면 W-1 유지
