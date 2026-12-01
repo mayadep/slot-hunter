@@ -54,10 +54,16 @@ export function currentWavePlan(game: Game, s: RunState): WavePlan {
 
 // ---------------- 행동 ----------------
 
+export function spinLimit(game: Game, s: RunState): number {
+  let n = game.db.rules.spinsPerWave;
+  for (const sys of activeSystems(game.systems, s)) n += sys.extraSpins?.(game.db, s) ?? 0;
+  return n;
+}
+
 export function legalActions(game: Game, s: RunState): Action[] {
   if (s.phase !== 'prep') return [];
   const base: Action[] = [];
-  if (s.spinsUsed < game.db.rules.spinsPerWave) base.push({ type: 'spin' });
+  if (s.spinsUsed < spinLimit(game, s)) base.push({ type: 'spin' });
   // 웨이브마다 최소 1회 스핀은 필수 (슬롯 = 진형 원칙)
   if (s.spinsUsed >= 1) base.push({ type: 'fight' });
   let actions = base;
@@ -70,7 +76,7 @@ export function legalActions(game: Game, s: RunState): Action[] {
 export function step(game: Game, s: RunState, a: Action): void {
   if (s.phase !== 'prep') throw new Error(`step: run is ${s.phase}`);
   if (a.type === 'spin') {
-    doSpin(game, s);
+    doSpin(game, s, a);
     return;
   }
   if (a.type === 'fight') {
@@ -85,14 +91,14 @@ export function step(game: Game, s: RunState, a: Action): void {
   throw new Error(`step: unknown action ${a.type}`);
 }
 
-export function doSpin(game: Game, s: RunState): SpinResult {
+export function doSpin(game: Game, s: RunState, request: Action = { type: 'spin' }): SpinResult {
   const systems = activeSystems(game.systems, s);
-  const ctx: SpinContext = { held: [false, false, false] };
+  const ctx: SpinContext = { held: [false, false, false], request, protectLevel: Infinity };
   // 첫 스핀에서는 홀드 불가 (이전 결과가 없음)
   for (const sys of systems) sys.beforeSpin?.(game.db, s, ctx);
   if (s.spinsUsed === 0 || !s.lastSpin) ctx.held = [false, false, false];
   const { stops, symbols } = rollReels(game.db, s.rng.slot, s.lastSpin?.stops ?? null, ctx.held);
-  const result = applySpin(game.db, s.board, stops, symbols, ctx.held);
+  const result = applySpin(game.db, s.board, stops, symbols, ctx.held, ctx.protectLevel);
   s.lastSpin = result;
   s.spinsUsed++;
   s.stats.spins.push({ wave: s.wave, gain: result.gain });
@@ -194,7 +200,7 @@ export function observe(game: Game, s: RunState): Observation {
     lives: s.lives,
     board: s.board.map((c) => (c ? { ...c } : null)),
     spinsUsed: s.spinsUsed,
-    spinsPerWave: game.db.rules.spinsPerWave,
+    spinsPerWave: spinLimit(game, s),
     lastSpin: s.lastSpin ? structuredClone(s.lastSpin) : null,
     nextWave: { index: plan.index, boss: plan.boss, enemies, bossNext },
     sys,

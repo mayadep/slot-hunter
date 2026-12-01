@@ -5,6 +5,10 @@ import type { Action, BattleState, ContentDB, RunState, SpinResult, WaveRecord }
 export interface SpinContext {
   /** true 인 릴은 이번 스핀에서 굴리지 않고 유지 */
   held: [boolean, boolean, boolean];
+  /** 이번 스핀을 요청한 행동 (시스템이 추가 필드를 읽는다. 예: 홀드 마스크) */
+  request: Action;
+  /** 이 레벨 이상 유닛은 다른 심볼로 교체되지 않는다 (기본 Infinity = 항상 교체) */
+  protectLevel: number;
 }
 
 export interface GameSystem {
@@ -17,6 +21,8 @@ export interface GameSystem {
   legalActions?(db: ContentDB, state: RunState, actions: Action[]): Action[];
   /** 시스템 소유 행동 처리. 처리했으면 true */
   applyAction?(db: ContentDB, state: RunState, action: Action): boolean;
+  /** 웨이브당 추가 스핀 수 (합산) */
+  extraSpins?(db: ContentDB, state: RunState): number;
   beforeSpin?(db: ContentDB, state: RunState, ctx: SpinContext): void;
   afterSpin?(db: ContentDB, state: RunState, result: SpinResult): void;
   onWaveStart?(db: ContentDB, state: RunState, battle: BattleState): void;

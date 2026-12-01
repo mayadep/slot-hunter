@@ -15,3 +15,14 @@
 - AI 결정: 태그 cp-0 생성, Phase 1 로 진행
 - 상태: 열림
 
+### [Q-3] 2026-12-02 | 결정 | S2_agency 투입 + 교체 보호 규칙
+- 상황: S2 투입 후에도 승률 0% (교체가 레벨을 지움)
+- AI 결정: agency 켜진 상태에서 Lv2+ 유닛은 다른 심볼로 교체되지 않음 (params.protectLevel). 근거: greedy 0→17%, 스탯 변경 없이 구조 변경
+- 되돌리려면: AGENCY_PARAMS.protectLevel = Infinity (src/systems/agency.ts) 또는 flag -sys.agency
+- 상태: 열림
+
+### [Q-4] 2026-12-02 | 경고 | optimal 봇 측정 비용 과다
+- 상황: 홀드 변형(최대 8) + 잭팟 선택지(54)로 optimal 런당 약 115초. scale 1(300런) 공식 측정은 수 시간
+- AI 결정: 다음 배치에서 잭팟 선택지 가지치기 / 봇 예산 조정 (평가기는 수정 불가이므로 bots 쪽만)
+- 상태: 열림
+

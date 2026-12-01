@@ -74,7 +74,7 @@ export function findLines(db: ContentDB, symbols: readonly SymbolId[]): LineMatc
  * - 빈칸 심볼(blank): 변화 없음
  * - 빈 칸에 유닛 심볼: 배치 (Lv1)
  * - 같은 유닛 위: 레벨업(스택)
- * - 다른 유닛 위: 교체 (Lv1)
+ * - 다른 유닛 위: 교체 (Lv1). 단 protectLevel 이상인 유닛은 교체되지 않는다 (시스템이 지정)
  * - held 릴의 칸은 적용하지 않는다 (홀드 = 그 열을 지킨다)
  * - 라인 매치: 라인의 유닛 +1 레벨
  */
@@ -84,6 +84,7 @@ export function applySpin(
   stops: [number, number, number],
   symbols: SymbolId[],
   held: [boolean, boolean, boolean],
+  protectLevel = Infinity,
 ): SpinResult {
   const maxLv = db.rules.maxLevel;
   let placed = 0;
@@ -103,7 +104,7 @@ export function applySpin(
         cell.level++;
         leveled++;
       }
-    } else {
+    } else if (cell.level < protectLevel) {
       board[i] = { unit: sym.unit, level: 1 };
       replaced++;
     }

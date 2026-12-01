@@ -35,3 +35,10 @@
 - 한계 기록: S1 은 플레이어 결정이 없어 3봇 결과가 사실상 동일 → skill_gap/decision_spread 는 S2 이후 의미
 - 조치: 잠금 파일 생성 (7e40035). 이후 평가기 수정 금지
 - 다음: Phase 1 — S2_agency (홀드/리스핀 + 잭팟 게이지 + 이자), flag sys.agency
+
+## #1.1 | Phase 1 | 투입 | 채택
+- 변경: S2_agency (src/systems/agency.ts, flag sys.agency). core 훅 3개 추가: extraSpins / SpinContext.request / SpinContext.protectLevel (flag off 해시 동일 테스트 포함). 웨이브당 스핀 4회(첫 스핀 무료, 이후 비용 1·2·3), 릴 홀드(웨이브당 2회), 소득 3 + 이자(4골드당 1, 상한 3), 잭팟 게이지(무소득 3회 → 칸·유닛 지정)
+- 진단: 투입 직후 전 봇 승률 0%, 보스(웨이브 10)에서 전멸. Lv3 풀 진형이면 보스 격파 가능 → 병목은 "교체로 레벨이 사라짐"
+- 가설→변경: agency 상태에서 Lv2+ 유닛은 다른 심볼로 교체되지 않음 (protectLevel=2). 골드/홀드 상향만으로는 0%, 이 규칙으로 greedy 0→17%
+- 결과(scale 0.2, 비공식): 승률 random 0.022 / greedy 0.147 / optimal 0.183, run_minutes 중앙값 24.65(통과), early_death 0(통과), pressure band 통과. 미달: greedy·optimal 승률, dry_streak_p90 27, skill_winrate_delta 0.19, top_build_share 0.266, decision_spread 0.0096, PTR
+- 다음: 공식 측정(scale 1). dry_streak(보호가 만든 무소득 스핀), optimal 봇이 홀드/잭팟을 못 살림 → 결정 의미 부여, optimal 승률 상향
