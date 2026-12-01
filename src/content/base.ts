@@ -92,7 +92,7 @@ export const baseContent: ContentDB = {
     wavesPerAct: 10,
     lives: 20,
     maxLevel: 7,
-    levelScale: 0.5,
+    levelScale: 0.55,
     spinsPerWave: 1,
     ticksPerSecond: 20,
     maxTicksPerWave: 2400,

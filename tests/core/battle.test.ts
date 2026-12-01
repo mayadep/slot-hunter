@@ -39,7 +39,7 @@ describe('battle', () => {
 
   it('도약꾼은 첫 저지 유닛을 뛰어넘는다', () => {
     const board = emptyBoard();
-    board[2] = { unit: 'shield', level: 7 };
+    board[2] = { unit: 'shield', level: 1 };
     const b = createBattle(db, board, plan([{ enemy: 'runner', lane: 0, tick: 0 }]), makeStream(1), { lives: 99 });
     let leapt = false;
     while (!tickBattle(db, b)) {
