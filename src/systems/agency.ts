@@ -24,7 +24,7 @@ export const AGENCY_PARAMS: AgencyParams = {
   interestPer: 4,
   interestCap: 3,
   gaugeMax: 3,
-  protectLevel: 2,
+  protectLevel: 1,
 };
 
 export interface AgencyState {

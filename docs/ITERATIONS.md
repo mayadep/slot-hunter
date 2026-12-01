@@ -122,3 +122,10 @@
 - 결과: 홀드 끔 → .220, dry p90 9 (오히려 개선) / 잭팟 끔 → .190, dry p90 13. 홀드는 승률 기여 없음, 잭팟 ≈ +.007(노이즈)
 - 판정: 홀드/잭팟이 결정으로서 무의미 → W-1(optimal 격차)의 원인. 파라미터가 아니라 홀드가 유의미해지는 구조 필요 (protectLevel 이 홀드 가치를 먹을 가능성)
 - 다음: protectLevel 2→1 + 홀드 조합 가설(한 변경), 공식 측정(scale 1)
+
+## #1.13 | Phase 1 | 튜닝(구조) | 채택
+- 진단: 홀드가 승률에 기여 없음(#1.12). protectLevel 2 가 홀드로 지킬 가치를 먹는다는 가설. optimal .200 / greedy .197 / random .053
+- 가설: protectLevel 2→1 이면 레벨 보호가 줄어 홀드·교체 결정이 의미를 갖고 optimal 이 오른다
+- 변경: src/systems/agency.ts protectLevel 2→1
+- 결과(시드 777, 비공식): greedy .197→.220(밴드 진입), random .053→.023(밴드 내), optimal(40런) .200→.300, dry p90 11 유지. test 50 pass / lint / build 통과
+- 다음: optimal 격차(.3 vs .6) 지속 개선 — protectLevel 0(보호 해제) 또는 홀드 가치 구조, dry p90 진단, 공식 측정(scale 1)
