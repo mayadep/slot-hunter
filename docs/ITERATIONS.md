@@ -173,3 +173,11 @@
 - 변경(롤백됨): agency.ts swapCost 1, 재시도 2
 - 결과(시드 777): cost1 greedy .407 / random .010 / optimal(40) .650; cost2 greedy .417. 골드 비용은 greedy 에 영향 거의 없음 → 롤백
 - 다음: swap 비용 노브 소진. swap 횟수 제한(격웨이브) 또는 swap 가능 조건(Lv) 가설
+
+## #1.20 | Phase 1 | 튜닝 | 롤백
+- 진단: swap 채택 후 greedy .423 (상한 .35 초과)
+- 가설: swap 을 격웨이브(짝수 웨이브만)로 제한하면 greedy 가 .35 이하로 내려간다
+- 변경(롤백됨): agency.ts swap 가능 조건에 `s.wave % 2 === 0`
+- 결과(시드 777, 300런): greedy .423→.433 (개선 없음) → 롤백
+- 판정: swap 빈도/비용 노브는 greedy 에 무효 (#1.19~1.20). swap 자체 구조(이동 제약)로 접근 필요
+- 다음: swap 을 인접 칸 한정으로 제한 (한 변경)
