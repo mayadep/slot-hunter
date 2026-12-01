@@ -25,3 +25,13 @@
 
 ## #0.5 | Phase 0 | 구축 | 채택
 - 변경: tests/determinism.test.ts — 같은 시드 30개 해시 일치, 롤아웃 복제 무변형 + 재현성, 롤아웃은 실제 미래와 다른 시드
+
+## #0.6 | Phase 0 | 구축 | 채택
+- 변경: bots 3종, sim 러너(worker_threads, RunRecord v1), eval(메트릭+판정+md/json), render 최소 화면 + 스모크 테스트
+- 공식 베이스라인(reports/eval-phase0-baseline): 절대조건 PASS, 3봇 승률 0% (S1 단독 순수 운), 런당 2.6ms, build 성공
+
+## #0.7 | Phase 0 | 평가기 자가 감사 + 잠금 | 채택
+- 감사: 픽스처 단위 테스트(PTR·빌드 다양성 추가), 동일 시드 2회 측정 일치(audit-a/b), 시드·규모 변경 시 안정(audit-c), METRICS.md 작성
+- 한계 기록: S1 은 플레이어 결정이 없어 3봇 결과가 사실상 동일 → skill_gap/decision_spread 는 S2 이후 의미
+- 조치: 잠금 파일 생성 (7e40035). 이후 평가기 수정 금지
+- 다음: Phase 1 — S2_agency (홀드/리스핀 + 잭팟 게이지 + 이자), flag sys.agency
