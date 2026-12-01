@@ -166,3 +166,10 @@
 - 결과(시드 777, 비공식): optimal(40) .300→.625(밴드 진입), greedy .220→.423(상한 .35 초과), random .023→.007. test 50 pass / lint / build 통과
 - 판정: optimal 밴드 진입 + random 유지, greedy 상한 초과는 다음 반복 대상. 채택
 - 다음: greedy .423 을 .35 이하로(단, optimal 유지) — swap 비용(골드) 가설. 공식 측정(scale 1)은 시간상 다음 배치
+
+## #1.19 | Phase 1 | 튜닝 | 롤백
+- 진단: swap 채택 후 greedy .423 (상한 .35 초과)
+- 가설: swap 에 골드 비용을 붙이면 greedy 가 swap 을 덜 써서 .35 이하로 내려간다
+- 변경(롤백됨): agency.ts swapCost 1, 재시도 2
+- 결과(시드 777): cost1 greedy .407 / random .010 / optimal(40) .650; cost2 greedy .417. 골드 비용은 greedy 에 영향 거의 없음 → 롤백
+- 다음: swap 비용 노브 소진. swap 횟수 제한(격웨이브) 또는 swap 가능 조건(Lv) 가설
