@@ -42,3 +42,10 @@
 - 가설→변경: agency 상태에서 Lv2+ 유닛은 다른 심볼로 교체되지 않음 (protectLevel=2). 골드/홀드 상향만으로는 0%, 이 규칙으로 greedy 0→17%
 - 결과(scale 0.2, 비공식): 승률 random 0.022 / greedy 0.147 / optimal 0.183, run_minutes 중앙값 24.65(통과), early_death 0(통과), pressure band 통과. 미달: greedy·optimal 승률, dry_streak_p90 27, skill_winrate_delta 0.19, top_build_share 0.266, decision_spread 0.0096, PTR
 - 다음: 공식 측정(scale 1). dry_streak(보호가 만든 무소득 스핀), optimal 봇이 홀드/잭팟을 못 살림 → 결정 의미 부여, optimal 승률 상향
+
+## #1.2 | Phase 1 | 튜닝(봇 비용) | 채택
+- 진단: optimal 봇 런당 ~115초 (홀드 변형 + 잭팟 54선택지 전부 롤아웃) → 공식 측정(300런) 불가능 수준 (Q-4)
+- 가설: 선택지를 즉시 점수 상위 8개로 가지치기해도 optimal 승률은 유지되고 비용은 크게 준다
+- 변경: src/bots/bots.ts — OptimalOptions.maxCandidates(기본 8), prune(): 전투 시작·무홀드 스핀은 유지, 나머지는 즉시 점수 상위만 롤아웃. 게임 규칙/평가기 무변경
+- 결과: 런당 ~115s → ~70s (40런, 전체 387s, 300런 ≈ 50분 추정). 승률 .125(40런, n 작아 .183 과 통계적 구분 불가), 평균 도달 웨이브 20.65. test 50 pass, tsc 통과
+- 다음: 공식 측정(scale 1), dry_streak(p90 27) 진단 — 보호가 만든 무소득 스핀 완화
