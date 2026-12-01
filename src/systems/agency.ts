@@ -65,6 +65,10 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
         }
         out.unshift(...spins);
       }
+      // 진형이 전부 Lv4+ 이면 첫 스핀을 건너뛰고 바로 전투 가능 (포화 후 무의미한 스핀 제거)
+      if (s.spinsUsed === 0 && s.board.every((c) => c !== null && c.level >= 4) && !out.some((x) => x.type === 'fight')) {
+        out.push({ type: 'fight' });
+      }
       // 잭팟: 게이지가 차면 칸 1개와 유닛 1종을 지정
       if (a.gauge >= p.gaugeMax) {
         for (let cell = 0; cell < 9; cell++) {
