@@ -8,7 +8,7 @@ const nondeterministic = [
 ];
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'reports/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'reports/**', '.claude/**', 'scripts/**', 'scratch/**', 'logs/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { runBatch } from './batch';
-import { parseFlags } from './setup';
+import { contentStats, parseFlags } from './setup';
 import { RECORD_SCHEMA } from './record';
 
 function parseArgs(argv: string[]): Record<string, string> {
@@ -60,7 +60,10 @@ async function main(): Promise<void> {
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(
     out,
-    JSON.stringify({ meta: { schema: RECORD_SCHEMA, bot, runs, baseSeed, flags, botParams: botParams ?? {}, elapsedMs: elapsed }, records }),
+    JSON.stringify({
+      meta: { schema: RECORD_SCHEMA, bot, runs, baseSeed, flags, botParams: botParams ?? {}, elapsedMs: elapsed, content: contentStats(flags) },
+      records,
+    }),
   );
   const wins = records.filter((r) => r.won).length;
   const crashes = records.filter((r) => r.crashed).length;

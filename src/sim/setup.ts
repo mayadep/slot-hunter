@@ -10,6 +10,25 @@ export function makeGame(systems: readonly GameSystem[] = ALL_SYSTEMS): Game {
   return createGame(baseContent, systems);
 }
 
+/** 복잡도 예산 판정용 콘텐츠 규모 (eval 이 meta.content 로 읽는다) */
+export interface ContentStats {
+  unitTypes: number;
+  enemyBehaviors: number;
+  items: number;
+  activeSystems: number;
+}
+
+export function contentStats(flags: Record<string, boolean>, systems: readonly GameSystem[] = ALL_SYSTEMS): ContentStats {
+  const behaviors = new Set(Object.values(baseContent.enemies).map((e) => e.behavior));
+  return {
+    unitTypes: Object.keys(baseContent.units).length,
+    enemyBehaviors: behaviors.size,
+    items: 0, // S4 투입 시 아이템 수로 갱신
+    // S1_base(flag base) 도 로드맵 시스템 1개로 센다
+    activeSystems: (flags.base ? 1 : 0) + systems.filter((s) => flags[s.flag] === true).length,
+  };
+}
+
 /** "a,b,-c" → {a:true,b:true,c:false} 를 기본값 위에 덮어쓴다 */
 export function parseFlags(spec: string | undefined): Record<string, boolean> {
   const flags = { ...DEFAULT_FLAGS };
