@@ -1,0 +1,72 @@
+# system-roadmap.yaml — 사람 소유. AI 수정 금지.
+# 시스템은 이 순서대로만 투입한다. 새 시스템 아이디어는 리포트의 "제안"에만 적는다.
+
+systems:
+  - id: S1_base
+    name: 기본 슬롯 + 자동 전투
+    phase: 0
+    purpose: 베이스라인. 순수 운 상태에서 하네스/메트릭 검증
+    scope:
+      - 3x3 슬롯, 웨이브마다 1회 스핀, 결과 = 진형
+      - 4역할 유닛, 행동이 다른 적 3~4종, 보스 1종
+    flag: base (항상 on)
+
+  - id: S2_agency
+    name: 홀드/리스핀 + 잭팟 게이지 + 이자 경제
+    phase: 1
+    purpose: 출력 랜덤 → 입력 랜덤 전환. 기존 게임 불만(운 의존, 긴 공백, 경제 무의미) 해결
+    scope:
+      - 웨이브당 스핀 N회, 릴(열) 홀드 가능, 홀드 횟수 제한
+      - 같은 심볼이 같은 칸에 떨어지면 레벨업(스택)
+      - 스핀 비용 웨이브마다 초기화, 보유 골드 이자(상한)
+      - 잭팟 게이지: 무소득 스핀이 충전, 가득 차면 1칸 심볼 지정
+    expected_effect: [skill_gap 증가, early_death_rate 감소, dry_streak 감소]
+    flag: sys.agency
+
+  - id: S3_synergy
+    name: 캐릭터 조합 시너지
+    phase: 2
+    purpose: 진형 결정에 깊이 부여. 인접/라인 배치가 의미를 갖게
+    scope:
+      - 종족/클래스 태그, 인접(상하좌우) 시너지, 라인(가로/세로/대각) 시너지
+      - 시너지는 행동을 바꾸는 효과 우선 (스탯 % 상승만으로 구성 금지)
+    expected_effect: [build_entropy 증가, decision_spread 적정화]
+    flag: sys.synergy
+
+  - id: S4_rule_items
+    name: 규칙을 바꾸는 아이템
+    phase: 3
+    purpose: 빌드 정체성. 슬롯 규칙 자체를 비트는 아이템
+    scope:
+      - 상점, 아이템 슬롯 제한
+      - 예: 가운데 칸 와일드 / 대각선 라인 인정 / 꽝 심볼 폭탄화 / 특정 릴 확률 편집
+      - 순수 스탯 아이템은 전체의 30% 이하
+    expected_effect: [build_entropy 증가, top_build_share 감소]
+    flag: sys.items
+
+  - id: S5_evolution
+    name: 전직/진화 (분기형)
+    phase: 4
+    purpose: 중후반 선택의 의미 유지 (중반 이후 decision_spread 하락 대응)
+    scope:
+      - 일정 레벨 도달 시 2~3갈래 분기, 분기마다 행동이 달라짐
+      - 보스 예고 + 약점 태그와 연동 (대비 수단)
+    expected_effect: [중후반 decision_spread 회복, skill_gap 증가]
+    flag: sys.evolution
+
+  - id: S6_meta
+    name: 메타스킬 (영구 성장)
+    phase: 5
+    purpose: 런 간 동기 부여
+    scope:
+      - 영구 성장은 선택지 해금만 (새 심볼, 새 시작 옵션, 새 아이템 풀)
+      - 영구 스탯 상승 금지
+      - 평가 시 메타 0단계 / 중간 / 최대 상태를 각각 따로 측정, 모두 target_band 만족해야 함
+    expected_effect: [메타 단계별 승률 편차가 band 내 유지]
+    flag: sys.meta
+
+difficulty_modes:   # 모든 Phase 완료 후. 규칙 변경형만 허용
+  rule: "고난이도는 수치 배수 금지. 심볼 금지, 적 신규 행동, 홀드 제한 등 규칙 변경으로만"
+
+endless:
+  rule: "최종 보스 처치 후 엔드리스 이어가기. S6 이후 구현"

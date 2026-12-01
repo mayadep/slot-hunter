@@ -1,0 +1,29 @@
+#!/bin/sh
+# 무인 루프 2차 방어선: spec/ 와 잠긴 eval/ 의 변경이 커밋되는 것을 막는다.
+# 사람이 직접 spec/eval 을 바꿀 때는: SLOT_HUMAN=1 git commit ...
+
+if [ "$SLOT_HUMAN" = "1" ]; then
+  exit 0
+fi
+
+staged=$(git diff --cached --name-only)
+
+echo "$staged" | grep -q '^spec/' && {
+  echo "[pre-commit] 차단: spec/ 는 사람 소유. (사람이면 SLOT_HUMAN=1 git commit)" >&2
+  exit 1
+}
+
+# HEAD 기준으로 eval 이 잠겨 있으면 eval/ 변경 금지 (.locked 를 처음 추가하는 커밋은 허용)
+if git cat-file -e HEAD:eval/.locked 2>/dev/null; then
+  echo "$staged" | grep -q '^eval/' && {
+    echo "[pre-commit] 차단: eval/ 은 자가 잠금됨. docs/WAIVERS.md 에 기록하고 계속 진행할 것." >&2
+    exit 1
+  }
+fi
+
+echo "$staged" | grep -qE '^(\.claude/settings\.json|\.claude/hooks/|scripts/git-hooks/|scripts/autoloop\.ps1)' && {
+  echo "[pre-commit] 차단: 보호 장치 파일. (사람이면 SLOT_HUMAN=1 git commit)" >&2
+  exit 1
+}
+
+exit 0

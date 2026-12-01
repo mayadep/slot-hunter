@@ -1,0 +1,71 @@
+# target-spec.yaml — 사람 소유. AI 수정 금지.
+# 목표는 "최대화"가 아니라 "범위"다. 범위 밖이면 위반.
+
+version: 1
+
+sim:
+  runs_per_bot:          # 측정 1회당 런 수
+    random: 2000
+    greedy: 2000
+    optimal: 300         # 비용이 크므로 적게. 판정 시 신뢰구간 함께 보고
+  seed_set: fixed        # 비교용 고정 시드 세트 사용 (반복 간 공정성)
+  ticks_per_second: 20
+  play_seconds_per_spin_phase: 20   # 실제 플레이 시간 환산용 가정치
+
+hard_constraints:        # 하나라도 어기면 무조건 기각
+  determinism: true      # 같은 시드 = 같은 결과 해시
+  crash: 0
+  infinite_loop: 0       # 웨이브당 최대 틱 초과 = 무한루프로 간주
+  max_ticks_per_wave: 2400
+  run_minutes_max: 45
+  magnitude_max: 1000000 # 런 중 어떤 수치도 이 값을 넘으면 기각 (인플레이션 방지)
+  regression_tests: all_pass
+  perf_random_bot_ms_per_run_max: 50
+
+target_band:             # 시스템 투입 후 도달해야 하는 범위
+  winrate:
+    random:  [0.00, 0.05]
+    greedy:  [0.20, 0.35]
+    optimal: [0.60, 0.80]
+  run_minutes_median: [20, 35]
+  power_threat_ratio: [0.8, 1.25]    # 보스 웨이브는 예외 허용 [0.6, 1.0]
+  skill_winrate_delta: [-0.06, 0.06]
+  top_build_share_max: 0.15
+  early_death_rate_max: 0.20         # 1막 1~3웨이브 사망률 (greedy 기준)
+  dry_streak_p90_max: 4              # 무소득 연속 스핀 90퍼센타일
+  decision_spread:
+    meaningless_below: 0.02          # 이보다 작으면 무의미한 선택
+    dominant_share_max: 0.70         # 같은 선택지가 최고인 비율 상한
+
+pressure_band:           # 다음 시스템 투입 직전, 적 행동 추가로 도달시킬 범위
+  winrate:
+    optimal: [0.10, 0.30]
+  rule: "압박은 적 행동 추가로만. 스탯 배수 조정은 ±10% 이내"
+
+optimize:                # 범위를 모두 만족한 뒤 개선 방향
+  - build_entropy: maximize
+  - skill_gap: maximize
+
+tie_breaker:
+  - rule_count: minimize
+  - lines_of_code_in_systems: minimize
+
+complexity_budget:       # 상한 도달 시 추가하려면 병합/삭제 필수
+  unit_types_max: 24
+  enemy_behaviors_max: 16
+  items_max: 40
+  active_systems_max: 6
+
+new_content_gate:
+  unit_or_item:
+    min_pick_rate_by_optimal_bot: 0.05
+    must_not_dominate_existing: true
+    behavior_distance_min: 0.3       # 기존 콘텐츠와 행동 특성 벡터 거리
+  system:
+    must_restore_target_band_from_pressure: true
+    max_redesign_attempts: 3
+
+checkpoint:
+  every_n_iterations: 10
+  on_system_introduced: true
+  on_same_problem_rejected_times: 3

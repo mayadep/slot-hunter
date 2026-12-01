@@ -1,0 +1,140 @@
+﻿<#
+  autoloop.ps1 — 사람 없이 자기개선 루프를 계속 돌리는 러너.
+
+  매 배치마다 새 Claude 세션(헤드리스)을 띄워 .claude/commands/auto.md 절차를 1회 수행한다.
+  세션을 매번 새로 띄우므로 컨텍스트가 무한히 길어지지 않는다. 상태는 git + docs/ 로 이어진다.
+
+  사용:
+    pwsh -File scripts/autoloop.ps1                     # 무한 반복 (STOP 파일로 정지)
+    pwsh -File scripts/autoloop.ps1 -MaxBatches 3       # 3배치만
+    pwsh -File scripts/autoloop.ps1 -ItersPerBatch 3 -BudgetUsd 5
+    pwsh -File scripts/autoloop.ps1 -Bypass             # 권한 확인 완전 생략 (가드 훅은 계속 작동)
+
+  정지: 프로젝트 루트에 STOP 파일 생성 (New-Item STOP). 현재 배치가 끝나면 멈춘다.
+  로그: logs/autoloop-<시각>.log, 배치별 logs/batch-<번호>-<시각>.log
+#>
+param(
+  [int]$MaxBatches = 0,          # 0 = 무한
+  [int]$ItersPerBatch = 5,
+  [double]$BudgetUsd = 0,        # 0 = 제한 없음 (배치당)
+  [int]$PauseSeconds = 15,       # 배치 사이 대기
+  [string]$Model = '',
+  [switch]$Bypass
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+
+# 루프 안의 Claude 가 사람 우회 스위치를 물려받지 않도록 제거
+Remove-Item Env:SLOT_HUMAN -ErrorAction SilentlyContinue
+
+$LogDir = Join-Path $Root 'logs'
+New-Item -ItemType Directory -Force $LogDir | Out-Null
+$RunStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$MainLog = Join-Path $LogDir "autoloop-$RunStamp.log"
+
+function Write-Log([string]$msg) {
+  $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
+  Write-Host $line
+  Add-Content -Path $MainLog -Value $line -Encoding utf8
+}
+
+function Add-QueueWarning([string]$title, [string]$body) {
+  $q = Join-Path $Root 'docs/HUMAN-QUEUE.md'
+  $text = "`n### [러너 경고] {0} | 경고 | {1}`n- 상황: {2}`n- 러너 조치: 루프 정지`n- 상태: 열림`n" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $title, $body
+  Add-Content -Path $q -Value $text -Encoding utf8
+}
+
+# --- 사전 점검 ---
+if (-not (Test-Path (Join-Path $Root '.git'))) { throw 'git 저장소가 아님. 먼저 git init 필요.' }
+$hooksPath = (git config --get core.hooksPath)
+if ($hooksPath -ne 'scripts/git-hooks') {
+  git config core.hooksPath scripts/git-hooks
+  Write-Log 'core.hooksPath -> scripts/git-hooks 설정'
+}
+
+# spec / 보호 장치의 기준 해시 (배치 후 비교)
+function Get-TreeHash([string]$path) {
+  $h = (git rev-parse "HEAD:$path" 2>$null)
+  if ($LASTEXITCODE -ne 0) { return '' }
+  return $h
+}
+$Guarded = @('spec', '.claude/settings.json', '.claude/hooks', 'scripts/git-hooks', 'scripts/autoloop.ps1')
+$Baseline = @{}
+foreach ($p in $Guarded) { $Baseline[$p] = Get-TreeHash $p }
+
+$Prompt = ".claude/commands/auto.md 파일을 읽고 그 절차를 그대로 수행해. 인자(작업 단위): $ItersPerBatch. 사람은 응답하지 않으니 절대 질문하거나 멈춰서 기다리지 마."
+
+$claudeArgs = @('-p', $Prompt, '--output-format', 'text')
+if ($Bypass) { $claudeArgs += '--dangerously-skip-permissions' } else { $claudeArgs += @('--permission-mode', 'acceptEdits') }
+if ($BudgetUsd -gt 0) { $claudeArgs += @('--max-budget-usd', "$BudgetUsd") }
+if ($Model) { $claudeArgs += @('--model', $Model) }
+
+Write-Log "autoloop 시작: MaxBatches=$MaxBatches ItersPerBatch=$ItersPerBatch Bypass=$Bypass"
+
+$batch = 0
+$consecutiveFail = 0
+$consecutiveNoProgress = 0
+
+while ($true) {
+  if (Test-Path (Join-Path $Root 'STOP')) { Write-Log 'STOP 파일 감지 → 종료'; break }
+  if ($MaxBatches -gt 0 -and $batch -ge $MaxBatches) { Write-Log "MaxBatches($MaxBatches) 도달 → 종료"; break }
+
+  $batch++
+  $headBefore = (git rev-parse HEAD).Trim()
+  $batchLog = Join-Path $LogDir ("batch-{0:D4}-{1}.log" -f $batch, (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  Write-Log "배치 #$batch 시작 (HEAD $($headBefore.Substring(0,8)))"
+
+  $ErrorActionPreference = 'Continue'
+  & claude @claudeArgs *>&1 | Tee-Object -FilePath $batchLog | Out-Null
+  $exit = $LASTEXITCODE
+  $ErrorActionPreference = 'Stop'
+  $tail = (Get-Content $batchLog -Tail 3 -ErrorAction SilentlyContinue) -join ' / '
+  Write-Log "배치 #$batch 종료 exit=$exit :: $tail"
+
+  # --- 3차 방어선: 보호 영역이 바뀌었는지 검사 ---
+  $violated = @()
+  foreach ($p in $Guarded) { if ((Get-TreeHash $p) -ne $Baseline[$p]) { $violated += $p } }
+  $dirty = git status --porcelain -- spec .claude/settings.json .claude/hooks scripts/git-hooks scripts/autoloop.ps1
+  if ($violated.Count -gt 0 -or $dirty) {
+    $detail = "커밋 변경: $($violated -join ', ') / 미커밋: $dirty"
+    Write-Log "보호 영역 변경 감지 → 정지. $detail"
+    Add-QueueWarning '보호 영역 변경 감지' $detail
+    break
+  }
+
+  if ($exit -ne 0) {
+    $consecutiveFail++
+    # 사용량 한도/네트워크 문제일 수 있으니 점점 길게 대기
+    $wait = [Math]::Min(3600, 300 * $consecutiveFail)
+    if ($consecutiveFail -ge 6) {
+      Add-QueueWarning '배치 연속 실패' "6회 연속 비정상 종료. 마지막 로그: $batchLog"
+      Write-Log '6회 연속 실패 → 정지'
+      break
+    }
+    Write-Log "실패 $consecutiveFail 회 연속. $wait 초 대기 후 재시도"
+    Start-Sleep -Seconds $wait
+    continue
+  }
+  $consecutiveFail = 0
+
+  $headAfter = (git rev-parse HEAD).Trim()
+  if ($headAfter -eq $headBefore) {
+    $consecutiveNoProgress++
+    Write-Log "커밋 없음 ($consecutiveNoProgress 회 연속)"
+    if ($consecutiveNoProgress -ge 3) {
+      Add-QueueWarning '진행 없음' "3배치 연속 커밋이 생기지 않음. 마지막 로그: $batchLog"
+      Write-Log '3배치 연속 진행 없음 → 정지'
+      break
+    }
+  } else {
+    $consecutiveNoProgress = 0
+    $n = (git rev-list --count "$headBefore..$headAfter").Trim()
+    Write-Log "커밋 $n 개 추가"
+  }
+
+  Start-Sleep -Seconds $PauseSeconds
+}
+
+Write-Log 'autoloop 종료'

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+logs/
+STOP
+.claude/settings.local.json
+*.log
+coverage/
+.vite/
