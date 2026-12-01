@@ -189,3 +189,10 @@
 - 결과(시드 777): greedy(300) .423→.363, random(300) .033, optimal(40) .675 (밴드 내). test 50 pass / lint / build 통과
 - 판정: greedy 가 상한(.35)에 근접, optimal 밴드 유지 → 채택
 - 다음: greedy .363→.35 이하 가설 1개 (공식 측정 scale 1 재측정 포함)
+
+## #1.22 | Phase 1 | 튜닝 | 롤백
+- 진단: greedy .363 (상한 .35 초과), optimal .675 (밴드 내)
+- 가설: swap 을 가로 인접 칸으로만 제한하면 greedy 가 .35 이하로 내려가고 optimal 은 유지된다
+- 변경(롤백됨): agency.ts swap 후보/검증을 가로 인접만 허용
+- 결과(시드 777): greedy(300) .363→.333, random .017, optimal(40) .675→.450 (하한 .6 미달) → optimal 악화로 롤백
+- 판정: swap 제약 강화는 greedy 와 optimal 을 함께 내림. 인접 제약 노브는 소진. 다음은 optimal 만 활용 가능한 정보/결정(잭팟 지정 등) 쪽 구조 가설
