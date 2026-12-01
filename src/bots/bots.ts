@@ -39,9 +39,11 @@ function greedyChoose(game: Game, state: RunState, ctx: BotContext, samples: num
   const acts = legalActions(game, state);
   if (acts.length === 0) throw new Error('no legal actions');
   if (acts.length === 1) return acts[0] as Action;
-  let best = acts[0] as Action;
+  // 동점이면 전투 시작을 선호 (이득 없는 스핀에 골드를 쓰지 않는다)
+  const ordered = [...acts.filter((a) => a.type === 'fight'), ...acts.filter((a) => a.type !== 'fight')];
+  let best = ordered[0] as Action;
   let bestScore = -Infinity;
-  for (const a of acts) {
+  for (const a of ordered) {
     let total = 0;
     const n = a.type === 'fight' ? 1 : samples;
     for (let k = 0; k < n; k++) total += immediateScore(game, cloneForRollout(state, seedFrom(ctx)), a);
