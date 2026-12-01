@@ -4,25 +4,26 @@
 
 - 갱신: 2026-12-02
 - Phase: 1 (S2_agency 투입 완료, band 회복 진행 중)
-- 마지막 반복: #1.9 (롤백: holdsPerWave 3). 직전 채택 #1.8 (levelScale 0.55)
-- 열린 HUMAN-QUEUE: 8건 (중요: Q-7 levelScale 변경, Q-6 optimal 격차)
+- 마지막 반복: #1.10 (롤백: optimal 봇 예산 depth6/rollouts16). 직전 채택 #1.8 (levelScale 0.55)
+- 열린 HUMAN-QUEUE: 9건 (중요: Q-8 optimal 격차 보류 W-1, Q-7 levelScale 변경)
 
 ## 메트릭 (비공식, 시드 777, flag sys.agency)
 | 항목 | 현재 | 목표 | 통과 |
 |---|---|---|---|
 | 승률 random(300) | .053 | [0,.05] | 경계 |
 | 승률 greedy(300) | .197 | [.2,.35] | 경계 |
-| 승률 optimal(40) | .200 | [.6,.8] | X |
+| 승률 optimal(40) | .200 (보류 W-1) | [.6,.8] | X |
 | dry_streak p90 (greedy) | 11 | ≤4 | X |
 | decision_spread / top_build_share / skill delta | 미측정 (공식 평가 필요) | | |
 
 ## 이번 배치에서 한 일
-- #1.8 levelScale 0.5→0.55: greedy .137→.197 (0.6 은 random .083 으로 기각), 도약꾼 테스트 Lv7→Lv1
-- #1.9 holdsPerWave 3: optimal .200→.125 악화 → 롤백
-- test 50 pass / lint / build 통과 (컨텍스트상 2회 반복에서 배치 종료)
+- #1.10 optimal 봇 예산 상향(depth6 .175 / rollouts16 .200): 기준선 .200 못 넘김 → 코드 무변경 롤백
+- optimal 격차를 WAIVERS W-1 로 보류(악화만 방지), HUMAN-QUEUE Q-8 기록
+- 병목은 봇 예산이 아니라 게임 구조(결정의 영향력). 배치는 1회 반복 후 종료
 
 ## 다음 배치가 할 일
-- optimal 격차(.2 vs 목표 .6): 파라미터가 아니라 홀드/잭팟 결정의 의미와 optimal 봇 품질 진단
+- 홀드/잭팟 ablation(analysis/)으로 결정 영향력 진단 → 구조 변경 가설
+- greedy/random 경계(.197/.053) 유지하며 dry_streak 진단
 - 공식 평가(scale 1) 한 번 실행해 현재 위치 확인
 
 ## 플레이

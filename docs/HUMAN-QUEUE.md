@@ -50,3 +50,9 @@
 - AI 결정: 0.55 채택 (random .053 으로 상한 경계). 도약꾼 테스트 방패병 레벨 7→1
 - 되돌리려면: src/content/base.ts levelScale 0.5
 - 상태: 열림
+
+### [Q-8] 2026-12-02 | 검토요청 | optimal 승률 격차 (보류 W-1)
+- 상황: optimal .200 vs 목표 .6~.8. 봇 예산(depth 6, rollouts 16)·holdsPerWave 3 모두 무효
+- AI 결정: 파라미터/봇 예산 노브 중단, 보류. 다음 배치에서 홀드·잭팟 ablation 후 구조 변경
+- 되돌리려면: 코드 변경 없음
+- 상태: 열림
