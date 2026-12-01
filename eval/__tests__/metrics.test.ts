@@ -173,6 +173,52 @@ describe('판정', () => {
     expect(v.find((x) => x.id === 'magnitude_max')?.status).toBe('fail');
   });
 
+  it('power_threat_ratio 판정: 표본 20+ 웨이브의 80% 이상이 범위 안 + 비보스 중앙값 범위 안', () => {
+    const ptrSpec = { ...spec, target_band: { ...spec.target_band, power_threat_ratio: [0.8, 1.25] } };
+    // 웨이브 0~3 비보스 PTR 1.0, 웨이브 4 보스 PTR 0.8 (보스 범위 [0.6,1]) → 5/5 범위 안
+    const mk = (bossPtr: number, w0: number): RunRec =>
+      run({
+        waves: [
+          wave(0, { allyDps: w0 }),
+          wave(1),
+          wave(2),
+          wave(3),
+          wave(4, { boss: true, allyDps: bossPtr * 10 }),
+        ],
+      });
+    const ok = { ...sims, greedy: file('greedy', Array.from({ length: 20 }, () => mk(0.8, 10))) };
+    const m1 = computeMetrics(ptrSpec, ok);
+    expect(m1.ptr_in_band_share).toBe(1);
+    expect(m1.ptr_nonboss_median).toBe(1);
+    expect(judge({ spec: ptrSpec, sims: ok, checks: okChecks, exclude: [], official: true }, m1).find((x) => x.id === 'power_threat_ratio')?.status).toBe('pass');
+    // 웨이브 0 이 PTR 3.0, 보스가 1.2 → 3/5 = 0.6 < 0.8 → fail
+    const bad = { ...sims, greedy: file('greedy', Array.from({ length: 20 }, () => mk(1.2, 30))) };
+    const m2 = computeMetrics(ptrSpec, bad);
+    expect(m2.ptr_in_band_share).toBeCloseTo(0.6, 10);
+    expect(judge({ spec: ptrSpec, sims: bad, checks: okChecks, exclude: [], official: true }, m2).find((x) => x.id === 'power_threat_ratio')?.status).toBe('fail');
+    // 표본 20 미만 웨이브만 있으면 n/a
+    const few = { ...sims, greedy: file('greedy', [mk(0.8, 10)]) };
+    expect(computeMetrics(ptrSpec, few).ptr_in_band_share).toBeNull();
+  });
+
+  it('빌드 다양성: optimal 승리 20+ 면 optimal 승리 런, 아니면 전체 봇 승리 런 기준', () => {
+    const bSpec = { ...spec, target_band: { ...spec.target_band, top_build_share_max: 0.15 } };
+    const wins = (bot: string, labels: string[]): RunRec[] => labels.map((b) => run({ bot, won: true, build: b }));
+    const optLabels = Array.from({ length: 20 }, (_, i) => `b${i % 10}`); // 10종 균등 → top 0.1, entropy log2(10)
+    const s1 = { ...sims, optimal: file('optimal', wins('optimal', optLabels)), greedy: file('greedy', wins('greedy', ['z', 'z'])) };
+    const m1 = computeMetrics(bSpec, s1);
+    expect(m1.build_entropy_source).toBe('optimal wins');
+    expect(m1.top_build.share).toBeCloseTo(0.1, 10);
+    expect(m1.build_entropy).toBeCloseTo(Math.log2(10), 10);
+    expect(judge({ spec: bSpec, sims: s1, checks: okChecks, exclude: [], official: true }, m1).find((x) => x.id === 'top_build_share')?.status).toBe('pass');
+    // optimal 승리 3 + greedy 승리 2 = 5 < 20 → 전체 봇 기준, 판정 n/a
+    const s2 = { ...sims, optimal: file('optimal', wins('optimal', ['a', 'a', 'b'])), greedy: file('greedy', wins('greedy', ['a', 'c'])) };
+    const m2 = computeMetrics(bSpec, s2);
+    expect(m2.build_entropy_source).toBe('all-bot wins');
+    expect(m2.top_build).toMatchObject({ label: 'a', share: 0.6, wins: 5 });
+    expect(judge({ spec: bSpec, sims: s2, checks: okChecks, exclude: [], official: true }, m2).find((x) => x.id === 'top_build_share')?.status).toBe('na');
+  });
+
   it('exclude 된 항목은 waived', () => {
     const m = computeMetrics(spec, sims);
     const v = judge({ spec, sims, checks: okChecks, exclude: ['winrate.greedy'], official: true }, m);
