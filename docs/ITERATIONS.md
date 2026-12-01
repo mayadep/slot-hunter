@@ -158,3 +158,11 @@
 - 변경(롤백됨): agency.ts gaugeMax 3→2
 - 결과(시드 777): random .023→.017, greedy .220→.233, optimal(40) .300→.275 → optimal 개선 없음, 롤백
 - 다음: 파라미터 노브는 소진. protectLevel=1(교체 불가)이 결정 여지를 없앰 — 교체/이동을 결정으로 만드는 구조 변경 필요, 아니면 W-1 유지
+
+## #1.18 | Phase 1 | 튜닝(구조) | 채택
+- 진단: 파라미터 노브 소진(#1.10~1.17). protectLevel=1 로 배치 유닛이 교체 불가라 결정 여지 부족, optimal .30 (목표 .6~.8)
+- 가설: 웨이브당 1회 칸 맞바꾸기(swap, 첫 스핀 이후)를 결정으로 추가하면 optimal 이 오르고 skill gap 이 커진다
+- 변경: src/systems/agency.ts swapsPerWave=1, 'swap' 행동 (agency 시스템 내부, flag sys.agency)
+- 결과(시드 777, 비공식): optimal(40) .300→.625(밴드 진입), greedy .220→.423(상한 .35 초과), random .023→.007. test 50 pass / lint / build 통과
+- 판정: optimal 밴드 진입 + random 유지, greedy 상한 초과는 다음 반복 대상. 채택
+- 다음: greedy .423 을 .35 이하로(단, optimal 유지) — swap 비용(골드) 가설. 공식 측정(scale 1)은 시간상 다음 배치

@@ -62,3 +62,9 @@
 - AI 결정: 파라미터/봇 예산 노브 중단, 보류. 다음 배치에서 홀드·잭팟 ablation 후 구조 변경
 - 되돌리려면: 코드 변경 없음
 - 상태: 열림
+
+### [Q-11] 2026-12-02 | 결정 | agency 에 swap(칸 맞바꾸기) 행동 추가 (#1.18)
+- 상황: 파라미터 노브 소진, W-1(optimal 격차) 정체
+- AI 결정: swapsPerWave=1 채택. optimal .30→.625, greedy .42(밴드 초과). W-1 은 해소 가능성이 있어 공식 재측정 후 재검토
+- 되돌리려면: agency.ts swapsPerWave=0 (legalActions 에서 swap 미생성)
+- 상태: 열림

@@ -14,6 +14,7 @@ export interface AgencyParams {
   interestCap: number;
   gaugeMax: number; // 무소득 스핀 이 횟수 누적 시 잭팟
   protectLevel: number; // 이 레벨 이상 유닛은 다른 심볼로 교체되지 않음
+  swapsPerWave: number; // 웨이브당 진형 칸 맞바꾸기 횟수 (배치된 유닛 재배치 = 결정)
 }
 
 export const AGENCY_PARAMS: AgencyParams = {
@@ -25,12 +26,14 @@ export const AGENCY_PARAMS: AgencyParams = {
   interestCap: 3,
   gaugeMax: 3,
   protectLevel: 1,
+  swapsPerWave: 1,
 };
 
 export interface AgencyState {
   gold: number;
   holdsLeft: number;
   gauge: number;
+  swapsLeft: number;
 }
 
 export const popcount = (m: number): number => (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1);
@@ -52,7 +55,7 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
     id: AGENCY_ID,
     flag: AGENCY_FLAG,
     init(_db: ContentDB, s: RunState) {
-      s.sys[AGENCY_ID] = { gold: p.startGold, holdsLeft: p.holdsPerWave, gauge: 0 } satisfies AgencyState;
+      s.sys[AGENCY_ID] = { gold: p.startGold, holdsLeft: p.holdsPerWave, gauge: 0, swapsLeft: p.swapsPerWave } satisfies AgencyState;
     },
     extraSpins: () => p.extraSpins,
     legalActions(db, s, actions) {
@@ -69,6 +72,16 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
       if (s.spinsUsed === 0 && s.board.every((c) => c !== null && c.level >= 4) && !out.some((x) => x.type === 'fight')) {
         out.push({ type: 'fight' });
       }
+      // 재배치: 첫 스핀 이후 두 칸을 맞바꾼다 (한쪽만 차 있으면 이동)
+      if (s.spinsUsed >= 1 && a.swapsLeft > 0) {
+        for (let i = 0; i < 9; i++) {
+          for (let j = i + 1; j < 9; j++) {
+            const x = s.board[i];
+            const y = s.board[j];
+            if ((x || y) && !(x && y && x.unit === y.unit && x.level === y.level)) out.push({ type: 'swap', a: i, b: j });
+          }
+        }
+      }
       // 잭팟: 게이지가 차면 칸 1개와 유닛 1종을 지정
       if (a.gauge >= p.gaugeMax) {
         for (let cell = 0; cell < 9; cell++) {
@@ -78,8 +91,18 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
       return out;
     },
     applyAction(db, s, action) {
-      if (action.type !== 'jackpot') return false;
       const a = st(s);
+      if (action.type === 'swap') {
+        const i = Number((action as { a?: unknown }).a);
+        const j = Number((action as { b?: unknown }).b);
+        if (a.swapsLeft <= 0 || s.spinsUsed < 1 || !(i >= 0 && i < 9 && j >= 0 && j < 9) || i === j) throw new Error('invalid swap');
+        const tmp = s.board[i] ?? null;
+        s.board[i] = s.board[j] ?? null;
+        s.board[j] = tmp;
+        a.swapsLeft--;
+        return true;
+      }
+      if (action.type !== 'jackpot') return false;
       const cell = Number((action as { cell?: unknown }).cell);
       const unit = String((action as { unit?: unknown }).unit);
       if (a.gauge < p.gaugeMax || !(cell >= 0 && cell < 9) || !db.units[unit]) throw new Error('invalid jackpot');
@@ -108,6 +131,7 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
       const a = st(s);
       a.gold += p.incomePerWave + Math.min(p.interestCap, Math.floor(a.gold / p.interestPer));
       a.holdsLeft = p.holdsPerWave;
+      a.swapsLeft = p.swapsPerWave;
     },
   };
 }
