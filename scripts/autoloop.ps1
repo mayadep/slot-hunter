@@ -1,4 +1,4 @@
-﻿<#
+<#
   autoloop.ps1 — 사람 없이 자기개선 루프를 계속 돌리는 러너.
 
   매 배치마다 새 Claude 세션(헤드리스)을 띄워 .claude/commands/auto.md 절차를 1회 수행한다.
@@ -10,7 +10,11 @@
     pwsh -File scripts/autoloop.ps1 -ItersPerBatch 3 -BudgetUsd 5
     pwsh -File scripts/autoloop.ps1 -Bypass             # 권한 확인 완전 생략 (가드 훅은 계속 작동)
 
-  정지: 프로젝트 루트에 STOP 파일 생성 (New-Item STOP). 현재 배치가 끝나면 멈춘다.
+  사용량 한도("You've hit your ... limit · resets 1:40am"):
+    실패로 세지 않는다. 한도에 걸린 시점부터 LimitWaitMinutes(기본 320분 = 5시간 20분) 기다렸다가 이어서 돈다.
+    한도로 끝난 배치는 MaxBatches 에 세지 않는다.
+
+  정지: 프로젝트 루트에 STOP 파일 생성 (New-Item STOP). 현재 배치가 끝나면 멈춘다 (한도 대기 중에도 1분 안에 멈춘다).
   로그: logs/autoloop-<시각>.log, 배치별 logs/batch-<번호>-<시각>.log
 #>
 param(
@@ -18,6 +22,7 @@ param(
   [int]$ItersPerBatch = 5,
   [double]$BudgetUsd = 0,        # 0 = 제한 없음 (배치당)
   [int]$PauseSeconds = 15,       # 배치 사이 대기
+  [int]$LimitWaitMinutes = 320,  # 사용량 한도에 걸리면 그 시점부터 이만큼(기본 5시간 20분) 기다린 뒤 재개
   [string]$Model = '',
   [switch]$Bypass
 )
@@ -33,6 +38,7 @@ $LogDir = Join-Path $Root 'logs'
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 $RunStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $MainLog = Join-Path $LogDir "autoloop-$RunStamp.log"
+$StopFile = Join-Path $Root 'STOP'
 
 function Write-Log([string]$msg) {
   $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
@@ -44,6 +50,26 @@ function Add-QueueWarning([string]$title, [string]$body) {
   $q = Join-Path $Root 'docs/HUMAN-QUEUE.md'
   $text = "`n### [러너 경고] {0} | 경고 | {1}`n- 상황: {2}`n- 러너 조치: 루프 정지`n- 상태: 열림`n" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $title, $body
   Add-Content -Path $q -Value $text -Encoding utf8
+}
+
+# 배치 로그에서 사용량 한도 메시지를 찾아, 재개할 시각을 돌려준다. 한도가 아니면 $null.
+function Get-LimitResumeTime([string]$logPath) {
+  $lines = Get-Content $logPath -Tail 20 -ErrorAction SilentlyContinue
+  $hit = $lines | Where-Object { $_ -match "hit your .*limit" } | Select-Object -Last 1
+  if (-not $hit) { return $null }
+
+  # 한도에 걸린 시점부터 고정 시간(기본 5시간 20분) 대기
+  return @{ At = (Get-Date).AddMinutes($LimitWaitMinutes); Line = $hit }
+}
+
+# STOP 파일을 1분마다 확인하며 대기. STOP 이 생기면 $false.
+function Wait-Until([datetime]$until) {
+  while ((Get-Date) -lt $until) {
+    if (Test-Path $StopFile) { return $false }
+    $left = ($until - (Get-Date)).TotalSeconds
+    Start-Sleep -Seconds ([Math]::Max(1, [Math]::Min(60, [Math]::Ceiling($left))))
+  }
+  return $true
 }
 
 # --- 사전 점검 ---
@@ -71,14 +97,14 @@ if ($Bypass) { $claudeArgs += '--dangerously-skip-permissions' } else { $claudeA
 if ($BudgetUsd -gt 0) { $claudeArgs += @('--max-budget-usd', "$BudgetUsd") }
 if ($Model) { $claudeArgs += @('--model', $Model) }
 
-Write-Log "autoloop 시작: MaxBatches=$MaxBatches ItersPerBatch=$ItersPerBatch Bypass=$Bypass"
+Write-Log "autoloop 시작: MaxBatches=$MaxBatches ItersPerBatch=$ItersPerBatch Bypass=$Bypass LimitWait=${LimitWaitMinutes}m"
 
 $batch = 0
 $consecutiveFail = 0
 $consecutiveNoProgress = 0
 
 while ($true) {
-  if (Test-Path (Join-Path $Root 'STOP')) { Write-Log 'STOP 파일 감지 → 종료'; break }
+  if (Test-Path $StopFile) { Write-Log 'STOP 파일 감지 → 종료'; break }
   if ($MaxBatches -gt 0 -and $batch -ge $MaxBatches) { Write-Log "MaxBatches($MaxBatches) 도달 → 종료"; break }
 
   $batch++
@@ -104,9 +130,21 @@ while ($true) {
     break
   }
 
+  # --- 사용량 한도: 실패로 세지 않고 리셋 시각 + 버퍼까지 대기 ---
+  $limit = Get-LimitResumeTime $batchLog
+  if ($limit) {
+    $headNow = (git rev-parse HEAD).Trim()
+    if ($headNow -ne $headBefore) { $consecutiveNoProgress = 0 }
+    $batch--   # 한도로 끊긴 배치는 MaxBatches 에 세지 않음
+    Write-Log ("사용량 한도 감지. {0}분 뒤 {1} 까지 대기 :: {2}" -f $LimitWaitMinutes, $limit.At.ToString('yyyy-MM-dd HH:mm'), $limit.Line)
+    if (-not (Wait-Until $limit.At)) { Write-Log '한도 대기 중 STOP 파일 감지 → 종료'; break }
+    Write-Log '한도 대기 끝 → 재개'
+    continue
+  }
+
   if ($exit -ne 0) {
     $consecutiveFail++
-    # 사용량 한도/네트워크 문제일 수 있으니 점점 길게 대기
+    # 네트워크 등 일시 문제일 수 있으니 점점 길게 대기
     $wait = [Math]::Min(3600, 300 * $consecutiveFail)
     if ($consecutiveFail -ge 6) {
       Add-QueueWarning '배치 연속 실패' "6회 연속 비정상 종료. 마지막 로그: $batchLog"
@@ -114,7 +152,7 @@ while ($true) {
       break
     }
     Write-Log "실패 $consecutiveFail 회 연속. $wait 초 대기 후 재시도"
-    Start-Sleep -Seconds $wait
+    if (-not (Wait-Until ((Get-Date).AddSeconds($wait)))) { Write-Log '대기 중 STOP 파일 감지 → 종료'; break }
     continue
   }
   $consecutiveFail = 0
