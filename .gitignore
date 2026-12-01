@@ -6,3 +6,4 @@ STOP
 *.log
 coverage/
 .vite/
+scratch/
