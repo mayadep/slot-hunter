@@ -95,3 +95,9 @@
 - 결과(시드 777, 300런, 비공식): levelScale 0.6 → random .083 / greedy .270 / optimal(40런) .325 (random 상한 .05 초과로 기각). 0.55 → random .053 / greedy .197 (기준선 greedy .137). test 50 pass / lint / build 통과
 - 판정: greedy 가 크게 개선, random 은 상한 경계(.053) → 조건부 채택
 - 다음: optimal 승률(목표 .6~.8) 은 여전히 큰 격차. random 상한 방어 + optimal 상향은 홀드/잭팟의 가치(결정 의미) 쪽 구조 변경 필요
+
+## #1.9 | Phase 1 | 튜닝 | 롤백
+- 진단: optimal(40런, 시드 777) @levelScale .55 = .200 (목표 .6~.8). 홀드 가치가 낮다는 가설
+- 변경(롤백됨): holdsPerWave 2→3
+- 결과: optimal .200→.125 (악화), random .050. 롤백
+- 다음: optimal 격차(.2 vs .6)는 파라미터 노브로 움직이지 않음. 봇 롤아웃 품질/결정 의미 진단 필요
