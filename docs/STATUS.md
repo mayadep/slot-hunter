@@ -4,7 +4,7 @@
 
 - 갱신: 2026-12-02
 - Phase: 1 (S2_agency 투입 완료, band 회복 진행 중)
-- 마지막 반복: #1.14 (롤백: holdsPerWave 3). 직전 채택 #1.13 (protectLevel 2→1)
+- 마지막 반복: #1.16 (롤백: extraSpins). 직전 채택 #1.13 (protectLevel 2→1)
 - 열린 HUMAN-QUEUE: 10건 (중요: Q-9 protectLevel 변경, Q-8 optimal 격차 보류 W-1)
 
 ## 메트릭 (비공식, 시드 777, flag sys.agency)
@@ -28,3 +28,8 @@
 
 ## 플레이
 - `npm run dev` (홀드/잭팟 UI 없음, 기본 스핀만 가능)
+
+## 배치 추가 (2026-12-02, 2차)
+- #1.15 extraSpins 3→2: greedy .203 / dry p90 10 (미미, 롤백). #1.16 extraSpins 3→1: dry p90 7 이나 greedy .160 밴드 이탈 (롤백)
+- 진단: dry streak 은 런 후반 포화 구간에 집중 (스핀 수를 줄이면 승률과 맞교환). 코드 무변경
+- 다음: 포화 후 스핀 의미 구조 가설 1개 (dry 2회 기각, 1회 더 기각 시 냉각)
