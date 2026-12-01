@@ -1,0 +1,283 @@
+// 브라우저 진입점: PixiJS 로 core 상태를 그린다. 게임 규칙 없음 — 입력은 PlayController 를 통해 core 로 간다.
+import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { makeGame, parseFlags } from '../sim/setup';
+import { PlayController } from './controller';
+import { theme } from './theme';
+import { battleView, boardView, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
+
+const C = theme.color;
+const L = theme.layout;
+const F = theme.font;
+
+function style(size: number, fill: number = C.text, bold = false): TextStyle {
+  return new TextStyle({ fontFamily: F.family, fontSize: size, fill, fontWeight: bold ? 'bold' : 'normal' });
+}
+
+function drawShape(g: Graphics, kind: ShapeKind, x: number, y: number, size: number, color: number, alpha: number): void {
+  const r = size / 2;
+  switch (kind) {
+    case 'square':
+      g.rect(x - r, y - r, size, size);
+      break;
+    case 'triangle':
+      g.poly([x + r, y, x - r, y - r, x - r, y + r]);
+      break;
+    case 'circle':
+      g.circle(x, y, r);
+      break;
+    case 'diamond':
+      g.poly([x, y - r, x + r, y, x, y + r, x - r, y]);
+      break;
+    case 'hex': {
+      const pts: number[] = [];
+      for (let i = 0; i < 6; i++) pts.push(x + r * Math.cos((Math.PI / 3) * i), y + r * Math.sin((Math.PI / 3) * i));
+      g.poly(pts);
+      break;
+    }
+  }
+  g.fill({ color, alpha });
+}
+
+function drawHp(g: Graphics, s: ShapeView): void {
+  if (s.hp === null) return;
+  const w = s.size + 8;
+  const x = s.x - w / 2;
+  const y = s.y - s.size / 2 - L.hpBarH - 4;
+  g.rect(x, y, w, L.hpBarH).fill(C.hpBack);
+  g.rect(x, y, w * Math.max(0, Math.min(1, s.hp)), L.hpBarH).fill(s.hpColor);
+}
+
+interface Button {
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  enabled: () => boolean;
+  onClick: () => void;
+}
+
+interface Popup {
+  text: string;
+  x: number;
+  y: number;
+  color: number;
+  ageMs: number;
+}
+
+async function boot(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const seedParam = Number(params.get('seed'));
+  const randomSeed = (): number => (Math.random() * 0xffffffff) >>> 0; // render 는 core 밖: 새 런 시드 선택만
+  let seed = Number.isFinite(seedParam) && params.has('seed') ? seedParam >>> 0 : randomSeed();
+  const game = makeGame();
+  const ctl = new PlayController(game, seed, parseFlags(params.get('flags') ?? undefined));
+  const db = game.db;
+
+  const app = new Application();
+  await app.init({ width: L.width, height: L.height, background: C.bg, antialias: true });
+  document.getElementById('app')?.appendChild(app.canvas);
+
+  const field = new Graphics();
+  const dyn = new Graphics();
+  const texts = new Container();
+  const ui = new Graphics();
+  const uiTexts = new Container();
+  app.stage.addChild(field, dyn, texts, ui, uiTexts);
+
+  // 정적 배경: 레인 + 기지 + 열 표시
+  for (let lane = 0; lane < 3; lane++) {
+    field.rect(L.fieldX, L.fieldY + lane * L.laneH + 4, L.fieldW, L.laneH - 8).fill(C.lane);
+  }
+  field.rect(L.fieldX - 40, L.fieldY, 30, L.laneH * 3).fill(C.base);
+  const laneNames = ['A', 'B', 'C'];
+  const colNames = ['후열', '중열', '전열'];
+  const staticTexts = new Container();
+  app.stage.addChildAt(staticTexts, 1);
+  laneNames.forEach((n, lane) => {
+    const t = new Text({ text: n, style: style(F.l, C.textDim, true) });
+    t.position.set(L.fieldX - 34, L.fieldY + lane * L.laneH + L.laneH / 2 - 12);
+    staticTexts.addChild(t);
+  });
+  colNames.forEach((n, col) => {
+    const x = L.fieldX + (db.rules.columnX[col as 0 | 1 | 2] / db.rules.laneLength) * L.fieldW;
+    const t = new Text({ text: n, style: style(F.s, C.textDim) });
+    t.anchor.set(0.5, 0);
+    t.position.set(x, L.fieldY - 18);
+    staticTexts.addChild(t);
+  });
+
+  const popups: Popup[] = [];
+  let shakeMs = 0;
+
+  const buttons: Button[] = [
+    { label: '스핀 [Space]', x: 20, y: L.height - 60, w: 170, h: 44, enabled: () => ctl.canSpin(), onClick: () => ctl.doSpin() },
+    { label: '전투 [F]', x: 200, y: L.height - 60, w: 150, h: 44, enabled: () => ctl.canFight(), onClick: () => ctl.doFight() },
+    { label: '배속 [S]', x: 360, y: L.height - 60, w: 130, h: 44, enabled: () => true, onClick: () => ctl.cycleSpeed() },
+    {
+      label: '새 런 [N]',
+      x: 500,
+      y: L.height - 60,
+      w: 140,
+      h: 44,
+      enabled: () => true,
+      onClick: () => {
+        seed = randomSeed();
+        ctl.restart(seed);
+        popups.length = 0;
+      },
+    },
+  ];
+
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  app.stage.on('pointerdown', (e) => {
+    const p = e.global;
+    for (const b of buttons) {
+      if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h && b.enabled()) b.onClick();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    const idx = k === ' ' ? 0 : k === 'f' ? 1 : k === 's' ? 2 : k === 'n' ? 3 : -1;
+    const b = buttons[idx];
+    if (b && b.enabled()) {
+      e.preventDefault();
+      b.onClick();
+    }
+  });
+
+  const pool: Text[] = [];
+  let used = 0;
+  const label = (container: Container, text: string, x: number, y: number, size: number, color: number, anchorX = 0.5, bold = false): void => {
+    let t = pool[used];
+    if (!t) {
+      t = new Text({ text: '', style: style(size) });
+      pool.push(t);
+    }
+    used++;
+    t.text = text;
+    t.style = style(size, color, bold);
+    t.anchor.set(anchorX, 0.5);
+    t.position.set(x, y);
+    t.alpha = 1;
+    container.addChild(t);
+  };
+
+  app.ticker.add((ticker) => {
+    const dt = Math.min(100, ticker.deltaMS);
+    const events = ctl.update(dt);
+    const battle = ctl.battle;
+
+    // 이벤트 → 연출 (표시 전용)
+    if (battle) {
+      for (const ev of events) {
+        if (ev.t === 'hit' && ev.from === 'unit') {
+          const ex = L.fieldX + (ev.x / db.rules.laneLength) * L.fieldW;
+          popups.push({ text: String(Math.round(ev.amount)), x: ex, y: L.fieldY + ev.lane * L.laneH + L.laneH / 2 - 20, color: C.text, ageMs: 0 });
+        } else if (ev.t === 'leak') {
+          shakeMs = theme.motion.shakeMs;
+          popups.push({ text: `-${ev.amount}`, x: L.fieldX - 25, y: L.fieldY + 20, color: C.danger, ageMs: 0 });
+        }
+      }
+    }
+    if (popups.length > 120) popups.splice(0, popups.length - 120);
+
+    dyn.clear();
+    ui.clear();
+    texts.removeChildren();
+    uiTexts.removeChildren();
+    used = 0;
+
+    shakeMs = Math.max(0, shakeMs - dt);
+    const amp = (shakeMs / theme.motion.shakeMs) * theme.motion.shakeAmp;
+    dyn.position.set(amp ? (Math.random() - 0.5) * amp : 0, amp ? (Math.random() - 0.5) * amp : 0);
+    texts.position.copyFrom(dyn.position);
+
+    // 보드 / 진형
+    const run = ctl.run;
+    const spin = ctl.spin;
+    let shown: (string | null)[] | null = null;
+    if (ctl.mode === 'spinning' && spin) {
+      shown = spinningSymbols(db, spin.stops, spin.heldReels, ctl.spinElapsedMs).symbols;
+    }
+    const lineCells = new Set<number>(ctl.mode === 'prep' && spin ? spin.lines.flatMap((l) => l.cells) : []);
+    if (battle) {
+      const v = battleView(db, battle);
+      for (const s of [...v.units, ...v.enemies]) {
+        drawShape(dyn, s.kind, s.x, s.y, s.size, s.color, s.alpha);
+        drawHp(dyn, s);
+        if (s.label) label(texts, s.label, s.x, s.y + s.size / 2 + 10, F.s, C.textDim);
+      }
+    } else {
+      for (const cell of boardView(db, run.board, shown, [false, false, false])) {
+        const half = L.cellSize / 2;
+        dyn.rect(cell.x - half, cell.y - half, L.cellSize, L.cellSize).fill({ color: C.panel }).stroke({ color: lineCells.has(cell.index) ? C.gold : C.grid, width: lineCells.has(cell.index) ? 3 : 1 });
+        if (shown) {
+          const sym = cell.symbol ? db.symbols[cell.symbol] : undefined;
+          if (sym?.kind === 'unit' && sym.unit) {
+            drawShape(dyn, roleShape(db.units[sym.unit]?.role), cell.x, cell.y, L.unitSize, unitColor(db, sym.unit), 0.55);
+            label(texts, db.units[sym.unit]?.name ?? sym.unit, cell.x, cell.y + half - 12, F.s, C.textDim);
+          } else {
+            dyn.rect(cell.x - 10, cell.y - 2, 20, 4).fill(C.blank);
+          }
+        } else if (cell.unit) {
+          drawShape(dyn, roleShape(db.units[cell.unit]?.role), cell.x, cell.y - 6, L.unitSize, unitColor(db, cell.unit), 1);
+          label(texts, `${db.units[cell.unit]?.name ?? cell.unit} Lv${cell.level}`, cell.x, cell.y + half - 12, F.s, C.text);
+        }
+      }
+    }
+
+    // 팝업
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      if (!p) continue;
+      p.ageMs += dt;
+      if (p.ageMs > theme.motion.popupMs) {
+        popups.splice(i, 1);
+        continue;
+      }
+      label(texts, p.text, p.x, p.y - (p.ageMs / theme.motion.popupMs) * theme.motion.popupRise, F.s, p.color, 0.5, true);
+    }
+
+    // 상단 HUD
+    const o = ctl.obs();
+    ui.rect(0, 0, L.width, 60).fill(C.panel);
+    const waveNo = Math.min(o.wave + 1, o.totalWaves);
+    const act = Math.floor((waveNo - 1) / db.rules.wavesPerAct) + 1;
+    label(uiTexts, `${act}막  웨이브 ${waveNo}/${o.totalWaves}`, 20, 30, F.l, C.text, 0, true);
+    label(uiTexts, `라이프 ${o.lives}`, 330, 30, F.l, o.lives <= 5 ? C.danger : C.accent, 0, true);
+    label(uiTexts, `시드 ${run.seed}  x${ctl.speed}`, L.width - 20, 30, F.s, C.textDim, 1);
+    const enemySummary = Object.entries(o.nextWave.enemies)
+      .map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`)
+      .join(' ');
+    const bossInfo = o.nextWave.boss ? '보스 웨이브!' : o.nextWave.bossNext !== null ? `보스까지 ${o.nextWave.bossNext}` : '';
+    if (ctl.mode !== 'over') label(uiTexts, `다음: ${enemySummary}  ${bossInfo}`, 520, 30, F.s, o.nextWave.boss ? C.danger : C.textDim, 0);
+    if (battle) label(uiTexts, `전투 ${(battle.tick / db.rules.ticksPerSecond).toFixed(1)}s`, L.width - 20, 110, F.m, C.text, 1);
+
+    // 버튼
+    for (const b of buttons) {
+      const on = b.enabled();
+      ui.rect(b.x, b.y, b.w, b.h).fill(on ? C.gridHi : C.panel).stroke({ color: on ? C.accent : C.grid, width: 2 });
+      label(uiTexts, b.label, b.x + b.w / 2, b.y + b.h / 2, F.m, on ? C.text : C.textDim);
+    }
+    const hint =
+      ctl.mode === 'prep' && run.spinsUsed === 0
+        ? '스핀으로 진형을 뽑아. 같은 칸에 같은 유닛 = 레벨업, 한 줄 3개 = 라인 보너스'
+        : ctl.mode === 'prep'
+          ? '진형 확정. 전투 시작!'
+          : '';
+    if (hint) label(uiTexts, hint, 660, L.height - 38, F.s, C.textDim, 0);
+
+    // 배너
+    const ban = ctl.banner;
+    if (ban || ctl.mode === 'over') {
+      const text = ctl.mode === 'over' ? (run.phase === 'won' ? '승리! 전 웨이브 돌파 — [N] 새 런' : `패배 (웨이브 ${run.wave + 1}) — [N] 새 런`) : (ban?.text ?? '');
+      const color = ctl.mode === 'over' ? (run.phase === 'won' ? C.accent : C.danger) : (ban?.color ?? C.text);
+      ui.rect(0, L.height / 2 - 40, L.width, 80).fill({ color: C.bg, alpha: 0.75 });
+      label(uiTexts, text, L.width / 2, L.height / 2, F.xl, color, 0.5, true);
+    }
+  });
+}
+
+void boot();

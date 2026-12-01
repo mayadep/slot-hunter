@@ -1,0 +1,121 @@
+// 순수 뷰모델: core 상태 → 그릴 도형 목록. Pixi 비의존 (스모크 테스트 대상). 게임 규칙 없음.
+import type { BattleState, Board, ContentDB, Role, SymbolId } from '../core/index';
+import { theme } from './theme';
+
+export type ShapeKind = 'square' | 'triangle' | 'circle' | 'diamond' | 'hex';
+
+export interface ShapeView {
+  key: string;
+  kind: ShapeKind;
+  x: number;
+  y: number;
+  size: number;
+  color: number;
+  alpha: number;
+  hp: number | null; // 0..1
+  hpColor: number;
+  label: string;
+}
+
+export interface CellView {
+  index: number;
+  x: number; // 중심
+  y: number;
+  symbol: SymbolId | null; // 스핀 중 표시 심볼
+  unit: string | null;
+  level: number;
+  held: boolean;
+}
+
+const L = theme.layout;
+
+export const roleShape = (role: Role | undefined): ShapeKind =>
+  role === 'tank' ? 'square' : role === 'melee' ? 'triangle' : role === 'ranged' ? 'circle' : role === 'support' ? 'diamond' : 'hex';
+
+export const xToPx = (db: ContentDB, x: number): number => L.fieldX + (x / db.rules.laneLength) * L.fieldW;
+export const laneToPy = (lane: number): number => L.fieldY + lane * L.laneH + L.laneH / 2;
+
+export function unitColor(db: ContentDB, unitId: string): number {
+  const def = db.units[unitId];
+  const tag = def?.tags[0];
+  return (tag !== undefined ? theme.race[tag] : undefined) ?? theme.raceDefault;
+}
+
+export function cellCenter(db: ContentDB, index: number): { x: number; y: number } {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  return { x: xToPx(db, db.rules.columnX[col as 0 | 1 | 2]), y: laneToPy(row) };
+}
+
+export function boardView(db: ContentDB, board: Board, shown: (SymbolId | null)[] | null, held: readonly boolean[]): CellView[] {
+  return board.map((cell, index) => {
+    const { x, y } = cellCenter(db, index);
+    return {
+      index,
+      x,
+      y,
+      symbol: shown ? (shown[index] ?? null) : null,
+      unit: cell?.unit ?? null,
+      level: cell?.level ?? 0,
+      held: held[index % 3] === true,
+    };
+  });
+}
+
+export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[]; enemies: ShapeView[] } {
+  const units: ShapeView[] = b.units.map((u) => {
+    const def = db.units[u.def];
+    return {
+      key: `u${u.cell}`,
+      kind: roleShape(def?.role),
+      x: xToPx(db, u.x),
+      y: laneToPy(u.row),
+      size: L.unitSize,
+      color: unitColor(db, u.def),
+      alpha: u.alive ? 1 : 0.18,
+      hp: u.alive ? u.hp / u.maxHp : 0,
+      hpColor: theme.color.hpAlly,
+      label: `${def?.name ?? u.def} ${u.level}`,
+    };
+  });
+  const enemies: ShapeView[] = b.enemies
+    .filter((e) => e.alive)
+    .map((e) => {
+      const def = db.enemies[e.def];
+      const boss = def?.boss === true;
+      return {
+        key: `e${e.id}`,
+        kind: boss ? 'hex' : e.def === 'runner' ? 'triangle' : e.def === 'spitter' ? 'circle' : e.def === 'brute' ? 'square' : 'diamond',
+        x: xToPx(db, e.x),
+        // 같은 레인 적이 겹치지 않게 id 로 약간 흩뿌림 (표시 전용)
+        y: laneToPy(e.lane) + (((e.id * 37) % 5) - 2) * 9,
+        size: boss ? L.bossSize : L.enemySize,
+        color: theme.enemy[e.def] ?? theme.enemyDefault,
+        alpha: e.stunTicks > 0 ? 0.5 : 1,
+        hp: e.hp / e.maxHp,
+        hpColor: theme.color.hpEnemy,
+        label: boss ? (def?.name ?? e.def) : '',
+      };
+    });
+  return { units, enemies };
+}
+
+/** 스핀 연출: 시간에 따라 릴 스트립을 스크롤하다 릴마다 순서대로 멈춘다 */
+export function spinningSymbols(db: ContentDB, stops: readonly number[], held: readonly boolean[], elapsedMs: number): { symbols: SymbolId[]; done: boolean } {
+  const m = theme.motion;
+  const out: SymbolId[] = new Array<SymbolId>(9);
+  let done = true;
+  for (let c = 0; c < 3; c++) {
+    const strip = db.reels[c as 0 | 1 | 2].strip;
+    const stopAt = m.spinMs + c * m.reelStaggerMs;
+    const stop = stops[c] ?? 0;
+    let base = stop;
+    if (!held[c] && elapsedMs < stopAt) {
+      done = false;
+      const steps = Math.floor((stopAt - elapsedMs) / m.reelSymbolMs);
+      base = (stop + steps) % strip.length;
+    }
+    for (let r = 0; r < 3; r++) out[r * 3 + c] = strip[(base + r) % strip.length] as SymbolId;
+  }
+  return { symbols: out, done };
+}

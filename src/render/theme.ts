@@ -1,0 +1,60 @@
+// 팔레트 / 폰트 / 모션 / 레이아웃 토큰. 렌더 코드에서 수치 하드코딩 금지 — 전부 여기서 가져간다.
+export const theme = {
+  color: {
+    bg: 0x0b0e17,
+    panel: 0x141a2a,
+    grid: 0x263049,
+    gridHi: 0x3a4870,
+    lane: 0x10141f,
+    text: 0xe6ecff,
+    textDim: 0x8a96b8,
+    accent: 0x46f0c8,
+    danger: 0xff4d6d,
+    gold: 0xffd166,
+    hpBack: 0x2a2f45,
+    hpAlly: 0x46f0c8,
+    hpEnemy: 0xff4d6d,
+    blank: 0x30384f,
+    base: 0x5a2a3a,
+  },
+  /** 종족 태그 → 색 */
+  race: { human: 0x5aa9ff, elf: 0x7cff6b, dwarf: 0xffa94d } as Record<string, number>,
+  raceDefault: 0xcccccc,
+  /** 적 id → 색 */
+  enemy: { grunt: 0xff6b6b, runner: 0xff9ff3, spitter: 0xb8e994, brute: 0xc0392b, warlord: 0xff2e63 } as Record<string, number>,
+  enemyDefault: 0xff6b6b,
+  font: {
+    family: 'Consolas, "Courier New", monospace',
+    s: 12,
+    m: 16,
+    l: 22,
+    xl: 40,
+  },
+  motion: {
+    spinMs: 700, // 첫 릴 정지까지
+    reelStaggerMs: 180, // 릴 간 정지 간격
+    reelSymbolMs: 55, // 스크롤 중 심볼 교체 주기
+    shakeMs: 350,
+    shakeAmp: 9,
+    popupMs: 650,
+    popupRise: 28,
+    bannerMs: 1200,
+    particleMs: 700,
+    speeds: [1, 2, 4],
+  },
+  layout: {
+    width: 1280,
+    height: 720,
+    fieldX: 90, // 전장 x=0 (기지) 픽셀 위치
+    fieldW: 1120, // 전장 길이 픽셀
+    fieldY: 150, // 레인 A 상단
+    laneH: 150,
+    cellSize: 96,
+    unitSize: 34,
+    enemySize: 22,
+    bossSize: 44,
+    hpBarH: 5,
+  },
+} as const;
+
+export type Theme = typeof theme;
