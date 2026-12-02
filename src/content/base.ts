@@ -72,7 +72,7 @@ const symbols: SymbolDef[] = [
 const reels: [ReelDef, ReelDef, ReelDef] = [
   { strip: ['archer', 'cleric', 'blank', 'bomber', 'archer', 'frost', 'blank', 'cleric', 'blade', 'archer', 'blank', 'bomber', 'cleric', 'frost', 'blank', 'shield'] },
   { strip: ['blade', 'archer', 'blank', 'shield', 'cleric', 'frost', 'blank', 'blade', 'bomber', 'archer', 'blank', 'frost', 'cleric', 'shield', 'blank', 'frost'] },
-  { strip: ['shield', 'blade', 'blank', 'shield', 'archer', 'frost', 'blank', 'shield', 'frost', 'blade', 'blank', 'shield', 'cleric', 'blade', 'blank', 'bomber'] },
+  { strip: ['shield', 'blade', 'blank', 'shield', 'archer', 'frost', 'blank', 'shield', 'frost', 'blade', 'blank', 'shield', 'cleric', 'frost', 'blank', 'bomber'] },
 ];
 
 const byId = <T extends { id: string }>(xs: T[]): Record<string, T> => Object.fromEntries(xs.map((x) => [x.id, x]));

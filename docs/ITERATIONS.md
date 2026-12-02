@@ -675,3 +675,11 @@
 - 결과(시드 20261202, scale .15): top_build .185→.185 (불변), greedy(300) .310→.263 (2000런 .286, 최다 빌드 .166→.204 blade+cleric), optimal(45) .600→.600, dry_streak_p90 3→4, skill_winrate_delta .123→.113
 - 판정: 목표 메트릭 불변, greedy 쪽 편중은 악화 → 롤백
 - 다음: 편중의 공통 축은 검사. 전열 검사 칸을 본다
+
+## #1.95 | Phase 5 | 튜닝 | ADOPT
+- 진단: top_build_share .209 (전체 규모) / .185 (scale .15). 상위 승리 빌드에 검사가 반복
+- 가설: 릴3(전열)의 검사 1칸을 서리술사로 바꾸면 검사 편중이 줄어 top_build_share 가 내려간다
+- 변경: src/content/base.ts 릴3 strip blade→frost 1칸
+- 결과(시드 20261202, scale .15): top_build .185→.161, greedy(300) .310→.233 (2000런 .305→.286, 최다 빌드 .166→.169), optimal(45) .600→.689, random .033→.027, skill_winrate_delta .123→.107, skill_gap .29→.456, dry_streak_p90 3→3. 하드 조건 통과, 테스트 69/69, 빌드/린트 통과
+- 판정: 목표 메트릭 개선 + 통과 항목 유지 (optimal 이 하한에서 벗어남) → 채택. top_build 는 아직 .15 위, 45런 표본이라 전체 규모 확인 필요
+- 다음: 전체 규모 재측정, greedy 하한(.2) 여유 확인
