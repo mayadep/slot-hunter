@@ -831,3 +831,15 @@
 - 판정: 채택
 
 - 다음: 수호 서약은 아이템(압박 방패)/전직의 기절 주기까지 덮어씀 (HUMAN-QUEUE). decision_spread 구조 가설
+
+## #1.114 | Phase 5 | 압박 | ROLLBACK
+
+- 진단: decision_spread 중앙값 .0054 (목표 ≥.02). 누수는 라이프만 깎고 진형에는 남지 않음
+
+- 가설: 돌파당한 레인의 최전열 Lv2+ 유닛이 레벨 1 을 잃게(약탈) 하면 배치 결과가 다음 웨이브까지 남아 decision_spread 중앙값이 올라간다
+
+- 결과(시드 20261202, scale .15): decision_spread 중앙값 .0054→.0056 (불변), top_build .161→.233, greedy .233→.223, random .027→.023, optimal .689→.667, skill_winrate_delta .107→.097, dry 3→3. 전체 규모 random .050→.043, greedy .286→.277. 하드 PASS, 테스트 73/73
+
+- 판정: 목표 메트릭 불변 + top_build 악화 → 롤백
+
+- 다음: decision_spread 2차 구간 2/3 기각. 중앙값은 대부분의 결정(웨이브 1~20)이 .005 부근이라 단일 규칙으로 안 움직임
