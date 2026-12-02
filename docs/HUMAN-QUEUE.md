@@ -195,3 +195,9 @@
 - AI 결정: 롤백. 교체 허용형 포화 지연은 optimal 을 더 크게 깎아 skill_gap 악화
 - 되돌리려면: 해당 없음 (롤백됨)
 - 상태: 열림
+
+### [Q-33] 2026-12-02 | 결정 | Phase 1 조건부 채택 + S3_synergy 투입 시작 (LOOP 6장)
+- 상황: S2 투입 후 46회 반복. 하드 조건 통과, random/optimal 밴드 내, greedy .394(상한 .35 초과)만 잔존. greedy 는 냉각 2회 → W-2 보류. redesign 3회 한도 초과
+- AI 결정: 현 S2 설계(#1.31 상태)를 조건부 채택하고 로드맵 다음 S3_synergy(flag sys.synergy) 투입으로 진행. synergy 는 행동 변경형(스턴 주기 단축, 관통 사격)만. 잔여 실패 항목(dry_streak, top_build_share 등)은 S3~S4 의 기대 효과 영역
+- 되돌리려면: flag sys.synergy off (기본값 DEFAULT_FLAGS 에서 제거)
+- 상태: 열림
