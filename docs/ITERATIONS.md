@@ -683,3 +683,9 @@
 - 결과(시드 20261202, scale .15): top_build .185→.161, greedy(300) .310→.233 (2000런 .305→.286, 최다 빌드 .166→.169), optimal(45) .600→.689, random .033→.027, skill_winrate_delta .123→.107, skill_gap .29→.456, dry_streak_p90 3→3. 하드 조건 통과, 테스트 69/69, 빌드/린트 통과
 - 판정: 목표 메트릭 개선 + 통과 항목 유지 (optimal 이 하한에서 벗어남) → 채택. top_build 는 아직 .15 위, 45런 표본이라 전체 규모 확인 필요
 - 다음: 전체 규모 재측정, greedy 하한(.2) 여유 확인
+
+## 측정 | Phase 5 | #1.95 상태 전체 규모 재측정 (코드 변경 없음)
+- 방법: 앞 측정과 동일 (optimal 60런 x 5조각, random/greedy 2000, 시드 20261202). 결정론/성능/테스트는 eval-i195(scale .15)에서 통과 확인
+- 결과(#1.91 → #1.95): random .038→.050 (상한 .05 에 정확히 걸림), greedy .305→.286, optimal .637→.677 [.622,.727], top_build_share .209→.138 (통과 전환, 203승), skill_gap .332→.390, build_entropy 3.57→3.69, dry_streak_p90 3→4, skill_winrate_delta .130→.126 (bomber), decision_spread 중앙값 .0051, run_minutes 26.0 (최대 40.5)
+- 판정: #1.95 채택 확정. 미통과 3: skill_winrate_delta, decision_spread, power_threat_ratio
+- 다음: random 과 dry_streak 이 경계라 둘을 올리는 변경은 금지. 포격수 편차는 전력과 분리되는 구조 레버 필요
