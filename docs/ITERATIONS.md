@@ -722,3 +722,10 @@
 - 결과(시드 20261202, scale .15): top_build .161→.161, optimal .689→.689, greedy .233→.233, skill_winrate_delta .107→.107, decision_spread .0052→.0051, random .027→.043. 하드 PASS
 - 판정: 목표 메트릭 불변 → 롤백. greedy 는 전직을 안 쓰고 optimal 결과도 거의 안 바뀜 (분기 fx 는 지표에 안 잡히는 레버)
 - 다음: S2 홀드 흐름에 기회비용을 주는 구조 가설 (decision_spread)
+
+## #1.101 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: decision_spread 중앙값 .0052. 홀드는 웨이브마다 초기화돼 지금 쓰지 않을 이유가 없음
+- 가설: 안 쓴 홀드를 상한 4까지 이월하면 홀드에 기회비용이 생겨 decision_spread 중앙값이 올라간다
+- 결과(시드 20261202, scale .15): decision_spread 중앙값 .0052→.0056 (사실상 불변), optimal .689→.600 (하한), random .027→.050 (상한), greedy .233→.253, top_build .161→.185, skill_winrate_delta .107→.125, dry_streak_p90 3→4. 하드 PASS
+- 판정: 목표 메트릭 불변 + 통과 항목들이 경계로 밀림 → 롤백
+- 다음: 포격수 편차 냉각(#1.97~#1.101) 해제. 배치 조건 구조 레버로 시도
