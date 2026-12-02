@@ -210,3 +210,10 @@
 - 결과(시드 777): random .033→.023, greedy(300) .363→.297 (밴드 진입), optimal(40) .675→.600 (밴드 하한 경계). test 50 pass / lint / tsc 통과
 - 판정: greedy 밴드 진입 + optimal 압박 방향 + random 유지 → 채택. optimal 이 .6 하한에 닿아 더 내리면 target 이탈
 - 다음: 공식 재측정(다음 배치) 후 optimal 이 .6 아래면 튜닝(방벽량 하향), 아니면 압박 추가 행동 검토
+
+## #1.25 | Phase 1 | 측정 | 채택(기록)
+- 진단: 방벽병(#1.24) 후 공식 측정 미실시
+- 가설: 없음 (코드 변경 없음, 기준선 재측정)
+- 결과: 하드 PASS, target 5 pass / 6 fail. random .013, greedy .382(상한 초과), optimal .610(하한 경계, 통과), run_minutes 26.3. 실패: greedy, power_threat_ratio, skill_winrate_delta .176, top_build_share .361, dry_streak p90 12, decision_spread .0051
+- 판정: optimal 이 하한(.6)에 .01 차라 아군 약화/압박 강화 변경은 위험. 비공식 777 시드의 greedy(.297)는 공식(.382)보다 낮게 나옴(시드 편향)
+- 다음: dry_streak / decision_spread 구조 가설 1개 (optimal 을 .6 밑으로 내리지 않는 변경만)
