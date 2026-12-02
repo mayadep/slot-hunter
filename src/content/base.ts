@@ -21,7 +21,7 @@ const units: UnitDef[] = [
   {
     id: 'bomber', name: '포격수', role: 'ranged', tags: ['dwarf'],
     hp: 40, atk: 14, cooldown: 40, range: 60, behavior: 'bombard',
-    params: { radius: 12 },
+    params: { radius: 12, minRange: 14 },
   },
   {
     id: 'cleric', name: '사제', role: 'support', tags: ['human'],

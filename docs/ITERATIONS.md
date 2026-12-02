@@ -622,3 +622,11 @@
 - 결과(시드 20261202, scale .15): dry_streak_p90 9→4 (통과 전환), top_build_share .407→.379, random(300) .030→.047, greedy(300) .353→.367, optimal(45) .600→.644. greedy 2000런 전후 비교 .385→.375 (300런의 +.014 는 표본 오차). 하드 조건 통과, 테스트 69/69
 - 판정: 목표 메트릭 통과 전환 + 통과 항목 유지 → 채택
 - 다음: top_build_share (.379). 정수 교환은 greedy 가 쓰지 않음(즉시 점수 불변)
+
+## #1.88 | Phase 5 | 튜닝 | ADOPT
+- 진단: greedy .367 (상한 .35 초과), skill_winrate_delta .155 (포격수 채택 승률이 전체보다 크게 높음), top_build_share .379. 수치 레버 13회 연속 기각 → 구조 레버로 전환 (HUMAN-FEEDBACK 2026-12-03)
+- 가설: 포격수에 사각지대(x 거리 14 미만 조준 불가)를 주면 배치 조건이 생겨 greedy 가 .35 이하로 내려가고 포격수 편차가 준다
+- 변경: bombard 행동에 minRange (src/core/battle.ts), 포격수 params.minRange 14 (src/content/base.ts). 스탯 불변
+- 결과(시드 20261202, scale .15): greedy(300) .367→.280 (통과), greedy(2000) .375→.306, optimal(45) .644→.600 (통과, 하한), random .047→.027, skill_winrate_delta .155→.115, top_build_share .379→.333, dry_streak 4 유지. target pass 6→7. 테스트 69/69
+- 판정: 목표 3개 개선 + 통과 항목 유지 → 채택
+- 다음: optimal 이 하한이라 아군 전력을 더 깎는 변경은 금지. top_build / 포격수 편차

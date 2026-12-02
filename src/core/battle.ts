@@ -302,10 +302,12 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
       return;
     }
     case 'bombard': {
-      // 포격: 모든 레인 중 가장 앞 적을 노리고 범위 피해 (레인 경계 무시)
+      // 포격: 모든 레인 중 가장 앞 적을 노리고 범위 피해 (레인 경계 무시).
+      // 사각지대: minRange 보다 가까운 적은 조준할 수 없다 (저지 유닛보다 뒤에 두어야 한다)
+      const minDx = p.minRange ?? -2;
       let t: EnemyEntity | null = null;
       for (const e of b.enemies) {
-        if (!e.alive || e.x < u.x - 2 || e.x - u.x > def.range) continue;
+        if (!e.alive || e.x - u.x < minDx || e.x - u.x > def.range) continue;
         if (!t || e.x < t.x) t = e;
       }
       if (!t) return;
