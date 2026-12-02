@@ -207,3 +207,9 @@
 - AI 결정: 코드는 유지하되 DEFAULT_FLAGS 에 넣지 않음. 다음 배치에서 배치 의존형으로 재설계 (2/3)
 - 되돌리려면: src/systems/synergy.ts 및 index 등록 제거
 - 상태: 열림
+
+### [Q-35] 2026-12-02 | 결정 | S3_synergy 재설계 3/3 소진, flag off 조건부 채택 (#1.49)
+- 상황: v1 .427 / 엄격 조건 .417 / 쿨다운 trade-off .410 — 모두 greedy 가 W-2 금지선(.394) 초과
+- AI 결정: synergy.ts 는 flag off 로 두고 로드맵 S4_rule_items 로 진행
+- 되돌리려면: flag sys.synergy 기본 on 전환 (greedy 악화 감수)
+- 상태: 열림

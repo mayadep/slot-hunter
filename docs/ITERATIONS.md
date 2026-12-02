@@ -391,3 +391,10 @@
 - 결과: greedy(300) .394→.417 (v1 .427 보다 소폭 낮을 뿐 금지선 초과). optimal 은 greedy 실패로 생략
 - 판정: W-2 악화 금지선 위반 → 롤백 (v1 코드 flag off 유지)
 - 다음: 두 효과 모두 greedy 에도 이득 → 효과 종류가 문제. 아군 이득이 아닌 '선택 비용형' 시너지(예: 유닛 간 trade-off) 또는 통과 항목이 아닌 build_entropy 중심 평가로 전환 검토
+
+## #1.49 | Phase 2 | 투입(S3 재설계 3/3) | 롤백 → v1 조건부 채택(flag off)
+- 진단: 두 효과 모두 greedy 에도 이득. 선택 비용형(trade-off) 가설: 시너지 효과를 받는 유닛은 쿨다운 +1
+- 변경(롤백됨): core battle guard/shoot 쿨다운에 fx.cdAdd 추가, synergy cdPenalty 1
+- 결과: greedy(300, sys.synergy on) .394→.410 (W-2 금지선 초과). optimal 은 생략
+- 판정: 롤백 (작업 트리 깨끗). 재설계 3/3 소진 → LOOP 6장에 따라 synergy 는 flag off 로 조건부 채택하고 S4 로 진행
+- 다음: S4_rule_items 투입 시작
