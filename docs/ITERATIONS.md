@@ -758,3 +758,11 @@
 - 결과(시드 20261202, scale .15): decision_spread 중앙값 .0052→.0059 (목표 대비 무의미한 변화), optimal .689→.667, greedy .233→.203 (하한 직전), random .027→.043, top_build .161→.133, skill_winrate_delta .107→.097, dry 3→3. 하드 PASS, 테스트 69/69
 - 판정: 목표 메트릭 사실상 불변 + 승률 2종이 경계로 접근 → 롤백. decision_spread 3회 연속 기각(#1.97, #1.101, #1.105) → 냉각 1회차 (Q-64)
 - 다음: 집중 레인은 top_build 개선 레버로는 가능성 있음 (전체 규모에서 top_build 는 이미 통과라 지금은 안 씀). 렌더의 정수 교환 UI 공백(Q-57)
+
+## #1.106 | Phase 5 | 폴리시 | 채택
+- 진단: 브라우저 화면이 스핀/전투만 지원. S2 홀드·맞바꾸기·잭팟, S4 구매·정수 교환(Q-57), S5 전직, S6 서약을 사람이 쓸 수 없음
+- 가설: core 의 legalActions 를 그대로 보여주는 패널을 붙이면 규칙 변경 없이 로드맵 시스템을 플레이할 수 있다
+- 변경: src/render/panel.ts 신설, controller.ts (홀드/칸 선택/perform), main.ts, theme.ts, tests/render/smoke.test.ts
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 70/70, 빌드/린트 통과. 실제 화면 배치는 눈으로 확인 못 함
+- 판정: 채택
+- 다음: decision_spread 냉각 중, skill_winrate_delta 보류(W-3). 남은 진단 대상은 power_threat_ratio

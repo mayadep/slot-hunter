@@ -2,10 +2,47 @@
 import { describe, expect, it } from 'vitest';
 import { newRun, step, stateHash } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
+import { panelEntries, statusLines } from '../../src/render/panel';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
+  it('홀드, 칸 선택, 패널 행동이 core 의 합법 행동을 그대로 실행한다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const ref = newRun(game, 1234, DEFAULT_FLAGS);
+    expect(ctl.toggleHold(0)).toBe(false); // 첫 스핀 전에는 홀드 불가
+    const vow = panelEntries(game.db, ctl.legal(), null).find((e) => e.action.type === 'vow');
+    expect(vow).toBeDefined();
+    if (vow) {
+      expect(ctl.perform(vow.action)).toBe(true);
+      step(game, ref, vow.action);
+      expect(ctl.perform(vow.action)).toBe(false); // 서약은 한 번
+    }
+    ctl.doSpin();
+    step(game, ref, { type: 'spin' });
+    ctl.fastForward();
+    expect(ctl.toggleHold(1)).toBe(true);
+    ctl.doSpin();
+    step(game, ref, { type: 'spin', hold: 2 });
+    expect(ctl.spin?.heldReels).toEqual([false, true, false]);
+    expect(ctl.holdMask).toBe(0);
+    ctl.fastForward();
+    const swaps = ctl.legal().filter((a) => a.type === 'swap');
+    expect(swaps.length).toBeGreaterThan(0);
+    const cell = Number((swaps[0] as { a?: number }).a);
+    expect(panelEntries(game.db, ctl.legal(), null).some((e) => e.action.type === 'swap')).toBe(false);
+    ctl.selectCell(cell);
+    const swap = panelEntries(game.db, ctl.legal(), ctl.selected).find((e) => e.action.type === 'swap');
+    expect(swap).toBeDefined();
+    if (swap) {
+      expect(ctl.perform(swap.action)).toBe(true);
+      step(game, ref, swap.action);
+    }
+    expect(stateHash(ctl.run)).toBe(stateHash(ref));
+    expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

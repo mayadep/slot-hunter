@@ -2,8 +2,9 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
+import { evolvedName, panelEntries, statusLines } from './panel';
 import { theme } from './theme';
-import { battleView, boardView, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
+import { battleView, boardView, cellCenter, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
 const C = theme.color;
 const L = theme.layout;
@@ -129,16 +130,53 @@ async function boot(): Promise<void> {
     },
   ];
 
+  // 홀드 토글 (열 아래)
+  const holdButtons: Button[] = colNames.map((n, col) => {
+    const cx = cellCenter(db, col).x;
+    return {
+      label: `홀드 ${n} [${col + 1}]`,
+      x: cx - L.holdW / 2,
+      y: L.holdY,
+      w: L.holdW,
+      h: L.holdH,
+      enabled: () => ctl.canToggleHold(col),
+      onClick: () => ctl.toggleHold(col),
+    };
+  });
+
+  /** 합법 행동에 따라 매 프레임 달라지는 패널 버튼 */
+  const panelButtons = (): Button[] =>
+    panelEntries(db, ctl.legal(), ctl.selected).map((entry, i) => ({
+      label: entry.label,
+      x: L.panelX + Math.floor(i / L.panelRows) * (L.panelW + L.panelGap),
+      y: L.panelY + (i % L.panelRows) * (L.panelH + L.panelGap),
+      w: L.panelW,
+      h: L.panelH,
+      enabled: () => true,
+      onClick: () => ctl.perform(entry.action),
+    }));
+
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
   app.stage.on('pointerdown', (e) => {
     const p = e.global;
-    for (const b of buttons) {
-      if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h && b.enabled()) b.onClick();
+    const hit = [...buttons, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    if (hit) {
+      if (hit.enabled()) hit.onClick();
+      return;
+    }
+    const half = L.cellSize / 2;
+    for (let i = 0; i < 9; i++) {
+      const c = cellCenter(db, i);
+      if (Math.abs(p.x - c.x) <= half && Math.abs(p.y - c.y) <= half) ctl.selectCell(i);
     }
   });
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
+    if (k === '1' || k === '2' || k === '3') {
+      ctl.toggleHold(Number(k) - 1);
+      return;
+    }
     const idx = k === ' ' ? 0 : k === 'f' ? 1 : k === 's' ? 2 : k === 'n' ? 3 : -1;
     const b = buttons[idx];
     if (b && b.enabled()) {
@@ -212,7 +250,9 @@ async function boot(): Promise<void> {
     } else {
       for (const cell of boardView(db, run.board, shown, [false, false, false])) {
         const half = L.cellSize / 2;
-        dyn.rect(cell.x - half, cell.y - half, L.cellSize, L.cellSize).fill({ color: C.panel }).stroke({ color: lineCells.has(cell.index) ? C.gold : C.grid, width: lineCells.has(cell.index) ? 3 : 1 });
+        const edge =
+          ctl.selected === cell.index ? C.accent : lineCells.has(cell.index) ? C.gold : ctl.holdMask & (1 << (cell.index % 3)) ? C.text : C.grid;
+        dyn.rect(cell.x - half, cell.y - half, L.cellSize, L.cellSize).fill({ color: C.panel }).stroke({ color: edge, width: edge === C.grid ? 1 : 3 });
         if (shown) {
           const sym = cell.symbol ? db.symbols[cell.symbol] : undefined;
           if (sym?.kind === 'unit' && sym.unit) {
@@ -224,6 +264,8 @@ async function boot(): Promise<void> {
         } else if (cell.unit) {
           drawShape(dyn, roleShape(db.units[cell.unit]?.role), cell.x, cell.y - 6, L.unitSize, unitColor(db, cell.unit), 1);
           label(texts, `${db.units[cell.unit]?.name ?? cell.unit} Lv${cell.level}`, cell.x, cell.y + half - 12, F.s, C.text);
+          const branch = evolvedName(ctl.obs(), cell.index);
+          if (branch) label(texts, branch, cell.x, cell.y - half + 10, F.s, C.gold);
         }
       }
     }
@@ -256,11 +298,19 @@ async function boot(): Promise<void> {
     if (ctl.mode !== 'over') label(uiTexts, `다음: ${enemySummary}  ${bossInfo}`, 520, 30, F.s, o.nextWave.boss ? C.danger : C.textDim, 0);
     if (battle) label(uiTexts, `전투 ${(battle.tick / db.rules.ticksPerSecond).toFixed(1)}s`, L.width - 20, 110, F.m, C.text, 1);
 
+    // 시스템 자원 + 칸 선택 안내
+    statusLines(o).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));
+    if (ctl.mode === 'prep' && ctl.selected === null && run.spinsUsed > 0)
+      label(uiTexts, '칸을 누르면 맞바꾸기 / 전직 / 잭팟 선택지가 열려', L.panelX, L.panelY - 16, F.s, C.textDim, 0);
+
     // 버튼
-    for (const b of buttons) {
+    const inPrep = ctl.mode === 'prep';
+    for (const b of [...buttons, ...(inPrep ? [...holdButtons, ...panelButtons()] : [])]) {
       const on = b.enabled();
-      ui.rect(b.x, b.y, b.w, b.h).fill(on ? C.gridHi : C.panel).stroke({ color: on ? C.accent : C.grid, width: 2 });
-      label(uiTexts, b.label, b.x + b.w / 2, b.y + b.h / 2, F.m, on ? C.text : C.textDim);
+      const held = holdButtons.indexOf(b);
+      const active = held >= 0 && (ctl.holdMask & (1 << held)) !== 0;
+      ui.rect(b.x, b.y, b.w, b.h).fill(on ? C.gridHi : C.panel).stroke({ color: active ? C.gold : on ? C.accent : C.grid, width: 2 });
+      label(uiTexts, b.label, b.x + b.w / 2, b.y + b.h / 2, b.h < L.buttonH ? F.s : F.m, active ? C.gold : on ? C.text : C.textDim);
     }
     const hint =
       ctl.mode === 'prep' && run.spinsUsed === 0

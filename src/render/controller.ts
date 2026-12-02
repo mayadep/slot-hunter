@@ -7,7 +7,9 @@ import {
   legalActions,
   newRun,
   observe,
+  step,
   tickBattle,
+  type Action,
   type BattleState,
   type Game,
   type Observation,
@@ -34,6 +36,10 @@ export class PlayController {
   lastWave: WaveRecord | null = null;
   speedIndex = 0;
   banner: Banner | null = null;
+  /** 다음 스핀에서 지킬 릴 (bit0=후열) */
+  holdMask = 0;
+  /** 칸 전용 행동(맞바꾸기/전직/잭팟)의 대상으로 고른 칸 */
+  selected: number | null = null;
   private tickAcc = 0;
 
   constructor(
@@ -52,8 +58,44 @@ export class PlayController {
     return observe(this.game, this.run);
   }
 
+  legal(): Action[] {
+    return this.mode === 'prep' ? legalActions(this.game, this.run) : [];
+  }
+
+  private spinAction(mask: number): Action | undefined {
+    return this.legal().find((a) => a.type === 'spin' && ((a as { hold?: number }).hold ?? 0) === mask);
+  }
+
   canSpin(): boolean {
-    return this.mode === 'prep' && legalActions(this.game, this.run).some((a) => a.type === 'spin');
+    return this.spinAction(this.holdMask) !== undefined;
+  }
+
+  canToggleHold(col: number): boolean {
+    const next = this.holdMask ^ (1 << col);
+    return this.spinAction(next) !== undefined;
+  }
+
+  toggleHold(col: number): boolean {
+    if (!this.canToggleHold(col)) return false;
+    this.holdMask ^= 1 << col;
+    return true;
+  }
+
+  selectCell(cell: number): void {
+    if (this.mode !== 'prep') return;
+    this.selected = this.selected === cell ? null : cell;
+  }
+
+  /** 스핀/전투 외의 행동 (구매, 맞바꾸기, 전직 등). 합법 행동이 아니면 무시 */
+  perform(action: Action): boolean {
+    if (action.type === 'spin' || action.type === 'fight') return false;
+    const key = JSON.stringify(action);
+    if (!this.legal().some((a) => JSON.stringify(a) === key)) return false;
+    step(this.game, this.run, action);
+    this.spin = null;
+    this.selected = null;
+    if (!this.spinAction(this.holdMask)) this.holdMask = 0;
+    return true;
   }
 
   canFight(): boolean {
@@ -71,12 +113,17 @@ export class PlayController {
     this.spin = null;
     this.lastWave = null;
     this.banner = null;
+    this.holdMask = 0;
+    this.selected = null;
     this.tickAcc = 0;
   }
 
   doSpin(): boolean {
-    if (!this.canSpin()) return false;
-    this.spin = doSpin(this.game, this.run);
+    const request = this.spinAction(this.holdMask);
+    if (!request) return false;
+    this.spin = doSpin(this.game, this.run, request);
+    this.holdMask = 0;
+    this.selected = null;
     this.spinElapsedMs = 0;
     this.mode = 'spinning';
     return true;
@@ -85,6 +132,8 @@ export class PlayController {
   doFight(): boolean {
     if (!this.canFight()) return false;
     this.battle = beginWave(this.game, this.run, { recordEvents: true });
+    this.holdMask = 0;
+    this.selected = null;
     this.tickAcc = 0;
     this.mode = 'battle';
     return true;

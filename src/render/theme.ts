@@ -54,6 +54,18 @@ export const theme = {
     enemySize: 22,
     bossSize: 44,
     hpBarH: 5,
+    buttonH: 44,
+    holdY: 616, // 홀드 토글 상단
+    holdW: 120,
+    holdH: 28,
+    panelX: 600, // 준비 단계 행동 패널 (전장 오른쪽 빈 공간)
+    panelY: 160,
+    panelW: 300,
+    panelH: 30,
+    panelGap: 8,
+    panelRows: 11,
+    statusY: 76,
+    statusGap: 18,
   },
 } as const;
 

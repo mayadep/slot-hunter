@@ -1,0 +1,95 @@
+// 순수 뷰모델: core 의 합법 행동 + 관측 → 행동 패널에 그릴 버튼/상태 문구. Pixi 비의존. 게임 규칙 없음.
+// 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
+import type { Action, ContentDB, Observation } from '../core/index';
+import { ITEMS } from '../content/items';
+import { AGENCY_ID, type AgencyState } from '../systems/agency';
+import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
+import { ITEMS_ID, type ItemsState } from '../systems/items';
+import { META_ID, VOWS, type MetaState } from '../systems/meta';
+
+export interface PanelEntry {
+  label: string;
+  action: Action;
+}
+
+const COL_NAMES = ['후열', '중열', '전열'];
+const LANE_NAMES = ['A', 'B', 'C'];
+
+const BRANCH_NAMES: Record<string, string> = {
+  bastion: '요새', wall: '성벽', piercer: '관통수', rapid: '속사수', whirl: '회전검', heavy: '중검', barrage: '연속포', siege: '공성포',
+};
+const VOW_NAMES: Record<string, string> = { guard_vow: '수호 서약', archer_vow: '사수 서약' };
+
+export const cellName = (cell: number): string => `${LANE_NAMES[Math.floor(cell / 3)]}${COL_NAMES[cell % 3]}`;
+export const itemName = (id: string): string => ITEMS.find((i) => i.id === id)?.name ?? id;
+
+/** 행동 변경 수치(fx)를 사람이 읽는 문구로 */
+export function fxText(fx: Record<string, number>): string {
+  const out: string[] = [];
+  if ((fx.pierce ?? 0) > 0) out.push('관통');
+  if (fx.stunEvery !== undefined) out.push(`${fx.stunEvery}타마다 기절`);
+  if ((fx.cdAdd ?? 0) < 0) out.push('공격 빨라짐');
+  if ((fx.cdAdd ?? 0) > 0) out.push('공격 느려짐');
+  return out.join(', ');
+}
+
+const branchFx = (id: string): Record<string, number> =>
+  Object.values(EVOLUTION_PARAMS.branches).flatMap((p) => p ?? []).find((b) => b.id === id)?.fx ?? {};
+
+function entryLabel(db: ContentDB, a: Action, selected: number | null): string | null {
+  const f = a as unknown as Record<string, unknown>;
+  switch (a.type) {
+    case 'buy':
+      return `구매: ${itemName(String(f.item))}`;
+    case 'exchange':
+      return `정수 교환: ${itemName(String(f.drop))} → ${itemName(String(f.item))}`;
+    case 'vow': {
+      const id = String(f.vow);
+      return `${VOW_NAMES[id] ?? id} (${fxText(VOWS.find((v) => v.id === id)?.fx ?? {})})`;
+    }
+    case 'swap': {
+      if (selected !== f.a && selected !== f.b) return null;
+      return `맞바꾸기 → ${cellName(Number(selected === f.a ? f.b : f.a))}`;
+    }
+    case 'evolve': {
+      if (selected !== f.cell) return null;
+      const id = String(f.branch);
+      return `전직: ${BRANCH_NAMES[id] ?? id} (${fxText(branchFx(id))})`;
+    }
+    case 'jackpot':
+      return selected === f.cell ? `잭팟: ${db.units[String(f.unit)]?.name ?? String(f.unit)}` : null;
+    default:
+      return null;
+  }
+}
+
+/** 스핀/전투를 뺀 행동 중 지금 보여줄 것. 칸 전용 행동은 그 칸을 선택했을 때만 */
+export function panelEntries(db: ContentDB, legal: readonly Action[], selected: number | null): PanelEntry[] {
+  const out: PanelEntry[] = [];
+  for (const action of legal) {
+    const label = entryLabel(db, action, selected);
+    if (label !== null) out.push({ label, action });
+  }
+  return out;
+}
+
+/** 시스템 자원 요약. 꺼진 시스템은 생략 */
+export function statusLines(obs: Observation): string[] {
+  const out: string[] = [];
+  const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
+  if (agency) out.push(`골드 ${agency.gold}  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}  잭팟 게이지 ${agency.gauge}`);
+  const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
+  if (items) out.push(`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`);
+  const meta = obs.sys[META_ID] as MetaState | undefined;
+  if (meta?.vow) out.push(VOW_NAMES[meta.vow] ?? meta.vow);
+  return out;
+}
+
+/** 칸의 전직 이름. 전직하지 않았거나 유닛이 바뀌었으면 null */
+export function evolvedName(obs: Observation, cell: number): string | null {
+  const tag = (obs.sys[EVOLUTION_ID] as EvolutionState | undefined)?.evolved[cell];
+  const unit = obs.board[cell]?.unit;
+  if (!tag || !unit || !tag.startsWith(`${unit}:`)) return null;
+  const id = tag.slice(unit.length + 1);
+  return BRANCH_NAMES[id] ?? id;
+}
