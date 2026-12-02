@@ -4,6 +4,7 @@ import type { GameSystem } from '../core/index';
 import { makeAgency } from './agency';
 import { makeEvolution } from './evolution';
 import { makeItems } from './items';
+import { makeMeta } from './meta';
 import { makeSynergy } from './synergy';
 
-export const ALL_SYSTEMS: readonly GameSystem[] = [makeAgency(), makeSynergy(), makeItems(), makeEvolution()];
+export const ALL_SYSTEMS: readonly GameSystem[] = [makeAgency(), makeSynergy(), makeItems(), makeEvolution(), makeMeta()];

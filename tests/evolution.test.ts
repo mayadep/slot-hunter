@@ -26,6 +26,6 @@ describe('sys.evolution', () => {
     step(withSys, s, { type: 'evolve', cell: 3, branch: 'bastion' });
     expect(legalActions(withSys, s).some((a) => a.type === 'evolve')).toBe(false);
     const b = beginWave(withSys, s);
-    expect(b.units.find((u) => u.cell === 3)!.fx).toMatchObject({ stunEvery: 2, cdAdd: 6 });
+    expect(b.units.find((u) => u.cell === 3)!.fx).toMatchObject({ stunEvery: 2, cdAdd: 12 });
   });
 });

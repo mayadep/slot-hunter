@@ -423,3 +423,9 @@
 - 최종: greedy(300) .383, random(300) .010, optimal(80) .625 → skill_gap .242 (기준 .281 보다 악화)
 - 판정: greedy 는 금지선 내이나 skill_gap 악화 → 기본 on 기각. flag off 조건부 채택. 보스 예고/약점 연동은 미구현(PROPOSALS)
 - 다음: S6_meta 투입
+
+## #1.54 | Phase 5 | 투입(S6_meta v1) | 조건부 채택(flag off)
+- 변경: systems/meta.ts (flag sys.meta, 메타 단계는 flag meta.1/meta.2). 해금은 시작 서약 선택지뿐: guard_vow(L1), archer_vow(L2), 행동 변경 + 쿨다운 +8 trade-off, 스탯 상승 없음. 테스트 3건 추가, evolution 테스트 기대값(cdAdd 12) 정정 → 62/62
+- 측정(시드 20261202): 메타0 greedy .394 / 메타1 greedy .327 / 메타2 greedy .350, random .013, optimal(80) .675
+- 판정: greedy 단계 편차 최대 .067(±.06 경계), optimal 불변 → 기본 on 보류, flag off 조건부 채택. 로드맵 S1~S6 투입 완료
+- 다음: difficulty_modes/endless 또는 LOOP 7장 자율 확장

@@ -231,3 +231,9 @@
 - AI 결정: evolution 은 flag off 로 두고 S6_meta 로 진행
 - 되돌리려면: flag sys.evolution 기본 on 전환
 - 상태: 열림
+
+### [Q-39] 2026-12-02 | 결정 | S6_meta v1 flag off 조건부 채택 (#1.54)
+- 상황: 메타 단계별 greedy .394/.327/.350, optimal .675(메타2). 서약은 선택지 해금형이라 봇이 고르지 않으면 영향 없음
+- AI 결정: flag off 로 두고 투입 완료 처리. 메타 단계는 flag meta.1/meta.2
+- 되돌리려면: flag sys.meta 기본 on 전환
+- 상태: 열림
