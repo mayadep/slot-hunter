@@ -217,3 +217,11 @@
 - 결과: 하드 PASS, target 5 pass / 6 fail. random .013, greedy .382(상한 초과), optimal .610(하한 경계, 통과), run_minutes 26.3. 실패: greedy, power_threat_ratio, skill_winrate_delta .176, top_build_share .361, dry_streak p90 12, decision_spread .0051
 - 판정: optimal 이 하한(.6)에 .01 차라 아군 약화/압박 강화 변경은 위험. 비공식 777 시드의 greedy(.297)는 공식(.382)보다 낮게 나옴(시드 편향)
 - 다음: dry_streak / decision_spread 구조 가설 1개 (optimal 을 .6 밑으로 내리지 않는 변경만)
+
+## #1.26 | Phase 1 | 튜닝(구조) | 롤백
+- 진단: dry_streak p90 12 (목표 ≤4). 무소득 연속은 후반 포화 보드에서 매칭 실패가 이어질 때 발생
+- 가설: 무소득 스핀 3연속이면 다음 스핀에서 굴린 릴 하나를 진형 유닛과 일치하는 스톱으로 보정(결정론, RNG 소비 불변)하면 dry_streak p90 이 ≤4 로 내려간다
+- 변경(롤백됨): core/slot.ts assistStops + SpinContext.assist + agency.ts assistAfterDry=3 / dry 카운터
+- 결과: greedy(300, 777) dry p90 12→3 (목표 달성), greedy .297→.280, random .013. optimal 시드 777(40) .600→.575, 시드 4242(80) 기준선 .600→.563 → 하한 .6 미달. test/lint 통과
+- 판정: 기존 통과 항목(optimal 밴드) 악화 → 롤백
+- 다음: 보정 강도를 낮추거나(5연속) optimal 을 올리는 별도 변경과 한 쌍으로 시도
