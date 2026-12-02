@@ -19,7 +19,7 @@ export interface AgencyParams {
 
 export const AGENCY_PARAMS: AgencyParams = {
   extraSpins: 3,
-  holdsPerWave: 3,
+  holdsPerWave: 2,
   startGold: 2,
   incomePerWave: 3,
   interestPer: 4,
