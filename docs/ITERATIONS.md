@@ -650,3 +650,8 @@
 - 결과(시드 20261202, scale .15): top_build .333→.185, greedy 2000런 최다 빌드 .242→.166, dry_streak_p90 4→3, greedy(300) .280→.310 (밴드 내, 2000런 .306→.305), optimal(45) .600→.600, random .027→.033, skill_winrate_delta .115→.123 (원래 미통과, 소폭 악화). 하드 조건 통과, 테스트 69/69, 빌드/린트 통과
 - 판정: 목표 메트릭 대폭 개선 + 통과 항목 유지 → 채택. 다만 optimal 승리 27런 기준이라 top_build 는 공식 측정 필요
 - 다음: 다음 배치 처음에 공식 측정(scale 1). top_build ≤ .15, 포격수 편차(skill_winrate_delta)
+
+## 측정 | Phase 5 | #1.91 상태 전체 규모 재측정 (코드 변경 없음)
+- 방법: 전체 측정은 40분이 넘어 포그라운드 제한(10분)에 안 들어감. analysis/optchunk.ts 로 같은 고정 시드 세트를 60런씩 5조각으로 돌리고 analysis/fulljudge.ts 로 평가기의 계산 함수를 호출해 판정 (결정론/성능 검사는 생략, 테스트는 따로 69/69)
+- 결과(scale 1, 시드 20261202): random(2000) .038, greedy(2000) .305, optimal(300) .637 [.581,.689], run_minutes 26.1 (최대 40.7), dry_streak_p90 3, early_death 0, top_build_share .209 (191승, archer+blade), skill_winrate_delta .130 (bomber), decision_spread 중앙값 .0051, power_threat_ratio 0
+- 판정: 승률 3종 전부 목표 범위 안. 미통과 4: top_build, skill_winrate_delta, decision_spread, power_threat
