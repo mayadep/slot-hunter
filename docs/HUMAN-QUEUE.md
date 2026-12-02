@@ -263,3 +263,9 @@
 - AI 결정: flag on 유지 (greedy 는 W-2 보류 항목). 재설계 한도 소진 → flag on 조건부 채택
 - 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.items 제거
 - 상태: 열림
+
+### [Q-44] 2026-12-02 | 결정 | S5_evolution 기본 on 전환 (#1.60)
+- 상황: S3,S4 on 상태에서 S5 를 켜니 greedy .403 (S4 on .427 에서 하락), random .020, optimal(80) .725. 전부 밴드/금지선 내, 튜닝 불필요
+- AI 결정: flag on 유지
+- 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.evolution 제거
+- 상태: 열림

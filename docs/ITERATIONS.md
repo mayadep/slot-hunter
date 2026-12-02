@@ -460,3 +460,9 @@
 - 측정(시드 20261202): on 직후 greedy .483/random .077 → 최종 greedy(300) .427, random(300) .033, optimal(80) .725
 - 판정: random/optimal 밴드 내, greedy 는 W-2 보류 항목이라 +.024 허용. flag on 조건부 채택
 - 다음: S5_evolution 을 켜고(S3,S4 on 상태) 측정/튜닝, 이후 S6
+
+## #1.60 | Phase 5 | S5_evolution flag on (피드백 반영) | 채택(flag on)
+- 변경: DEFAULT_FLAGS 에 sys.evolution 켬 (코드 변경 없음, 67/67)
+- 측정(시드 20261202, S3/S4 on): greedy(300) .427→.403, random(300) .020, optimal(80) .725
+- 판정: 악화 항목 없음, greedy 하락 → 채택
+- 다음: S6_meta 를 켜고(S3~S5 on 상태) 측정/튜닝
