@@ -26,13 +26,13 @@ describe('mode.hard', () => {
       expect(stateHash(play(withSys, newRun(withSys, seed, f)))).toBe(stateHash(play(plain, newRun(plain, seed, f))));
     }
   });
-  it('홀드는 최대 1릴만 합법', () => {
+  it('홀드는 합법이 아니다 (무홀드 스핀만)', () => {
     const off = newRun(withSys, 5, { base: true, 'sys.agency': true });
     const on = newRun(withSys, 5, { base: true, 'sys.agency': true, 'mode.hard': true });
     for (const s of [off, on]) step(withSys, s, { type: 'spin' });
     expect(legalActions(withSys, off).some((a) => holdCount(a) >= 2)).toBe(true);
     const acts = legalActions(withSys, on);
-    expect(acts.some((a) => holdCount(a) === 1)).toBe(true);
-    expect(acts.some((a) => holdCount(a) >= 2)).toBe(false);
+    expect(acts.some((a) => a.type === 'spin')).toBe(true);
+    expect(acts.some((a) => holdCount(a) >= 1)).toBe(false);
   });
 });

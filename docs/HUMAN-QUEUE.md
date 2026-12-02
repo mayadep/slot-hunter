@@ -248,4 +248,5 @@
 - 상황: 로드맵 difficulty_modes 구현. 규칙 변경형만 허용
 - AI 결정: 홀드 제한으로 투입. 단 greedy 승률이 오히려 .440 으로 올라 난이도 효과 미확인 → 다음 배치에서 검증/보강
 - 되돌리려면: src/systems/hardmode.ts, index 등록, tests/hardmode.test.ts 제거
-- 상태: 열림
+- 갱신(#1.57): 홀드 금지(0릴)로 강화. greedy .380→.373, optimal .733→.667 → 숙련자 대상 난이도로 확인
+- 상태: 닫힘
