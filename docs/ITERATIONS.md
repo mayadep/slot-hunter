@@ -737,3 +737,10 @@
 - 확인(전체 규모, random/greedy 2000 + optimal 60x5): random .050→.039, greedy .286→.265, optimal .677→.650, skill_winrate_delta .126→.116, top_build .138→.159 (통과→실패), dry 4→4, decision_spread .0054
 - 판정: 축소 측정의 top_build 개선은 표본 오차였고 전체 규모에서 통과 항목이 악화 → 롤백
 - 다음: 축소 측정의 top_build(승리 30런 안팎)는 판정 근거로 약함. 포격수 개전 장전 시간 가설
+
+## #1.103 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: skill_winrate_delta .107 (scale .15, bomber)
+- 가설: 포격수가 개전 후 120틱 장전해야 첫 발을 쏘면 초반 떼 정리 의존이 줄어 포격수 편차가 내려간다
+- 결과(시드 20261202, scale .15): skill_winrate_delta .107→.108 (불변), top_build .161→.212 (악화), greedy .233→.237, optimal .689→.733, random .027→.023, dry 3→3, decision_spread .0053. 하드 PASS, 테스트 69/69
+- 판정: 목표 메트릭 불변 → 롤백
+- 다음: 이번 배치 5회 전부 롤백. 포격수 편차는 너프 계열이 모두 안 통함(#1.92, #1.96, #1.102, #1.103). 다음 기각이면 두 번째 냉각 → WAIVERS 보류 검토
