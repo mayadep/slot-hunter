@@ -24,13 +24,17 @@ const VOW_NAMES: Record<string, string> = { guard_vow: '수호 서약', archer_v
 export const cellName = (cell: number): string => `${LANE_NAMES[Math.floor(cell / 3)]}${COL_NAMES[cell % 3]}`;
 export const itemName = (id: string): string => ITEMS.find((i) => i.id === id)?.name ?? id;
 
-/** 행동 변경 수치(fx)를 사람이 읽는 문구로 */
-export function fxText(fx: Record<string, number>): string {
+/** 행동 변경 수치(fx)를 그 행동의 기본 유닛과 비교한 문구로. 좋아 보이는 변화가 실제로는 손해인지 드러나게 초 단위로 쓴다 */
+export function fxText(db: ContentDB, behavior: UnitBehaviorId, fx: Record<string, number>): string {
+  const def = Object.values(db.units).find((u) => u.behavior === behavior);
+  if (!def) return '';
+  const secs = (ticks: number): string => `${Number((ticks / db.rules.ticksPerSecond).toFixed(2))}초`;
+  const cooldown = def.cooldown + (fx.cdAdd ?? 0);
   const out: string[] = [];
   if ((fx.pierce ?? 0) > 0) out.push('관통');
-  if (fx.stunEvery !== undefined) out.push(`${fx.stunEvery}타마다 기절`);
-  if ((fx.cdAdd ?? 0) < 0) out.push('공격 빨라짐');
-  if ((fx.cdAdd ?? 0) > 0) out.push('공격 느려짐');
+  const every = def.params.stunEvery;
+  if (every !== undefined) out.push(`기절 ${secs(every * def.cooldown)}→${secs((fx.stunEvery ?? every) * cooldown)}마다`);
+  if (cooldown !== def.cooldown) out.push(`공격 간격 ${secs(def.cooldown)}→${secs(cooldown)}`);
   return out.join(', ');
 }
 
@@ -61,8 +65,18 @@ export function unitText(db: ContentDB, unit: string): string {
   return `${def.name}: ${text[def.behavior]}`;
 }
 
-const branchFx = (id: string): Record<string, number> =>
-  Object.values(EVOLUTION_PARAMS.branches).flatMap((p) => p ?? []).find((b) => b.id === id)?.fx ?? {};
+function branchText(db: ContentDB, id: string): string {
+  for (const [behavior, branches] of Object.entries(EVOLUTION_PARAMS.branches)) {
+    const b = branches?.find((x) => x.id === id);
+    if (b) return fxText(db, behavior as UnitBehaviorId, b.fx);
+  }
+  return '';
+}
+
+function vowText(db: ContentDB, id: string): string {
+  const v = VOWS.find((x) => x.id === id);
+  return v ? fxText(db, v.behavior, v.fx) : '';
+}
 
 function entryLabel(db: ContentDB, a: Action, selected: number | null): string | null {
   const f = a as unknown as Record<string, unknown>;
@@ -77,7 +91,8 @@ function entryLabel(db: ContentDB, a: Action, selected: number | null): string |
     }
     case 'vow': {
       const id = String(f.vow);
-      return `${VOW_NAMES[id] ?? id} (${fxText(VOWS.find((v) => v.id === id)?.fx ?? {})})`;
+      return `${VOW_NAMES[id] ?? id}
+${vowText(db, id)}`;
     }
     case 'swap': {
       if (selected !== f.a && selected !== f.b) return null;
@@ -86,7 +101,8 @@ function entryLabel(db: ContentDB, a: Action, selected: number | null): string |
     case 'evolve': {
       if (selected !== f.cell) return null;
       const id = String(f.branch);
-      return `전직: ${BRANCH_NAMES[id] ?? id} (${fxText(branchFx(id))})`;
+      return `전직: ${BRANCH_NAMES[id] ?? id}
+${branchText(db, id)}`;
     }
     case 'jackpot':
       return selected === f.cell ? `잭팟: ${db.units[String(f.unit)]?.name ?? String(f.unit)}` : null;

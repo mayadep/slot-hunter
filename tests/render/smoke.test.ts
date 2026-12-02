@@ -55,6 +55,17 @@ describe('render smoke', () => {
     }
   });
 
+  it('서약/전직 버튼은 기본값과 비교한 간격을 보여줘 손해인 선택이 드러난다', () => {
+    const game = makeGame();
+    const [vow] = panelEntries(game.db, [{ type: 'vow', vow: 'guard_vow' }], null);
+    expect(vow?.label).toContain('기절 3초→4.2초마다');
+    expect(vow?.label).toContain('공격 간격 1초→1.4초');
+    const [evolve] = panelEntries(game.db, [{ type: 'evolve', cell: 0, branch: 'bastion' }], 0);
+    expect(evolve?.label).toContain('기절 3초→3.2초마다');
+    const [archer] = panelEntries(game.db, [{ type: 'vow', vow: 'archer_vow' }], null);
+    expect(archer?.label).toContain('관통, 공격 간격 0.9초→1.3초');
+  });
+
   it('모든 유닛에 행동 설명이 있다', () => {
     const game = makeGame();
     for (const unit of Object.values(game.db.units)) {
