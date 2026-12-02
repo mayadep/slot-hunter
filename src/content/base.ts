@@ -71,7 +71,7 @@ const symbols: SymbolDef[] = [
 // 릴1=후열(col0), 릴2=중열(col1), 릴3=전열(col2). 각 16칸, 빈칸 4개.
 const reels: [ReelDef, ReelDef, ReelDef] = [
   { strip: ['archer', 'cleric', 'blank', 'bomber', 'archer', 'frost', 'blank', 'cleric', 'blade', 'archer', 'blank', 'bomber', 'cleric', 'frost', 'blank', 'shield'] },
-  { strip: ['blade', 'archer', 'blank', 'shield', 'cleric', 'frost', 'blank', 'blade', 'bomber', 'archer', 'blank', 'blade', 'cleric', 'shield', 'blank', 'frost'] },
+  { strip: ['blade', 'archer', 'blank', 'shield', 'cleric', 'frost', 'blank', 'blade', 'bomber', 'archer', 'blank', 'frost', 'cleric', 'shield', 'blank', 'frost'] },
   { strip: ['shield', 'blade', 'blank', 'shield', 'archer', 'frost', 'blank', 'shield', 'frost', 'blade', 'blank', 'shield', 'cleric', 'blade', 'blank', 'bomber'] },
 ];
 
