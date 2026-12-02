@@ -803,3 +803,17 @@
 - 결과(시드 20261202, scale .15): decision_spread 중앙값 .0052→.0068 (목표 .02 에 미달), optimal .689→.422, greedy .233→.190 (둘 다 밴드 이탈), skill_winrate_delta .107→.181, random .027→.037, top_build .161→.138. 하드 PASS, 테스트 72/72
 - 판정: 통과 항목 이탈 → 롤백 (#1.46 때와 같은 방향)
 - 다음: decision_spread 2차 구간 1/3 기각. power_threat 는 #1.113 까지 냉각
+
+## #1.112 | Phase 5 | 튜닝 | ROLLBACK
+
+- 진단: Q-69. 수호 서약의 기절 주기가 기본값(3타)과 같아 공격만 느려지는 함정 선택지
+
+- 가설: 수호 서약을 2타마다 기절(cdAdd 8 유지, 기절 간격 60틱→56틱)로 바꾸면 실제 trade-off 가 되고 통과 항목은 유지된다
+
+- 결과(시드 20261202): scale .15 random .027→.033, greedy .233→.250, optimal .689→.667, top_build .161→.167, skill_winrate_delta .107→.115, dry 3→3. 하드 PASS, 테스트 73/73
+
+- 확인(전체 규모 2000런): random .050→.052 (상한 이탈), greedy .286→.292
+
+- 판정: 통과 항목(random)이 범위를 벗어남 → 롤백. optimal 전체 규모는 측정하지 않음
+
+- 다음: random 상한에 여유가 없어 서약 강화는 불가. decision_spread 를 데이터로 다시 진단
