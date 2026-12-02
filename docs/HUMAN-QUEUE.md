@@ -213,3 +213,9 @@
 - AI 결정: synergy.ts 는 flag off 로 두고 로드맵 S4_rule_items 로 진행
 - 되돌리려면: flag sys.synergy 기본 on 전환 (greedy 악화 감수)
 - 상태: 열림
+
+### [Q-36] 2026-12-02 | 결정 | S4_rule_items v1 투입, flag 기본 off (#1.50)
+- 상황: sys.items on 시 greedy .394→.473, random .014→.073 (상한 초과). 아이템이 전 봇 전력을 올림
+- AI 결정: 코드는 유지하되 DEFAULT_FLAGS 에 넣지 않음. 다음 배치에서 재설계 (2/3)
+- 되돌리려면: src/systems/items.ts, content/items.ts 및 index 등록 제거 (core wild 인자는 기본값이라 무해)
+- 상태: 열림

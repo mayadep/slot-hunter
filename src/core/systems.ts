@@ -9,6 +9,8 @@ export interface SpinContext {
   request: Action;
   /** 이 레벨 이상 유닛은 다른 심볼로 교체되지 않는다 (기본 Infinity = 항상 교체) */
   protectLevel: number;
+  /** 라인 판정에서 와일드로 취급하는 칸 (규칙 아이템) */
+  wild: number[];
 }
 
 export interface GameSystem {

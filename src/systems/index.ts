@@ -2,6 +2,7 @@
 // S1_base 는 core 자체 (flag: base, 항상 on). 이후 시스템은 여기 등록하고 각자 flag 로 on/off.
 import type { GameSystem } from '../core/index';
 import { makeAgency } from './agency';
+import { makeItems } from './items';
 import { makeSynergy } from './synergy';
 
-export const ALL_SYSTEMS: readonly GameSystem[] = [makeAgency(), makeSynergy()];
+export const ALL_SYSTEMS: readonly GameSystem[] = [makeAgency(), makeSynergy(), makeItems()];

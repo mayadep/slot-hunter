@@ -56,15 +56,27 @@ export function visibleSymbols(db: ContentDB, stops: readonly number[]): SymbolI
   return out;
 }
 
-/** 같은 유닛 심볼 3개로 이루어진 라인 */
-export function findLines(db: ContentDB, symbols: readonly SymbolId[]): LineMatch[] {
+/**
+ * 같은 유닛 심볼 3개로 이루어진 라인.
+ * wild 칸은 어떤 유닛 심볼로도 취급한다 (규칙 아이템). 와일드가 아닌 칸 2개 이상이 같은 유닛이어야 한다.
+ */
+export function findLines(db: ContentDB, symbols: readonly SymbolId[], wild: readonly number[] = []): LineMatch[] {
   const out: LineMatch[] = [];
   for (const line of LINES) {
-    const [a, b, c] = line.cells;
-    const s = symbols[a];
-    if (s === undefined) continue;
-    if (db.symbols[s]?.kind !== 'unit') continue;
-    if (symbols[b] === s && symbols[c] === s) out.push({ kind: line.kind, cells: line.cells, symbol: s });
+    let sym: SymbolId | undefined;
+    let solid = 0;
+    let ok = true;
+    for (const idx of line.cells) {
+      if (wild.includes(idx)) continue;
+      const s = symbols[idx];
+      if (s === undefined || db.symbols[s]?.kind !== 'unit' || (sym !== undefined && s !== sym)) {
+        ok = false;
+        break;
+      }
+      sym = s;
+      solid++;
+    }
+    if (ok && sym !== undefined && solid >= 2) out.push({ kind: line.kind, cells: line.cells, symbol: sym });
   }
   return out;
 }
@@ -85,6 +97,7 @@ export function applySpin(
   symbols: SymbolId[],
   held: [boolean, boolean, boolean],
   protectLevel = Infinity,
+  wild: readonly number[] = [],
 ): SpinResult {
   const maxLv = db.rules.maxLevel;
   let placed = 0;
@@ -110,7 +123,7 @@ export function applySpin(
     }
   }
   // 라인 매치는 홀드된 열 포함 보이는 판 전체로 판정 (홀드로 라인을 노리는 것이 의미를 갖게)
-  const lines = findLines(db, symbols);
+  const lines = findLines(db, symbols, wild);
   for (const line of lines) {
     for (const idx of line.cells) {
       const cell = board[idx];

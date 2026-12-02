@@ -398,3 +398,10 @@
 - 결과: greedy(300, sys.synergy on) .394→.410 (W-2 금지선 초과). optimal 은 생략
 - 판정: 롤백 (작업 트리 깨끗). 재설계 3/3 소진 → LOOP 6장에 따라 synergy 는 flag off 로 조건부 채택하고 S4 로 진행
 - 다음: S4_rule_items 투입 시작
+
+## #1.50 | Phase 3 | 투입(S4_rule_items v1) | 조건부(flag 기본 off)
+- 진단: 로드맵 다음 시스템 S4. 규칙 변경형 아이템(와일드 칸, 여분 스핀)과 행동 변경형(관통 사격, 압박 방패), 상점 + 슬롯 2개 제한, 스탯 아이템 0%
+- 변경: core 라인 판정에 wild 칸 지원(SpinContext.wild, findLines/applySpin 선택 인자, 기본 동작 불변), content/items.ts, systems/items.ts(buy 행동, 코인 자체 보유), 테스트 4건 추가 (57/57, flag off 해시 동일 포함)
+- 결과(sys.items on, 시드 20261202, 300런): greedy .394→.473, random .014→.073 (상한 .05 초과). optimal 은 greedy 악화로 생략
+- 판정: 기본 flag on 기각 (greedy/random 밴드 악화). 코드는 flag off 유지
+- 다음: 아이템 효과가 전 봇 전력을 올림. 효과를 선택 의존형으로 재설계(redesign 2/3): 아이템 가격 인상/단일 슬롯 또는 정체성 간 trade-off 아이템
