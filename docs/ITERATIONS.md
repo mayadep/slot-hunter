@@ -843,3 +843,15 @@
 - 판정: 목표 메트릭 불변 + top_build 악화 → 롤백
 
 - 다음: decision_spread 2차 구간 2/3 기각. 중앙값은 대부분의 결정(웨이브 1~20)이 .005 부근이라 단일 규칙으로 안 움직임
+
+## #1.115 | Phase 5 | 압박 | ROLLBACK
+
+- 진단: decision_spread 중앙값 .0054. 웨이브 1~5 의 결정은 90퍼센타일도 .017 이하라 초반 선택에 걸린 것이 없음
+
+- 가설: 침뱉이(원거리) 등장을 웨이브 5에서 2로 앞당기면 초반 배치의 결과가 갈려 decision_spread 중앙값이 올라간다
+
+- 결과(시드 20261202, scale .15): decision_spread 중앙값 .0054→.0053 (불변), optimal .689→.622, greedy .233→.233, random .027→.027, top_build .161→.250, skill_winrate_delta .107→.107, dry 3→3. 전체 규모 random .050→.050, greedy .286→.286. 하드 PASS
+
+- 판정: 목표 메트릭 불변 + top_build 악화, optimal 여유 감소 → 롤백
+
+- 후속: decision_spread 2차 구간 3/3 기각(#1.111, #1.114, #1.115) = 두 번째 냉각 → W-4 보류 등록
