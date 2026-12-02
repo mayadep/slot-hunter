@@ -6,7 +6,7 @@ export type Role = 'tank' | 'melee' | 'ranged' | 'support';
 /** 유닛 행동 id. 구현은 src/core/behaviors.ts */
 export type UnitBehaviorId = 'guard' | 'cleave' | 'shoot' | 'bombard' | 'heal' | 'chill';
 /** 적 행동 id */
-export type EnemyBehaviorId = 'melee' | 'leaper' | 'spitter' | 'smasher' | 'warlord';
+export type EnemyBehaviorId = 'melee' | 'leaper' | 'spitter' | 'smasher' | 'warlord' | 'warder';
 
 export interface UnitDef {
   id: string;
@@ -206,6 +206,7 @@ export interface EnemyEntity {
   timerA: number; // 행동별 타이머
   timerB: number;
   summoned: number;
+  shield: number; // 피해 흡수량 (방벽병이 부여)
 }
 
 export type BattleEvent =

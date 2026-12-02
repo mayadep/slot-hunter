@@ -202,3 +202,11 @@
 - 가설: 없음 (코드 변경 없음, 기준선 재측정)
 - 결과: 하드 PASS, target 5 pass / 6 fail. random .019, greedy .420(상한 초과), optimal .623(밴드 진입, W-1 해소), run_minutes 25.9. 실패: greedy, power_threat_ratio, skill_winrate_delta .175, top_build_share .316, dry_streak p90 12, decision_spread .0049
 - 다음: 압박 단계(적 행동 추가) 또는 dry_streak/decision_spread 구조 가설 1개
+
+## #1.24 | Phase 1 | 압박 | 채택
+- 진단: 압박 단계 — optimal .675(시드 777) > pressure [.1,.3], greedy .363 (상한 .35 초과)
+- 가설: 같은 레인 아군에게 방벽(피해 흡수)을 주는 적 행동을 추가하면 optimal 승률이 내려가고 스탯 배수는 건드리지 않는다
+- 변경: 적 '방벽병'(warder, minWave 5, cost 2) + EnemyEntity.shield + damageEnemy 흡수 (core/battle.ts, types.ts, content/base.ts)
+- 결과(시드 777): random .033→.023, greedy(300) .363→.297 (밴드 진입), optimal(40) .675→.600 (밴드 하한 경계). test 50 pass / lint / tsc 통과
+- 판정: greedy 밴드 진입 + optimal 압박 방향 + random 유지 → 채택. optimal 이 .6 하한에 닿아 더 내리면 target 이탈
+- 다음: 공식 재측정(다음 배치) 후 optimal 이 .6 아래면 튜닝(방벽량 하향), 아니면 압박 추가 행동 검토

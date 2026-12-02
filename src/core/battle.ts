@@ -92,6 +92,7 @@ function spawnEnemy(db: ContentDB, b: BattleState, defId: string, lane: number, 
     timerA: 0,
     timerB: 0,
     summoned: 0,
+    shield: 0,
   };
   b.magnitudeMax = Math.max(b.magnitudeMax, e.maxHp, e.atk);
   b.enemies.push(e);
@@ -124,6 +125,11 @@ function damageUnit(db: ContentDB, b: BattleState, u: UnitEntity, amount: number
 
 function damageEnemy(b: BattleState, e: EnemyEntity, amount: number): void {
   if (!e.alive) return;
+  if (e.shield > 0) {
+    const absorbed = Math.min(e.shield, amount);
+    e.shield -= absorbed;
+    amount -= absorbed;
+  }
   e.hp -= amount;
   emit(b, { t: 'hit', tick: b.tick, from: 'unit', target: e.id, amount, lane: e.lane, x: e.x });
   if (e.hp <= 0) {
@@ -155,6 +161,7 @@ function enemyAct(db: ContentDB, b: BattleState, e: EnemyEntity, overtime: boole
   }
 
   if (def.behavior === 'warlord') warlordExtras(db, b, e, def);
+  if (def.behavior === 'warder') warderExtras(b, e, def);
 
   const reach = db.rules.meleeReach;
   const blocker = overtime ? null : findBlocker(b, e.lane, e.x);
@@ -194,6 +201,21 @@ function enemyAct(db: ContentDB, b: BattleState, e: EnemyEntity, overtime: boole
   e.x -= speed;
   if (blocker && e.x < blocker.x + reach) e.x = blocker.x + reach;
   if (e.x <= 0) leak(b, e, def);
+}
+
+/** 방벽병: 일정 주기마다 사거리 안 같은 레인 아군(자신 제외) 중 방벽이 가장 적은 적에게 방벽 부여 */
+function warderExtras(b: BattleState, e: EnemyEntity, def: EnemyDef): void {
+  const p = def.params;
+  e.timerA++;
+  if (e.timerA < (p.shieldEvery ?? 0)) return;
+  let t: EnemyEntity | null = null;
+  for (const a of b.enemies) {
+    if (!a.alive || a === e || a.lane !== e.lane || Math.abs(a.x - e.x) > (p.shieldRange ?? 0)) continue;
+    if (!t || a.shield < t.shield) t = a;
+  }
+  if (!t) return;
+  e.timerA = 0;
+  t.shield = Math.min(t.maxHp * (p.shieldCap ?? 1), t.shield + (p.shieldAmount ?? 0) * b.plan.hpMult);
 }
 
 function warlordExtras(db: ContentDB, b: BattleState, e: EnemyEntity, def: EnemyDef): void {
