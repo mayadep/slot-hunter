@@ -429,3 +429,9 @@
 - 측정(시드 20261202): 메타0 greedy .394 / 메타1 greedy .327 / 메타2 greedy .350, random .013, optimal(80) .675
 - 판정: greedy 단계 편차 최대 .067(±.06 경계), optimal 불변 → 기본 on 보류, flag off 조건부 채택. 로드맵 S1~S6 투입 완료
 - 다음: difficulty_modes/endless 또는 LOOP 7장 자율 확장
+
+## #1.55 | Phase 5 | 투입(endless v1) | 채택(flag mode.endless, 기본 off)
+- 변경: core 훅 continueAfterFinal + spinLimit 하한 1, systems/endless.ts (최종 보스 후 이어가기, 3웨이브마다 스핀 -1 = 규칙 변경형, 수치 배수 없음, 최대 +30웨이브). 테스트 3건 (65/65, flag off 해시 동일 포함)
+- 측정(greedy 100런, 시드 20261202, mode.endless): 승리 판정 없음(엔드리스), 평균 도달 웨이브 27.58, 크래시 0
+- 판정: 공식 메트릭 영향 없음(기본 off) → 채택. difficulty_modes 는 다음 배치
+- 다음: difficulty_modes (심볼 금지/홀드 제한/적 신규 행동 중 규칙 변경형)

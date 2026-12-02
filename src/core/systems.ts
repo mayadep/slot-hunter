@@ -29,6 +29,8 @@ export interface GameSystem {
   afterSpin?(db: ContentDB, state: RunState, result: SpinResult): void;
   onWaveStart?(db: ContentDB, state: RunState, battle: BattleState): void;
   onWaveEnd?(db: ContentDB, state: RunState, record: WaveRecord): void;
+  /** 마지막 웨이브 클리어 시 true 를 반환하면 승리 대신 런을 이어간다 (엔드리스) */
+  continueAfterFinal?(db: ContentDB, state: RunState): boolean;
 }
 
 export function activeSystems(systems: readonly GameSystem[], state: RunState): GameSystem[] {

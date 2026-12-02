@@ -57,7 +57,7 @@ export function currentWavePlan(game: Game, s: RunState): WavePlan {
 export function spinLimit(game: Game, s: RunState): number {
   let n = game.db.rules.spinsPerWave;
   for (const sys of activeSystems(game.systems, s)) n += sys.extraSpins?.(game.db, s) ?? 0;
-  return n;
+  return Math.max(1, n);
 }
 
 export function legalActions(game: Game, s: RunState): Action[] {
@@ -160,7 +160,9 @@ export function finishWave(game: Game, s: RunState, b: BattleState): WaveRecord 
   } else {
     s.wave++;
     s.spinsUsed = 0;
-    if (s.wave >= totalWaves(db)) s.phase = 'won';
+    if (s.wave >= totalWaves(db) && !activeSystems(game.systems, s).some((x) => x.continueAfterFinal?.(db, s))) {
+      s.phase = 'won';
+    }
   }
   return rec;
 }

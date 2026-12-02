@@ -237,3 +237,9 @@
 - AI 결정: flag off 로 두고 투입 완료 처리. 메타 단계는 flag meta.1/meta.2
 - 되돌리려면: flag sys.meta 기본 on 전환
 - 상태: 열림
+
+### [Q-40] 2026-12-02 | 결정 | endless v1 투입, flag mode.endless 기본 off (#1.55)
+- 상황: 로드맵 endless 항목 구현. 난이도 상승은 스핀 횟수 감소(규칙 변경)로만, 수치 배수 없음
+- AI 결정: 기본 off, 최대 +30웨이브 캡(무한 루프 방지). 엔드리스는 won 이 없어 승률 메트릭 대상 아님
+- 되돌리려면: src/systems/endless.ts, index 등록, core continueAfterFinal 훅 제거
+- 상태: 열림
