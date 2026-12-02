@@ -1,0 +1,511 @@
+{
+  "label": "i190",
+  "official": false,
+  "scale": 0.15,
+  "seed": 20261202,
+  "flags": "",
+  "exclude": [],
+  "summary": {
+    "hardPass": true,
+    "targetPass": 7,
+    "targetFail": 4,
+    "targetNa": 0
+  },
+  "verdicts": [
+    {
+      "id": "determinism",
+      "group": "hard",
+      "value": "0 mismatch / 200",
+      "expect": "same seed = same hash",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "crash",
+      "group": "hard",
+      "value": 0,
+      "expect": "<= 0",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "infinite_loop",
+      "group": "hard",
+      "value": 0,
+      "expect": "<= 0 (waves hitting 2400 ticks)",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "run_minutes_max",
+      "group": "hard",
+      "value": 36.9,
+      "expect": "<= 45",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "magnitude_max",
+      "group": "hard",
+      "value": 3120,
+      "expect": "<= 1000000",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "regression_tests",
+      "group": "hard",
+      "value": "Tests  69 passed (69)",
+      "expect": "all_pass",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "perf_random_bot_ms_per_run",
+      "group": "hard",
+      "value": 6.62,
+      "expect": "<= 50 (single thread)",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "winrate.random",
+      "group": "target",
+      "value": 0.027,
+      "expect": "[0, 0.05]",
+      "status": "pass",
+      "note": "n=300, 95% CI [0.014, 0.052] / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "winrate.greedy",
+      "group": "target",
+      "value": 0.26,
+      "expect": "[0.2, 0.35]",
+      "status": "pass",
+      "note": "n=300, 95% CI [0.214, 0.312] / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "winrate.optimal",
+      "group": "target",
+      "value": 0.689,
+      "expect": "[0.6, 0.8]",
+      "status": "pass",
+      "note": "n=45, 95% CI [0.543, 0.805] / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "run_minutes_median",
+      "group": "target",
+      "value": 26.22,
+      "expect": "[20, 35] (optimal 봇 전체 런 중앙값)",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "power_threat_ratio",
+      "group": "target",
+      "value": 0,
+      "expect": "웨이브별 중앙값 80% 이상이 [0.8, 1.25] (보스 [0.6, 1]) + 비보스 중앙값이 범위 안",
+      "status": "fail",
+      "note": "비보스 중앙값 2.988, 대상 웨이브 30개 (greedy) / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "skill_winrate_delta",
+      "group": "target",
+      "value": 0.116,
+      "expect": "모든 콘텐츠 [-0.06, 0.06] (greedy, 채택 런 30+)",
+      "status": "fail",
+      "note": "최대 이탈: bomber / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "top_build_share",
+      "group": "target",
+      "value": 0.387,
+      "expect": "<= 0.15 (승리 런 20+ 필요)",
+      "status": "fail",
+      "note": "optimal wins, wins=31, top=archer+blade / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "early_death_rate",
+      "group": "target",
+      "value": 0,
+      "expect": "<= 0.2 (greedy, 웨이브 1~3)",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "dry_streak_p90",
+      "group": "target",
+      "value": 4,
+      "expect": "<= 4 (greedy, 런별 최장 무소득 연속 스핀의 p90)",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "decision_spread.meaningless",
+      "group": "target",
+      "value": 0.0047,
+      "expect": "중앙값 >= 0.02 (optimal 결정 시점)",
+      "status": "fail",
+      "note": "n=5040, spread<0.02 비율 0.814 / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "decision_spread.dominant",
+      "group": "target",
+      "value": 0.246,
+      "expect": "<= 0.7",
+      "status": "pass",
+      "note": "최빈 최선택: spin / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "pressure.winrate.optimal",
+      "group": "pressure",
+      "value": 0.689,
+      "expect": "[0.1, 0.3] (압박 단계에서만 목표)",
+      "status": "fail",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "build_entropy",
+      "group": "optimize",
+      "value": 2.366,
+      "expect": "maximize",
+      "status": "na",
+      "note": "optimal wins / 비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "skill_gap",
+      "group": "optimize",
+      "value": 0.429,
+      "expect": "maximize",
+      "status": "na",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "budget.unit_types",
+      "group": "budget",
+      "value": 6,
+      "expect": "<= 24",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "budget.enemy_behaviors",
+      "group": "budget",
+      "value": 6,
+      "expect": "<= 16",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "budget.items",
+      "group": "budget",
+      "value": 0,
+      "expect": "<= 40",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    },
+    {
+      "id": "budget.active_systems",
+      "group": "budget",
+      "value": 6,
+      "expect": "<= 6",
+      "status": "pass",
+      "note": "비공식(축소/옵션) 측정"
+    }
+  ],
+  "metrics": {
+    "winrate": {
+      "random": {
+        "n": 300,
+        "wins": 8,
+        "rate": 0.02666666666666667,
+        "ci": [
+          0.013572906766976815,
+          0.051729540297546284
+        ]
+      },
+      "greedy": {
+        "n": 300,
+        "wins": 78,
+        "rate": 0.26,
+        "ci": [
+          0.2136198134598488,
+          0.3124490329390644
+        ]
+      },
+      "optimal": {
+        "n": 45,
+        "wins": 31,
+        "rate": 0.6888888888888889,
+        "ci": [
+          0.5433492001245104,
+          0.8047147453645809
+        ]
+      }
+    },
+    "skill_gap": 0.4288888888888889,
+    "run_minutes_median": {
+      "random": 14.757916666666667,
+      "greedy": 24.546666666666667,
+      "optimal": 26.2225
+    },
+    "run_minutes_max": 36.90416666666667,
+    "ptr": [
+      {
+        "wave": 0,
+        "boss": false,
+        "n": 300,
+        "median": 5.654982142857143
+      },
+      {
+        "wave": 1,
+        "boss": false,
+        "n": 300,
+        "median": 5.2070713271103894
+      },
+      {
+        "wave": 2,
+        "boss": false,
+        "n": 300,
+        "median": 5.051420164404036
+      },
+      {
+        "wave": 3,
+        "boss": false,
+        "n": 300,
+        "median": 4.615448122710623
+      },
+      {
+        "wave": 4,
+        "boss": false,
+        "n": 300,
+        "median": 5.525753845648536
+      },
+      {
+        "wave": 5,
+        "boss": false,
+        "n": 300,
+        "median": 5.45001481921482
+      },
+      {
+        "wave": 6,
+        "boss": false,
+        "n": 300,
+        "median": 5.191209036819659
+      },
+      {
+        "wave": 7,
+        "boss": false,
+        "n": 299,
+        "median": 4.536903388149518
+      },
+      {
+        "wave": 8,
+        "boss": false,
+        "n": 299,
+        "median": 4.333306342780028
+      },
+      {
+        "wave": 9,
+        "boss": true,
+        "n": 298,
+        "median": 2.423640522331887
+      },
+      {
+        "wave": 10,
+        "boss": false,
+        "n": 259,
+        "median": 3.7396097492251346
+      },
+      {
+        "wave": 11,
+        "boss": false,
+        "n": 259,
+        "median": 3.56229462545252
+      },
+      {
+        "wave": 12,
+        "boss": false,
+        "n": 256,
+        "median": 3.3515097768841424
+      },
+      {
+        "wave": 13,
+        "boss": false,
+        "n": 254,
+        "median": 3.1541206319242954
+      },
+      {
+        "wave": 14,
+        "boss": false,
+        "n": 254,
+        "median": 2.9876694466859366
+      },
+      {
+        "wave": 15,
+        "boss": false,
+        "n": 248,
+        "median": 2.7138095960938333
+      },
+      {
+        "wave": 16,
+        "boss": false,
+        "n": 246,
+        "median": 2.620914820376352
+      },
+      {
+        "wave": 17,
+        "boss": false,
+        "n": 245,
+        "median": 2.4675708616780043
+      },
+      {
+        "wave": 18,
+        "boss": false,
+        "n": 242,
+        "median": 2.30321602014184
+      },
+      {
+        "wave": 19,
+        "boss": true,
+        "n": 239,
+        "median": 1.907560756309003
+      },
+      {
+        "wave": 20,
+        "boss": false,
+        "n": 190,
+        "median": 2.0438948208676546
+      },
+      {
+        "wave": 21,
+        "boss": false,
+        "n": 187,
+        "median": 1.8834530671404976
+      },
+      {
+        "wave": 22,
+        "boss": false,
+        "n": 184,
+        "median": 1.7637491532949547
+      },
+      {
+        "wave": 23,
+        "boss": false,
+        "n": 182,
+        "median": 1.720002987174803
+      },
+      {
+        "wave": 24,
+        "boss": false,
+        "n": 180,
+        "median": 1.640372950555528
+      },
+      {
+        "wave": 25,
+        "boss": false,
+        "n": 176,
+        "median": 1.5717181085300922
+      },
+      {
+        "wave": 26,
+        "boss": false,
+        "n": 172,
+        "median": 1.4856460962056894
+      },
+      {
+        "wave": 27,
+        "boss": false,
+        "n": 164,
+        "median": 1.4246061519553963
+      },
+      {
+        "wave": 28,
+        "boss": false,
+        "n": 157,
+        "median": 1.3776228403939634
+      },
+      {
+        "wave": 29,
+        "boss": true,
+        "n": 145,
+        "median": 1.4065566715996511
+      }
+    ],
+    "ptr_in_band_share": 0,
+    "ptr_nonboss_median": 2.9876694466859366,
+    "skill_winrate_delta": {
+      "archer": {
+        "n": 254,
+        "delta": -0.03559055118110238
+      },
+      "blade": {
+        "n": 285,
+        "delta": -0.0038596491228070073
+      },
+      "bomber": {
+        "n": 205,
+        "delta": 0.11560975609756097
+      },
+      "cleric": {
+        "n": 252,
+        "delta": 0.03365079365079365
+      },
+      "frost": {
+        "n": 256,
+        "delta": 0.009531249999999991
+      },
+      "shield": {
+        "n": 276,
+        "delta": -0.0027536231884058293
+      }
+    },
+    "build_entropy": 2.3658469246601816,
+    "build_entropy_source": "optimal wins",
+    "top_build": {
+      "label": "archer+blade",
+      "share": 0.3870967741935484,
+      "wins": 31,
+      "source": "optimal wins"
+    },
+    "early_death_rate": 0,
+    "dry_streak_p90": {
+      "random": 4,
+      "greedy": 4,
+      "optimal": 3
+    },
+    "decision_spread": {
+      "n": 5040,
+      "medianSpread": 0.004704871872345917,
+      "meaninglessShare": 0.8138888888888889,
+      "dominantKey": "spin",
+      "dominantShare": 0.24623015873015874
+    },
+    "magnitude_max": 3120.0000000000005,
+    "crashes": 0,
+    "infinite_loops": 0,
+    "avg_waves": {
+      "random": 15.803333333333333,
+      "greedy": 23.376666666666665,
+      "optimal": 28.822222222222223
+    },
+    "content": {
+      "unitTypes": 6,
+      "enemyBehaviors": 6,
+      "items": 0,
+      "activeSystems": 6
+    }
+  },
+  "checks": {
+    "determinism": {
+      "ok": true,
+      "compared": 200,
+      "mismatches": 0
+    },
+    "tests": {
+      "ok": true,
+      "summary": "Tests  69 passed (69)"
+    },
+    "perfRandomMsPerRun": 6.617454499999997
+  }
+}

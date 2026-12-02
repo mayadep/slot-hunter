@@ -636,3 +636,9 @@
 - 가설: 서리술사 냉기가 방벽을 깨게(shatter) 하면 서리 빌드가 늘어 top_build_share 가 내려간다
 - 결과(시드 20261202, scale .15): top_build .333→.333 (불변), skill_winrate_delta .115→.126 (악화), greedy .280→.313, optimal .600→.667, random .027→.033
 - 판정: 목표 메트릭 불변 → 롤백. 방벽 파쇄는 전체 전력만 올리고 빌드 구성은 거의 안 바꿈
+
+## #1.90 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: top_build_share .333, 상위 승리 빌드 둘(archer+blade, blade+cleric)이 모두 검사 포함
+- 가설: 베기 유닛이 서로 인접하면 쿨다운 +4(난전 대가)면 검사 몰빵이 줄어 top_build_share 가 내려간다
+- 결과(시드 20261202, scale .15): top_build .333→.387 (악화), greedy .280→.260, optimal .600→.689, skill_winrate_delta .115→.116
+- 판정: 목표 메트릭 악화 → 롤백. 인접 대가는 swap 으로 피할 수 있어 검사 총 레벨(빌드 시그니처)은 안 줄어듦
