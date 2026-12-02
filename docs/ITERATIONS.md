@@ -630,3 +630,9 @@
 - 결과(시드 20261202, scale .15): greedy(300) .367→.280 (통과), greedy(2000) .375→.306, optimal(45) .644→.600 (통과, 하한), random .047→.027, skill_winrate_delta .155→.115, top_build_share .379→.333, dry_streak 4 유지. target pass 6→7. 테스트 69/69
 - 판정: 목표 3개 개선 + 통과 항목 유지 → 채택
 - 다음: optimal 이 하한이라 아군 전력을 더 깎는 변경은 금지. top_build / 포격수 편차
+
+## #1.89 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: top_build_share .333 (archer+blade 쏠림). 서리술사는 승리 빌드 상위에 거의 없음. #1.88 로 greedy 전력 여유 확보
+- 가설: 서리술사 냉기가 방벽을 깨게(shatter) 하면 서리 빌드가 늘어 top_build_share 가 내려간다
+- 결과(시드 20261202, scale .15): top_build .333→.333 (불변), skill_winrate_delta .115→.126 (악화), greedy .280→.313, optimal .600→.667, random .027→.033
+- 판정: 목표 메트릭 불변 → 롤백. 방벽 파쇄는 전체 전력만 올리고 빌드 구성은 거의 안 바꿈
