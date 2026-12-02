@@ -62,6 +62,15 @@ function Get-LimitResumeTime([string]$logPath) {
   return @{ At = (Get-Date).AddMinutes($LimitWaitMinutes); Line = $hit }
 }
 
+# 배치 동안 STATUS 말고 실제로 바뀐 파일이 있는지. STATUS 만 커밋하는 빈 배치를 진척으로 세지 않기 위함.
+# (롤백 반복도 ITERATIONS.md 를 남기므로 진척으로 센다. HUMAN-FEEDBACK 은 사람이 배치 중에 커밋할 수 있어 제외)
+$LogOnlyFiles = @('docs/STATUS.md', 'docs/HUMAN-FEEDBACK.md')
+function Test-RealProgress([string]$before, [string]$after) {
+  if ($before -eq $after) { return $false }
+  $changed = @(git diff --name-only $before $after) | Where-Object { $_ -and ($LogOnlyFiles -notcontains $_) }
+  return ($changed.Count -gt 0)
+}
+
 # STOP 파일을 1분마다 확인하며 대기. STOP 이 생기면 $false.
 function Wait-Until([datetime]$until) {
   while ((Get-Date) -lt $until) {
@@ -134,7 +143,7 @@ while ($true) {
   $limit = Get-LimitResumeTime $batchLog
   if ($limit) {
     $headNow = (git rev-parse HEAD).Trim()
-    if ($headNow -ne $headBefore) { $consecutiveNoProgress = 0 }
+    if (Test-RealProgress $headBefore $headNow) { $consecutiveNoProgress = 0 }
     $batch--   # 한도로 끊긴 배치는 MaxBatches 에 세지 않음
     Write-Log ("사용량 한도 감지. {0}분 뒤 {1} 까지 대기 :: {2}" -f $LimitWaitMinutes, $limit.At.ToString('yyyy-MM-dd HH:mm'), $limit.Line)
     if (-not (Wait-Until $limit.At)) { Write-Log '한도 대기 중 STOP 파일 감지 → 종료'; break }
@@ -158,11 +167,12 @@ while ($true) {
   $consecutiveFail = 0
 
   $headAfter = (git rev-parse HEAD).Trim()
-  if ($headAfter -eq $headBefore) {
+  if (-not (Test-RealProgress $headBefore $headAfter)) {
     $consecutiveNoProgress++
-    Write-Log "커밋 없음 ($consecutiveNoProgress 회 연속)"
+    $n = if ($headAfter -ne $headBefore) { (git rev-list --count "$headBefore..$headAfter").Trim() } else { '0' }
+    Write-Log "실질 진척 없음 (커밋 $n 개, STATUS 만 변경) ($consecutiveNoProgress 회 연속)"
     if ($consecutiveNoProgress -ge 3) {
-      Add-QueueWarning '진행 없음' "3배치 연속 커밋이 생기지 않음. 마지막 로그: $batchLog"
+      Add-QueueWarning '진행 없음' "3배치 연속 실질 변경 없음 (커밋이 없거나 STATUS 만 바뀜). 마지막 로그: $batchLog"
       Write-Log '3배치 연속 진행 없음 → 정지'
       break
     }
