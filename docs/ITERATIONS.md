@@ -493,3 +493,10 @@
 - 결과(시드 20261202): random(300) .033, greedy(300) .330(밴드 내), optimal(40) .450(하한 .6 위반)
 - 판정: optimal 밴드 이탈 → 롤백. 교체 칸 수를 줄여도 optimal 손실이 거의 안 줄어듦. protectLevel 계열 3연속 기각 → 냉각
 - 다음: 교체 허용 레버 대신 다른 레버(적 행동 압박 등)로 greedy 상한/빌드 쏠림 접근
+
+## #1.65 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: dry_streak_p90 10 (목표 4), greedy .383, top_build .355. protectLevel 계열 냉각 중이라 다른 레버로 dry_streak 접근
+- 가설: 교체(replaced)도 스핀 "소득"으로 치면 무소득 연속 스핀이 줄어든다 (slot.ts gain 정의)
+- 결과(scale .15, 시드 20261202): 전 지표 기준선과 동일 (random .013 / greedy .383 / optimal .689 / top_build .355 / dry_p90 10)
+- 판정: 효과 없음 → 롤백. 무소득 스핀은 교체 부재가 아니라 진형 포화(Lv 상한)나 빈 심볼 때문으로 추정 (Lv1 보호 하에서 교체가 거의 없음)
+- 다음: dry 스핀이 발생하는 웨이브/진형 상태를 analysis/ 로 진단한 뒤 레버 선택

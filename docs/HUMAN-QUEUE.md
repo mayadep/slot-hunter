@@ -291,3 +291,8 @@
 - 상황: greedy .330 (밴드 내)이나 optimal(40) .450 (하한 .6 위반). protectLevel 계열 3회 연속 기각
 - AI 결정: 롤백, 해당 레버 냉각 5반복. 시도: protectLevel2 / +holds3 / +replaceCap1
 - 상태: 열림
+
+### [Q-49] 2026-12-02 | 결정 | 교체를 소득으로 인정 시도 롤백 (#1.65)
+- 상황: gain 에 replaced 포함해도 dry_streak_p90 10 불변 (지표 전부 동일). 무소득 스핀 원인은 교체가 아님
+- AI 결정: 롤백. 다음 배치에서 dry 스핀 발생 시점을 analysis/ 로 진단
+- 상태: 열림
