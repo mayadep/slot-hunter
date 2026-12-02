@@ -103,6 +103,7 @@ export function applySpin(
   let placed = 0;
   let leveled = 0;
   let replaced = 0;
+  let overflow = 0;
   for (let i = 0; i < ROWS * COLS; i++) {
     const col = i % COLS;
     if (held[col]) continue;
@@ -116,6 +117,8 @@ export function applySpin(
       if (cell.level < maxLv) {
         cell.level++;
         leveled++;
+      } else {
+        overflow++; // 만렙 칸에 같은 유닛이 또 나옴: 초과 성장 (시스템이 보상으로 환산)
       }
     } else if (cell.level < protectLevel) {
       board[i] = { unit: sym.unit, level: 1 };
@@ -140,7 +143,8 @@ export function applySpin(
     placed,
     leveled,
     replaced,
+    overflow,
     lines,
-    gain: placed + leveled + lines.length > 0,
+    gain: placed + leveled + overflow + lines.length > 0,
   };
 }

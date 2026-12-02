@@ -129,6 +129,8 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
     },
     afterSpin(_db, s, result) {
       const a = st(s);
+      // 만렙 포화 싱크: 초과 성장은 골드 1로 환산 (스핀당 최대 1)
+      if (result.overflow > 0) a.gold += 1;
       a.gauge = result.gain ? 0 : Math.min(p.gaugeMax, a.gauge + 1);
     },
     onWaveEnd(_db, s) {

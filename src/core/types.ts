@@ -103,6 +103,7 @@ export interface SpinResult {
   placed: number; // 빈 칸에 새 유닛
   leveled: number; // 레벨업 (스택 + 라인)
   replaced: number;
+  overflow: number; // 만렙 칸에 같은 유닛이 또 나온 횟수 (초과 성장)
   lines: LineMatch[];
   gain: boolean; // 무소득 여부 판정 (placed + leveled + lines > 0)
 }
