@@ -225,3 +225,11 @@
 - 결과: greedy(300, 777) dry p90 12→3 (목표 달성), greedy .297→.280, random .013. optimal 시드 777(40) .600→.575, 시드 4242(80) 기준선 .600→.563 → 하한 .6 미달. test/lint 통과
 - 판정: 기존 통과 항목(optimal 밴드) 악화 → 롤백
 - 다음: 보정 강도를 낮추거나(5연속) optimal 을 올리는 별도 변경과 한 쌍으로 시도
+
+## #1.27 | Phase 1 | 튜닝(구조) | 롤백
+- 진단: dry_streak p90 12 (목표 ≤4), optimal 이 하한 경계
+- 가설: 무소득 5연속 후 릴 보정(#1.26 의 3연속보다 약하게)이면 dry 가 줄고 optimal 하한은 유지된다
+- 변경(롤백됨): slot.ts assistStops + agency.ts assistAfterDry=5
+- 결과: greedy(300,777) .297→.290, optimal(40,777) .600→.625, 그러나 optimal(80,4242) .600→.538 (하한 미달). 시드 간 불일치
+- 판정: 기존 통과 항목(optimal 밴드) 악화 → 롤백. assist 계열 2회 기각(#1.26, #1.27)
+- 다음: 릴 스트립 구성(blank 비율) 가설 또는 decision_spread 가설
