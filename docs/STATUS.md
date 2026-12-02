@@ -2,28 +2,34 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (134차 배치) — 새 레버 없음, 반복 없음 (냉각 유지, #1.86 이후 동일)
-- Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.86 (maxLevel 8: greedy .517 / optimal .867 밴드 이탈)
-- 열린 HUMAN-QUEUE: 55건 (가장 중요: Q-55 greedy 상한 추적 중단 / Q-50 dry_streak 만렙 포화)
+- 갱신: 2026-12-03 — 반복 5회 (#1.87~#1.91), 채택 3 / 롤백 2, 체크포인트 cp-1.91
+- Phase: 5 튜닝 (S1~S6 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
+- 마지막 반복: #1.91 (릴2 검사 1칸 → 서리술사, 채택)
+- 열린 HUMAN-QUEUE: 57건 (가장 중요: Q-57 만렙 초과 싱크 설계 확인)
 
-## 메트릭 (S1~S6 on, 시드 20261202)
+## 메트릭 (비공식 scale .15, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |
 |---|---|---|---|
-| random | .030 (300런) | [0,.05] | O |
-| greedy | .353 (300런) | [.2,.35] | 거의 (상한 +.003) |
-| optimal | .633 (30런, 공식 평가 미완) | [.6,.8] | O |
-| dry_streak p90 / top_build_share | 미갱신 (dry 10 / top ~.3 추정) | 4 / .15 | X |
+| random (300런) | .033 | [0,.05] | O |
+| greedy (300런 / 2000런) | .310 / .305 | [.2,.35] | O |
+| optimal (45런) | .600 | [.6,.8] | O (하한, 신뢰구간 .45~.73) |
+| run_minutes_median | 26.2 | [20,35] | O |
+| dry_streak p90 | 3 | ≤4 | O |
+| early_death_rate | 0 | ≤.2 | O |
+| skill_gap / build_entropy | .29 / 3.32 | 개선 방향 | - |
+| top_build_share | .185 | ≤.15 | X |
+| skill_winrate_delta | .123 (포격수) | ±.06 | X |
+| decision_spread 중앙값 | .005 | ≥.02 | X |
+| power_threat_ratio | 0 | 80% 범위 내 | X |
 
 ## 이번 배치에서 한 일
-- #1.86 만렙 7→8 롤백 (전력 급상승)
-- #1.80 전직 minLevel 5(greedy .373)·3(random .060 이탈), #1.82 이자 상한 2(무효과) 롤백
-- #1.83 게이지 4(optimal .533), #1.84 swap 0 진단(greedy .220) 롤백. greedy .353 은 표본 오차 내라 추적 중단(Q-55)
-- 테스트 67/67
+- 승인받은 만렙 초과 싱크 구현 (dry_streak 9→4), 포격수 사각지대로 greedy 를 밴드 안으로 (.367→.280)
+- 릴2 검사 1칸 → 서리술사로 top_build .333→.185 (구간 시작 .407)
+- 서리 방벽 파쇄, 인접 검사 대가는 top_build 개선이 없어 롤백. 테스트 69/69, 빌드 통과
 
 ## 다음 배치가 할 일
-- top_build_share / dry_streak: 만렙 초과 싱크(PROPOSALS) 외 레버 탐색, greedy 는 악화 방지만
-- mode.endless / mode.hard 는 보류 (자율 확장 모드 진입 금지)
+- 맨 처음에 공식 측정 `npm run eval` (scale 1, optimal 300런이라 40분 안팎 예상. 백그라운드로 두고 끝내지 말 것)
+- optimal 이 .6 미만이면 회복이 최우선. 아니면 포격수 편차, top_build ≤ .15
 
 ## 플레이
-- `npm run dev` — 릴3에서 검사가 줄고 서리술사가 늘어 빌드가 조금 더 다양해짐
+- `npm run dev` — 포격수를 전열에 두면 가까운 적을 못 쏴. 만렙 칸에 같은 심볼이 떨어지면 상단에 "정수"가 쌓여 (교환 버튼 UI 는 아직 없음)

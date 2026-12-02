@@ -6,5 +6,5 @@
 
 | ID | 날짜 | 종류(보류/신뢰 불가) | 항목 | 근거 요약 | 상태 |
 |---|---|---|---|---|---|
-| W-1 | 2026-12-02 | 보류 | winrate.optimal [.6,.8] | S2 투입 후 optimal .125~.200 (greedy .197). holdsPerWave/depth/rollouts 변경 무효(#1.2,#1.9,#1.10). 결정 영향력이 구조적으로 작음 | 보류(.200 미만 악화 금지) |
-| W-2 | 2026-12-02 | 보류 | winrate.greedy [.2,.35] 상한 | greedy .394(공식 #1.31). 냉각 2회(Q-23, Q-29). 시도: shieldEvery -10%(#1.32), sniper 2종(#1.33~34), protectLevel 2(#1.37,#1.46: greedy .233 이나 optimal .450 이탈), 아군 축 6종 무효(#1.38~44), salvage(#1.45). greedy 만 누르는 레버가 없고 optimal 이 항상 더 크게 깎임 | 보류(.394 초과 악화 금지, optimal .6 미만 금지) |
+| W-1 | 2026-12-02 | 보류 | winrate.optimal [.6,.8] | S2 투입 후 optimal .125~.200 (greedy .197). holdsPerWave/depth/rollouts 변경 무효(#1.2,#1.9,#1.10). 결정 영향력이 구조적으로 작음 | 해제(2026-12-03 #1.91: optimal .600, 목표 범위 진입. 45런 비공식) |
+| W-2 | 2026-12-02 | 보류 | winrate.greedy [.2,.35] 상한 | greedy .394(공식 #1.31). 냉각 2회(Q-23, Q-29). 시도: shieldEvery -10%(#1.32), sniper 2종(#1.33~34), protectLevel 2(#1.37,#1.46: greedy .233 이나 optimal .450 이탈), 아군 축 6종 무효(#1.38~44), salvage(#1.45). greedy 만 누르는 레버가 없고 optimal 이 항상 더 크게 깎임 | 해제(2026-12-03 #1.88: 사각지대 도입 후 greedy 2000런 .306, #1.91 .305) |
