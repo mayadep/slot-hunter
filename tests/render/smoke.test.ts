@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newRun, step, stateHash } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { itemText, panelEntries, statusLines } from '../../src/render/panel';
+import { itemText, panelEntries, statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -52,6 +52,14 @@ describe('render smoke', () => {
       const [entry] = panelEntries(game.db, [{ type: 'buy', item: item.id }], null);
       expect(entry?.label).toContain(`코인 ${ITEMS_PARAMS.price}`);
       expect(entry?.label).toContain(itemText(item.id));
+    }
+  });
+
+  it('모든 유닛에 행동 설명이 있다', () => {
+    const game = makeGame();
+    for (const unit of Object.values(game.db.units)) {
+      expect(unitText(game.db, unit.id)).toContain(`${unit.name}: `);
+      expect(unitText(game.db, unit.id)).not.toContain('undefined');
     }
   });
 

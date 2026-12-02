@@ -1,11 +1,12 @@
 // 순수 뷰모델: core 의 합법 행동 + 관측 → 행동 패널에 그릴 버튼/상태 문구. Pixi 비의존. 게임 규칙 없음.
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
-import type { Action, ContentDB, Observation } from '../core/index';
+import type { Action, ContentDB, Observation, UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
 import { AGENCY_ID, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
 import { ITEMS_ID, ITEMS_PARAMS, type ItemsState } from '../systems/items';
 import { META_ID, VOWS, type MetaState } from '../systems/meta';
+import { SYNERGY_PARAMS } from '../systems/synergy';
 
 export interface PanelEntry {
   label: string;
@@ -43,7 +44,24 @@ export function itemText(id: string): string {
   return '';
 }
 
-const branchFx =(id: string): Record<string, number> =>
+/** 유닛이 전투에서 어떻게 움직이는지 한 줄로. 수치는 콘텐츠/시스템 params 에서 읽는다 */
+export function unitText(db: ContentDB, unit: string): string {
+  const def = db.units[unit];
+  if (!def) return '';
+  const p = def.params;
+  const elfLine = SYNERGY_PARAMS.elfPierce > 0 && def.tags.includes('elf') ? ' (가로줄에 엘프 2기면 관통)' : '';
+  const text: Record<UnitBehaviorId, string> = {
+    guard: `같은 레인의 가까운 적 타격, ${p.stunEvery}타마다 기절`,
+    cleave: '같은 레인에서 닿는 적을 한꺼번에 벰',
+    shoot: `같은 레인의 가장 앞 적 사격${elfLine}`,
+    bombard: `레인을 가리지 않는 범위 포격, 거리 ${p.minRange} 안의 적은 못 노림`,
+    heal: '자기/옆 레인에서 가장 다친 아군 회복 (연장전에는 불가)',
+    chill: '같은 레인의 적들을 약하게 때리고 느리게 함',
+  };
+  return `${def.name}: ${text[def.behavior]}`;
+}
+
+const branchFx = (id: string): Record<string, number> =>
   Object.values(EVOLUTION_PARAMS.branches).flatMap((p) => p ?? []).find((b) => b.id === id)?.fx ?? {};
 
 function entryLabel(db: ContentDB, a: Action, selected: number | null): string | null {

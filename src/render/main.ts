@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { evolvedName, panelEntries, statusLines } from './panel';
+import { evolvedName, panelEntries, statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -302,6 +302,8 @@ async function boot(): Promise<void> {
     statusLines(o).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));
     if (ctl.mode === 'prep' && ctl.selected === null && run.spinsUsed > 0)
       label(uiTexts, '칸을 누르면 맞바꾸기 / 전직 / 잭팟 선택지가 열려', L.panelX, L.panelY - 16, F.s, C.textDim, 0);
+    const picked = ctl.mode === 'prep' && ctl.selected !== null ? o.board[ctl.selected] : null;
+    if (picked) label(uiTexts, unitText(db, picked.unit), L.panelX, L.panelY - 16, F.s, C.text, 0);
 
     // 버튼
     const inPrep = ctl.mode === 'prep';
