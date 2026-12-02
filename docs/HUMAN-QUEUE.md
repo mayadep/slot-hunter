@@ -225,3 +225,9 @@
 - AI 결정: items 는 flag off 로 두고 S5_evolution 으로 진행
 - 되돌리려면: flag sys.items 기본 on 전환
 - 상태: 열림
+
+### [Q-38] 2026-12-02 | 결정 | S5_evolution v1 flag off 조건부 채택 (#1.53)
+- 상황: 최종 greedy .383 / random .010 / optimal .625 (skill_gap .242 < 기준 .281). 보스 예고·약점 연동 미구현
+- AI 결정: evolution 은 flag off 로 두고 S6_meta 로 진행
+- 되돌리려면: flag sys.evolution 기본 on 전환
+- 상태: 열림

@@ -416,3 +416,10 @@
 - 결과(300런, sys.items, 슬롯 2): greedy .460, random .040
 - 판정: greedy 금지선 초과 → 롤백. 재설계 3/3 소진 → LOOP 6장에 따라 v1 을 flag off 로 조건부 채택하고 S5 로 진행
 - 다음: S5_evolution 투입 (flag sys.evolution)
+
+## #1.53 | Phase 4 | 투입(S5_evolution v1 + 튜닝 3회) | 조건부 채택(flag off)
+- 변경: systems/evolution.ts (Lv4 칸 2갈래 전직 행동 evolve, 분기별 fx: stunEvery/pierce/cdAdd trade-off), core battle 쿨다운에 fx.cdAdd 반영(기본 불변), 테스트 2건 (59/59, flag off 해시 동일 포함)
+- 측정(sys.evolution on, 시드 20261202): minLevel3 greedy .497 → minLevel4 .483 → 무료 버프 축소 .417 → 강화 분기 쿨다운 비용 증가 .383 (최종)
+- 최종: greedy(300) .383, random(300) .010, optimal(80) .625 → skill_gap .242 (기준 .281 보다 악화)
+- 판정: greedy 는 금지선 내이나 skill_gap 악화 → 기본 on 기각. flag off 조건부 채택. 보스 예고/약점 연동은 미구현(PROPOSALS)
+- 다음: S6_meta 투입

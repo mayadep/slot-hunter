@@ -269,7 +269,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
       u.counter++;
       const every = u.fx.stunEvery ?? p.stunEvery ?? 0;
       if (every > 0 && u.counter % every === 0 && t.alive) t.stunTicks = Math.max(t.stunTicks, p.stunTicks ?? 0);
-      u.cd = def.cooldown;
+      u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
     case 'cleave': {
@@ -281,7 +281,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
           hit = true;
         }
       }
-      if (hit) u.cd = def.cooldown;
+      if (hit) u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
     case 'shoot': {
@@ -298,7 +298,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
         }
         if (second) damageEnemy(b, second, u.atk);
       }
-      u.cd = def.cooldown;
+      u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
     case 'bombard': {
@@ -319,7 +319,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
         const dl = (e.lane - tl) * gap;
         if (dx * dx + dl * dl <= r * r) damageEnemy(b, e, u.atk);
       }
-      u.cd = def.cooldown;
+      u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
     case 'heal': {
@@ -339,7 +339,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
       const amt = Math.min(u.atk, t.maxHp - t.hp);
       t.hp += amt;
       emit(b, { t: 'heal', tick: b.tick, target: t.cell, amount: amt });
-      u.cd = def.cooldown;
+      u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
     case 'chill': {
@@ -353,7 +353,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
         e.slowTicks = Math.max(e.slowTicks, p.slowTicks ?? 0);
         hit = true;
       }
-      if (hit) u.cd = def.cooldown;
+      if (hit) u.cd = Math.max(1, def.cooldown + (u.fx.cdAdd ?? 0));
       return;
     }
   }
