@@ -4,8 +4,8 @@
 
 - 갱신: 2026-12-02 (37차 배치) — #1.62 protectLevel 2 실험 ROLLBACK: greedy .283 / top_build .253 로 개선했으나 optimal .444 로 이탈. scale .15 현재값 random .013 / greedy .383 / optimal .689 / top_build .355 / dry_p90 10. 다음: 이 레버 + optimal 보호 보완. 열린 Q 45건 (Q-46 신규)
 - Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.63 (protectLevel 2 + holds 3 롤백: greedy .263 이나 optimal .467)
-- 열린 HUMAN-QUEUE: 46건 (Q-47 신규). 다음: Lv1 교체 시 optimal 손실 진단 + 구조적 보완
+- 마지막 반복: #1.64 (protectLevel 2 + replaceCap 1 롤백: greedy .330 이나 optimal .450. protectLevel 계열 냉각)
+- 열린 HUMAN-QUEUE: 47건 (Q-48 신규). 다음: 교체 허용 외 레버로 greedy 상한/top_build 접근
 
 ## 메트릭 (S1~S6 on, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |

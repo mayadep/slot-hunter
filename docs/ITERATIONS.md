@@ -486,3 +486,10 @@
 - 결과(scale .15, 시드 20261202): random .017, greedy .263(밴드 내), optimal .467(하한 .6 위반), top_build .286, dry_p90 9
 - 판정: optimal 밴드 이탈 → 롤백. 홀드 증가는 optimal 보호에 효과 거의 없음(.444→.467)
 - 다음: Lv1 교체 시 optimal 손실 원인 진단, 홀드 외 구조적 보완(교체 거부 선택권 등)
+
+## #1.64 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: #1.63 후속. protectLevel 2 에서 optimal 이 .44~.47 로 깎임
+- 가설: protectLevel 2 + 스핀당 교체 칸 상한 1 이면 optimal 이 보호되면서 greedy 는 내려간다
+- 결과(시드 20261202): random(300) .033, greedy(300) .330(밴드 내), optimal(40) .450(하한 .6 위반)
+- 판정: optimal 밴드 이탈 → 롤백. 교체 칸 수를 줄여도 optimal 손실이 거의 안 줄어듦. protectLevel 계열 3연속 기각 → 냉각
+- 다음: 교체 허용 레버 대신 다른 레버(적 행동 압박 등)로 greedy 상한/빌드 쏠림 접근

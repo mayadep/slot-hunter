@@ -286,3 +286,8 @@
 - 상황: greedy .263 이나 optimal .467 (W-2 하한 .6 위반). 홀드 증가는 보완책으로 부족
 - AI 결정: 롤백. 다음은 교체 선택권(거부) 같은 구조적 보완 시도
 - 상태: 열림
+
+### [Q-48] 2026-12-02 | 결정 | protectLevel 2 + replaceCap 1 롤백 (#1.64)
+- 상황: greedy .330 (밴드 내)이나 optimal(40) .450 (하한 .6 위반). protectLevel 계열 3회 연속 기각
+- AI 결정: 롤백, 해당 레버 냉각 5반복. 시도: protectLevel2 / +holds3 / +replaceCap1
+- 상태: 열림
