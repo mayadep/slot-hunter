@@ -715,3 +715,10 @@
 - 결과(시드 20261202, scale .15): top_build .161→.188 (악화), skill_winrate_delta .107→.116, random .027→.043, greedy .233→.253, optimal .689→.711, dry_streak_p90 3→4, decision_spread .0052→.0055. 하드 PASS, 테스트 70/70
 - 판정: 목표 메트릭 악화 + random/dry_streak 이 경계로 접근 → 롤백. 사제를 강화하면 사제 포함 빌드가 더 쏠림
 - 다음: decision_spread 쪽. S5 의 순수 벌칙 분기(heavy, siege)에 행동 대가의 보상을 주는 구조 가설
+
+## #1.100 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: top_build_share .161 (scale .15). S5 의 siege 분기가 순수 벌칙(cdAdd 10)이라 선택지 구실을 못 함
+- 가설: siege 에 포격 반경 +5 를 보상으로 주면 전직 선택이 갈려 top_build_share 가 내려간다
+- 결과(시드 20261202, scale .15): top_build .161→.161, optimal .689→.689, greedy .233→.233, skill_winrate_delta .107→.107, decision_spread .0052→.0051, random .027→.043. 하드 PASS
+- 판정: 목표 메트릭 불변 → 롤백. greedy 는 전직을 안 쓰고 optimal 결과도 거의 안 바뀜 (분기 fx 는 지표에 안 잡히는 레버)
+- 다음: S2 홀드 흐름에 기회비용을 주는 구조 가설 (decision_spread)
