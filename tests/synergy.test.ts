@@ -39,7 +39,7 @@ describe('sys.synergy', () => {
     const at = (c: number) => b.units.find((u) => u.cell === c)!;
     expect(at(0).fx.pierce).toBe(1);
     expect(at(1).fx.pierce).toBe(1);
-    expect(at(3).fx.stunEvery).toBe(2);
+    expect(at(3).fx.stunEvery).toBe(3);
     expect(at(8).fx.stunEvery).toBeUndefined();
   });
 });

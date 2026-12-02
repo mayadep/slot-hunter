@@ -250,3 +250,9 @@
 - 되돌리려면: src/systems/hardmode.ts, index 등록, tests/hardmode.test.ts 제거
 - 갱신(#1.57): 홀드 금지(0릴)로 강화. greedy .380→.373, optimal .733→.667 → 숙련자 대상 난이도로 확인
 - 상태: 닫힘
+
+### [Q-42] 2026-12-02 | 결정 | S3_synergy 기본 on 전환 (#1.58)
+- 상황: HUMAN-FEEDBACK 에 따라 S3 를 flag on 으로 전환. v1 은 greedy .427 이라 인간 기절 단축을 제거해 .403 으로 낮춤
+- AI 결정: flag on 유지 (greedy 는 W-2 보류 항목, 악화 +.009)
+- 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.synergy 제거
+- 상태: 열림

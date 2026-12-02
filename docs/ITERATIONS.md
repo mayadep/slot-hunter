@@ -448,3 +448,9 @@
 - 변경: systems/hardmode.ts HARD_MAX_HOLD_REELS 1→0 (규칙 변경형, 수치 배수 없음), 테스트 갱신 (67/67)
 - 결과(시드 20261202): greedy(300) .380→.373, optimal(60) .733→.667. 숙련자 대상 난이도로 작동
 - 다음: LOOP 7장 자율 확장 (PROPOSALS 후보 선정 → roadmap-ext)
+
+## #1.58 | Phase 5 | S3_synergy flag on (피드백 반영) | 조건부 채택(flag on)
+- 변경: DEFAULT_FLAGS 에 sys.synergy 켬. 인간 결속 기절 주기 2→3(실질 제거), 엘프 관통만 유지. 테스트 기대값 갱신 (67/67)
+- 측정(시드 20261202): greedy(300) .394→.403 (v1 on 은 .427), random(300) .030, optimal(80) .700
+- 판정: greedy 는 W-2 보류 항목이라 +.009 허용으로 보고 on 유지. 재설계 한도 소진 → flag on 조건부 채택
+- 다음: S4_rule_items 를 켜고(S3 on 상태) 측정/튜닝, 이후 S5, S6

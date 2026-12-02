@@ -4,7 +4,7 @@
 
 - 갱신: 2026-12-02 (35차 배치)
 - Phase: 5 (S1~S6 투입 완료 + endless v1, 모두 flag 기본 off 조건부 채택)
-- 마지막 반복: #1.57
+- 마지막 반복: #1.58 (S3 flag on, 다음 S4)
 - 열린 HUMAN-QUEUE: 40건 (Q-41 해결)
 - 메타 단계별(sys.meta) greedy 0/1/2단계 .394/.327/.350, optimal(2단계) .675, random .013
 

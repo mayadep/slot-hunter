@@ -10,7 +10,7 @@ export interface SynergyParams {
   elfPierce: number; // 같은 가로줄 엘프 2기 이상이면 사격 관통
 }
 
-export const SYNERGY_PARAMS: SynergyParams = { humanStunEvery: 2, elfPierce: 1 };
+export const SYNERGY_PARAMS: SynergyParams = { humanStunEvery: 3, elfPierce: 1 };
 
 const adjacent = (i: number, j: number): boolean =>
   j === i + 3 || j === i - 3 || (j === i + 1 && i % 3 !== 2) || (j === i - 1 && i % 3 !== 0);
