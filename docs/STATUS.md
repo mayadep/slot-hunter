@@ -4,8 +4,8 @@
 
 - 갱신: 2026-12-02 (37차 배치) — #1.62 protectLevel 2 실험 ROLLBACK: greedy .283 / top_build .253 로 개선했으나 optimal .444 로 이탈. scale .15 현재값 random .013 / greedy .383 / optimal .689 / top_build .355 / dry_p90 10. 다음: 이 레버 + optimal 보호 보완. 열린 Q 45건 (Q-46 신규)
 - Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.68 (만렙 초과 성장 싱크 2회 시도, 둘 다 random 밴드 이탈로 ROLLBACK. 시도 중 dry_p90 10→3, greedy .383→.347 로 크게 개선됨 — random 보정만 해결하면 유효한 레버. 다음: jackpot 게이지와 gain 정의 결합 진단)
-- 열린 HUMAN-QUEUE: 49건 (Q-50 신규: dry_streak=만렙 포화, 구조 변경 필요)
+- 마지막 반복: #1.69 (방벽병 shieldEvery 50 실험 ROLLBACK: greedy .373 미미, optimal .55 이탈. 오버플로우 레버 냉각, 적 압박 레버도 optimal 먼저 깎임. 다음: top_build_share 진단)
+- 열린 HUMAN-QUEUE: 50건 (Q-51 신규; 가장 중요: Q-50 dry_streak 만렙 포화)
 
 ## 메트릭 (S1~S6 on, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |

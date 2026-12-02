@@ -519,3 +519,10 @@
 - 결과(random 1000런, 시드 20261202): 기준 .031 / 홀드+1 .059 / 맞바꾸기+1 .061 / 보상 없이 overflow 를 gain 으로만 인정 .075
 - 판정: 전부 random 밴드(.05) 이탈 → 롤백. 보상이 아니라 overflow 를 gain 으로 인정하는 것 자체가 random 을 올림 (jackpot 게이지 리셋과의 결합 추정, 미검증)
 - 다음: jackpot 게이지와 gain 정의 결합을 analysis/ 로 진단. 이 레버 2회 연속 기각
+
+## #1.69 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: greedy .383 (상한 .35 초과). 오버플로우/gain 레버는 #1.67~#1.68 2연속 기각 + gain 정의 조작은 Q-24 로 금지 → 냉각. 적 행동 파라미터 레버로 전환
+- 가설: 방벽병 shieldEvery 60→50 (방어막 빈도 상향) 이면 greedy 가 내려가고 optimal 은 유지된다
+- 결과(시드 20261202): random(300) .013, greedy(300) .383→.373 (효과 미미), optimal(40) .550 (하한 .6 이탈)
+- 판정: optimal 밴드 이탈 + greedy 이득 미미 → 롤백. 적 압박 증가는 greedy 보다 optimal 을 더 깎음
+- 다음: top_build_share 진단. optimal 측정이 1회 5~6분이라 배치당 1~2회가 현실적
