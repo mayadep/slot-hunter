@@ -276,3 +276,8 @@
 - 참고: `npm run eval` 전체는 optimal 이 600초 제한에 걸려 이번 배치에서 완주 못함 (random/greedy 2000런은 완료: .026/.395). 공식 리포트 갱신은 다음 배치 과제
 - 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.meta, meta.2 제거
 - 상태: 열림
+
+### [Q-46] 2026-12-02 | 결정 | protectLevel 2 실험 롤백
+- 상황: agency protectLevel 1→2 가 greedy .383→.283, top_build_share .355→.253 으로 큰 개선이나 optimal .689→.444 로 W-2 하한 위반
+- AI 결정: 롤백, 보완책과 결합해 재시도 예정. 측정은 optimal 이 느려 scale .15 사용
+- 상태: 열림

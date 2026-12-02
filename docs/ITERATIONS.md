@@ -472,3 +472,10 @@
 - 측정(시드 20261202, S3~S5 on): 메타0/1/2 greedy(300) .403/.390/.383, random(300) .013, optimal(80, meta.2) .700
 - 판정: 단계 편차 .020 으로 이전(.067)보다 개선, 밴드 내 → 채택. S3~S6 전부 flag on 완료
 - 다음: 전체 eval 재측정(optimal 시간 초과 대응), greedy 상한(.35)/top_build_share/dry_streak 튜닝
+
+## #1.62 | Phase 5 | 튜닝 | ROLLBACK
+- 진단(scale .15, 시드 20261202, S1~S6 on): greedy .383(X), top_build_share .355(X), dry_streak_p90 10(X), optimal .689, random .013
+- 가설: agency protectLevel 1→2 (Lv1 유닛 교체 허용) 이면 greedy 가 내려가고 빌드 쏠림이 줄어든다
+- 결과: greedy .383→.283(밴드 내), top_build .355→.253, dry_streak 10→9, random .020 이나 optimal .689→.444 (W-2 하한 .6 위반)
+- 판정: optimal 밴드 이탈 → 롤백. 교체 허용은 greedy/빌드 쏠림에 유효하나 optimal 보호 보완과 결합 필요
+- 다음: protectLevel 2 에 optimal 이 덜 깎이는 보완 1개 시도
