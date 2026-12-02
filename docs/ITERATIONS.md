@@ -196,3 +196,9 @@
 - 변경(롤백됨): agency.ts swap 후보/검증을 가로 인접만 허용
 - 결과(시드 777): greedy(300) .363→.333, random .017, optimal(40) .675→.450 (하한 .6 미달) → optimal 악화로 롤백
 - 판정: swap 제약 강화는 greedy 와 optimal 을 함께 내림. 인접 제약 노브는 소진. 다음은 optimal 만 활용 가능한 정보/결정(잭팟 지정 등) 쪽 구조 가설
+
+## #1.23 | Phase 1 | 측정 | 채택(기록)
+- 진단: swap(인접) 채택 후 공식 측정 미실시
+- 가설: 없음 (코드 변경 없음, 기준선 재측정)
+- 결과: 하드 PASS, target 5 pass / 6 fail. random .019, greedy .420(상한 초과), optimal .623(밴드 진입, W-1 해소), run_minutes 25.9. 실패: greedy, power_threat_ratio, skill_winrate_delta .175, top_build_share .316, dry_streak p90 12, decision_spread .0049
+- 다음: 압박 단계(적 행동 추가) 또는 dry_streak/decision_spread 구조 가설 1개
