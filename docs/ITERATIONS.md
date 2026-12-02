@@ -405,3 +405,14 @@
 - 결과(sys.items on, 시드 20261202, 300런): greedy .394→.473, random .014→.073 (상한 .05 초과). optimal 은 greedy 악화로 생략
 - 판정: 기본 flag on 기각 (greedy/random 밴드 악화). 코드는 flag off 유지
 - 다음: 아이템 효과가 전 봇 전력을 올림. 효과를 선택 의존형으로 재설계(redesign 2/3): 아이템 가격 인상/단일 슬롯 또는 정체성 간 trade-off 아이템
+
+## #1.51 | Phase 3 | 투입(S4 재설계 2/3) | 롤백
+- 가설: 아이템 슬롯 2→1 이면 전력 상승이 줄고 선택 비용이 생긴다
+- 결과(300런, sys.items): greedy .473→.437, random .073→.037 (random 밴드 진입, greedy 는 금지선 .394 초과)
+- 판정: greedy 악화 금지선 위반 → 롤백
+
+## #1.52 | Phase 3 | 투입(S4 재설계 3/3) | 롤백 → v1 조건부 채택(flag off)
+- 가설: 전 봇 공통 이득인 extra_spin 제거 시 greedy 이득이 줄어든다
+- 결과(300런, sys.items, 슬롯 2): greedy .460, random .040
+- 판정: greedy 금지선 초과 → 롤백. 재설계 3/3 소진 → LOOP 6장에 따라 v1 을 flag off 로 조건부 채택하고 S5 로 진행
+- 다음: S5_evolution 투입 (flag sys.evolution)

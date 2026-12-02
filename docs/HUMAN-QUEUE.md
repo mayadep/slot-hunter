@@ -219,3 +219,9 @@
 - AI 결정: 코드는 유지하되 DEFAULT_FLAGS 에 넣지 않음. 다음 배치에서 재설계 (2/3)
 - 되돌리려면: src/systems/items.ts, content/items.ts 및 index 등록 제거 (core wild 인자는 기본값이라 무해)
 - 상태: 열림
+
+### [Q-37] 2026-12-02 | 결정 | S4_rule_items 재설계 소진, flag off 조건부 채택 (#1.52)
+- 상황: v1 greedy .473 / 슬롯 1 .437 / extra_spin 제거 .460 — 모두 greedy 가 .394 금지선 초과. 아이템이 봇 전체 전력을 올림 (W-2 와 같은 구조적 원인)
+- AI 결정: items 는 flag off 로 두고 S5_evolution 으로 진행
+- 되돌리려면: flag sys.items 기본 on 전환
+- 상태: 열림
