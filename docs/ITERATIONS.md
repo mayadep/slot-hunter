@@ -377,3 +377,10 @@
 - 결과: random(300) .014→.007, greedy(300) .394→.233 (밴드 진입), optimal(80) .675→.450 (밴드 .6 아래로 이탈), skill_gap .281→.217 (악화)
 - 판정: 통과 중이던 optimal 악화 + skill_gap 악화 → 롤백 (git status 깨끗함)
 - 다음: 포화 지연은 봇 전체를 깎지만 optimal 이 더 크게 깎임. 이 축(교체 허용)은 기각. 다음 배치에서 다른 구조 검토
+
+## #1.47 | Phase 1→2 | 막힘 처리 + 투입(S3_synergy v1) | 조건부 채택(flag 기본 off)
+- 진단: S2 redesign 3회 한도 초과, greedy 냉각 2회 → W-2 보류 등록, Q-33 으로 Phase 1 조건부 채택 후 로드맵 다음 S3 진행
+- 변경: core UnitEntity.fx 훅(stunEvery/pierce) 추가, systems/synergy.ts (인간 인접 방패병 기절 주기 3→2, 같은 줄 엘프 2기 궁수 관통). 테스트 53/53 (flag off 해시 동일 포함)
+- 결과(sys.synergy on, 시드 20261202): greedy(300) .394→.427, optimal(80) .675→.700. 평가기 전체 실행은 10분 제한에 걸려 중단되어 미측정
+- 판정: greedy 가 W-2 악화 금지선(.394)을 넘음 + skill_gap 개선 없음 → 기본 flag on 기각. 코드는 flag off 로 유지 (off 시 결과 동일, 로드맵 S3 기반)
+- 다음: 시너지를 greedy 가 못 쓰고 optimal 만 쓰는 배치 의존형(라인 전체 조건 등)으로 재설계 (redesign 2/3). 측정은 sim 봇별 개별 실행

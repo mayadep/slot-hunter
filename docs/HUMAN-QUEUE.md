@@ -201,3 +201,9 @@
 - AI 결정: 현 S2 설계(#1.31 상태)를 조건부 채택하고 로드맵 다음 S3_synergy(flag sys.synergy) 투입으로 진행. synergy 는 행동 변경형(스턴 주기 단축, 관통 사격)만. 잔여 실패 항목(dry_streak, top_build_share 등)은 S3~S4 의 기대 효과 영역
 - 되돌리려면: flag sys.synergy off (기본값 DEFAULT_FLAGS 에서 제거)
 - 상태: 열림
+
+### [Q-34] 2026-12-02 | 결정 | S3_synergy v1 flag 기본 off (#1.47)
+- 상황: sys.synergy on 시 greedy .394→.427(W-2 금지선 초과), optimal .700. 관통/기절 단축이 봇 전체를 올려 skill_gap 무개선
+- AI 결정: 코드는 유지하되 DEFAULT_FLAGS 에 넣지 않음. 다음 배치에서 배치 의존형으로 재설계 (2/3)
+- 되돌리려면: src/systems/synergy.ts 및 index 등록 제거
+- 상태: 열림

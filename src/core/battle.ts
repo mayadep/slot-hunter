@@ -44,6 +44,7 @@ export function createBattle(db: ContentDB, board: Board, plan: WavePlan, rng: R
       cd: 0,
       alive: true,
       counter: 0,
+      fx: {},
     };
     magnitudeMax = Math.max(magnitudeMax, u.maxHp, u.atk);
     units.push(u);
@@ -266,7 +267,7 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
       if (!t) return;
       damageEnemy(b, t, u.atk);
       u.counter++;
-      const every = p.stunEvery ?? 0;
+      const every = u.fx.stunEvery ?? p.stunEvery ?? 0;
       if (every > 0 && u.counter % every === 0 && t.alive) t.stunTicks = Math.max(t.stunTicks, p.stunTicks ?? 0);
       u.cd = def.cooldown;
       return;
@@ -288,6 +289,15 @@ function unitAct(db: ContentDB, b: BattleState, u: UnitEntity, overtime: boolean
       const t = frontmostInLane(b, u, def.range);
       if (!t) return;
       damageEnemy(b, t, u.atk);
+      if ((u.fx.pierce ?? 0) > 0) {
+        // 관통: 같은 레인에서 맞춘 적 바로 뒤(더 먼 쪽) 적 1체에게도 피해
+        let second: EnemyEntity | null = null;
+        for (const e of b.enemies) {
+          if (!e.alive || e === t || e.lane !== u.row || e.x < t.x || e.x - u.x > def.range) continue;
+          if (!second || e.x < second.x) second = e;
+        }
+        if (second) damageEnemy(b, second, u.atk);
+      }
       u.cd = def.cooldown;
       return;
     }

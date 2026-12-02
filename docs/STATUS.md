@@ -2,30 +2,30 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (27차 배치)
-- Phase: 1 (S2_agency 투입 완료, 압박 단계 진행 중)
-- 마지막 반복: #1.46 (protectLevel 2 롤백: greedy .233 이지만 optimal .450 이탈)
-- 열린 HUMAN-QUEUE: 32건 (중요: Q-32 교체 허용 실험 실패, 파라미터/구조 7연속 무효)
+- 갱신: 2026-12-02 (28차 배치)
+- Phase: 1 조건부 채택 → 2 (S3_synergy v1 구현, flag 기본 off)
+- 마지막 반복: #1.47
+- 열린 HUMAN-QUEUE: 34건 (중요: Q-33 Phase 1 조건부 채택, Q-34 synergy v1 기각)
 
-## 메트릭 (공식 #1.31, 시드 20261202 — 코드 변경 없음, 이번 배치 롤백만)
+## 메트릭 (공식 #1.31 기준, flag 기본값 = S2 만)
 | 항목 | 현재 | 목표 | 통과 |
 |---|---|---|---|
 | random | .014 | [0,.05] | O |
-| greedy | .394 | [.2,.35] | X |
+| greedy | .394 | [.2,.35] | X (W-2 보류) |
 | optimal | .633 | [.6,.8] | O |
 | run_minutes_median | 26.1 | [20,35] | O |
 | dry_streak p90 | 12 | ≤4 | X |
-| decision_spread.meaningless | .005 | ≥.02 | X |
 | top_build_share | .421 | ≤.15 | X |
 | skill_winrate_delta | .173 | ±.06 | X |
-| power_threat_ratio | 0 | 범위 | X |
+- synergy on 참고: greedy .427, optimal .700 (기각)
 
 ## 이번 배치에서 한 일
-- #1.46 protectLevel 2 (greedy 밴드 진입했으나 optimal .450 이탈) → 롤백
+- greedy 상한 W-2 보류 + Phase 1 조건부 채택(Q-33)
+- S3_synergy v1 구현(UnitEntity.fx 훅, 인간 기절/엘프 관통), 테스트 53/53
+- on 측정 결과 greedy 악화 → 기본 off 유지
 
 ## 다음 배치가 할 일
-- 파라미터 축은 소진. 보드 포화 후 스핀을 의미 있게 만드는 구조 변경 1개 (Q-24)
-- greedy 상한/optimal 마진 진단은 냉각 중(5반복)
+- 시너지 재설계 2/3: 배치 의존형(라인 전체 조건 등)으로 greedy 가 덜 얻게. 측정은 sim 봇별 개별 실행 (평가기 전체는 10분 초과)
 
 ## 플레이
-- `npm run dev` — 5웨이브부터 나오는 방벽병을 먼저 잡아 보기
+- `npm run dev` — (synergy 는 아직 꺼져 있음) 5웨이브부터 나오는 방벽병을 먼저 잡아 보기

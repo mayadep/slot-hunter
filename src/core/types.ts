@@ -186,6 +186,8 @@ export interface UnitEntity {
   cd: number; // 남은 쿨다운
   alive: boolean;
   counter: number; // 행동별 카운터 (guard 의 n번째 타격 등)
+  /** 시스템이 부여하는 행동 변경 수치 (기본 비어 있음). 예: stunEvery, pierce */
+  fx: Record<string, number>;
 }
 
 export interface EnemyEntity {
