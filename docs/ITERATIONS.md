@@ -796,3 +796,10 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 72/72, 빌드/린트 통과. 화면은 눈으로 확인 못 함 (Q-68)
 - 판정: 채택
 - 다음: decision_spread 냉각(#1.106~#1.110) 해제. 구조 가설 1개
+
+## #1.111 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: decision_spread 중앙값 .0052. protectLevel 1 이라 배치된 유닛은 교체되지 않아 스핀/홀드의 위험이 작음
+- 가설: 교체 보호를 Lv2 이상(protectLevel 1→2)으로 올리면 홀드로 지킬 이유가 생겨 decision_spread 중앙값이 올라간다
+- 결과(시드 20261202, scale .15): decision_spread 중앙값 .0052→.0068 (목표 .02 에 미달), optimal .689→.422, greedy .233→.190 (둘 다 밴드 이탈), skill_winrate_delta .107→.181, random .027→.037, top_build .161→.138. 하드 PASS, 테스트 72/72
+- 판정: 통과 항목 이탈 → 롤백 (#1.46 때와 같은 방향)
+- 다음: decision_spread 2차 구간 1/3 기각. power_threat 는 #1.113 까지 냉각
