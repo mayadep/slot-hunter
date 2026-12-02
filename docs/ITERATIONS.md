@@ -874,3 +874,10 @@
 - 결과(시드 20261202, 전체 규모 random/greedy 2000, optimal 300): power_threat 통과 비율 .033→.067, 비보스 중앙값 2.58→2.33 (웨이브1 5.01→2.60), random .050→.046, greedy .286→.267, optimal .677→.703, early_death 0→.001, dry 4→4, top_build .138→.194 (통과→실패, archer+blade), skill_winrate_delta .126→.120
 - 판정: 통과 항목(top_build) 이탈 → 롤백
 - 다음: power_threat 2차 구간 1/3 기각. 초반 적 총량을 두 배로 해도 승률은 거의 안 움직임. 위협 시간 쪽 가설
+
+## #1.118 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: power_threat_ratio 의 분자에 위협 시간(스폰 구간 + 평균 주파)이 들어감. 초반 웨이브는 적이 10초에 걸쳐 흩어져 나옴
+- 가설: 스폰 구간을 초반만 압축하고 후반은 유지(spawnWindowBase 200→100, perWave 10→13.4)하면 초반 비율이 내려가고 승률은 유지된다
+- 결과(시드 20261202, 전체 규모 random/greedy 2000): power_threat 통과 비율 .033→.067, 비보스 중앙값 2.58→2.36 (웨이브1 5.01→4.09), random .050→.051 (상한 이탈), greedy .286→.285, dry 4→4, skill_winrate_delta .126→.127
+- 판정: 통과 항목(random) 이탈 → optimal 측정 없이 롤백
+- 다음: power_threat 2차 구간 2/3 기각. 범위 바로 위에 있는 후반 웨이브(24~30)를 적 체력 성장률 미세조정으로
