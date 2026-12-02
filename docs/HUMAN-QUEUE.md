@@ -243,3 +243,9 @@
 - AI 결정: 기본 off, 최대 +30웨이브 캡(무한 루프 방지). 엔드리스는 won 이 없어 승률 메트릭 대상 아님
 - 되돌리려면: src/systems/endless.ts, index 등록, core continueAfterFinal 훅 제거
 - 상태: 열림
+
+### [Q-41] 2026-12-02 | 결정 | difficulty_modes v1 = mode.hard(홀드 최대 1릴), 기본 off (#1.56)
+- 상황: 로드맵 difficulty_modes 구현. 규칙 변경형만 허용
+- AI 결정: 홀드 제한으로 투입. 단 greedy 승률이 오히려 .440 으로 올라 난이도 효과 미확인 → 다음 배치에서 검증/보강
+- 되돌리려면: src/systems/hardmode.ts, index 등록, tests/hardmode.test.ts 제거
+- 상태: 열림

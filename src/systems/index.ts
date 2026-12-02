@@ -3,6 +3,7 @@
 import type { GameSystem } from '../core/index';
 import { makeAgency } from './agency';
 import { makeEndless } from './endless';
+import { makeHardMode } from './hardmode';
 import { makeEvolution } from './evolution';
 import { makeItems } from './items';
 import { makeMeta } from './meta';
@@ -15,4 +16,5 @@ export const ALL_SYSTEMS: readonly GameSystem[] = [
   makeEvolution(),
   makeMeta(),
   makeEndless(),
+  makeHardMode(),
 ];
