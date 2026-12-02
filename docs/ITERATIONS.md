@@ -708,3 +708,10 @@
 - 가설: 후반 스폰 간격을 압축(spawnWindowPerWave 10→8)하면 위협 시간이 줄어 power_threat 비율이 내려간다
 - 결과(시드 20261202, scale .15): 비보스 중앙값 2.588→2.464, 통과 웨이브 비율 0→.067, optimal .689→.556 (밴드 이탈), greedy .233→.220, top_build .161→.200, skill_winrate_delta .107→.100. 하드 PASS
 - 판정: 통과 항목 이탈 → 롤백. 목표까지 필요한 감소폭(약 -1.3)에 비해 승률 비용이 너무 큼
+
+## #1.99 | Phase 5 | 콘텐츠 | ROLLBACK
+- 진단: top_build_share .161 (scale .15, 최다 승리 빌드 archer+cleric 계열 편중). S4 행동 아이템이 사격/방패에만 있음
+- 가설: 사제 회복을 두 레인까지 넓히는 S4 아이템(야전 의무)을 추가하면 배치 선택지가 늘어 top_build_share 가 내려간다
+- 결과(시드 20261202, scale .15): top_build .161→.188 (악화), skill_winrate_delta .107→.116, random .027→.043, greedy .233→.253, optimal .689→.711, dry_streak_p90 3→4, decision_spread .0052→.0055. 하드 PASS, 테스트 70/70
+- 판정: 목표 메트릭 악화 + random/dry_streak 이 경계로 접근 → 롤백. 사제를 강화하면 사제 포함 빌드가 더 쏠림
+- 다음: decision_spread 쪽. S5 의 순수 벌칙 분기(heavy, siege)에 행동 대가의 보상을 주는 구조 가설
