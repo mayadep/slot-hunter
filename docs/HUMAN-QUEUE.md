@@ -281,3 +281,8 @@
 - 상황: agency protectLevel 1→2 가 greedy .383→.283, top_build_share .355→.253 으로 큰 개선이나 optimal .689→.444 로 W-2 하한 위반
 - AI 결정: 롤백, 보완책과 결합해 재시도 예정. 측정은 optimal 이 느려 scale .15 사용
 - 상태: 열림
+
+### [Q-47] 2026-12-02 | 결정 | protectLevel 2 + holdsPerWave 3 롤백
+- 상황: greedy .263 이나 optimal .467 (W-2 하한 .6 위반). 홀드 증가는 보완책으로 부족
+- AI 결정: 롤백. 다음은 교체 선택권(거부) 같은 구조적 보완 시도
+- 상태: 열림

@@ -479,3 +479,10 @@
 - 결과: greedy .383→.283(밴드 내), top_build .355→.253, dry_streak 10→9, random .020 이나 optimal .689→.444 (W-2 하한 .6 위반)
 - 판정: optimal 밴드 이탈 → 롤백. 교체 허용은 greedy/빌드 쏠림에 유효하나 optimal 보호 보완과 결합 필요
 - 다음: protectLevel 2 에 optimal 이 덜 깎이는 보완 1개 시도
+
+## #1.63 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: #1.62 후속. protectLevel 2 는 greedy/빌드 쏠림에 유효하나 optimal 이 깎임
+- 가설: protectLevel 2 + holdsPerWave 2→3 이면 optimal 이 보호됨
+- 결과(scale .15, 시드 20261202): random .017, greedy .263(밴드 내), optimal .467(하한 .6 위반), top_build .286, dry_p90 9
+- 판정: optimal 밴드 이탈 → 롤백. 홀드 증가는 optimal 보호에 효과 거의 없음(.444→.467)
+- 다음: Lv1 교체 시 optimal 손실 원인 진단, 홀드 외 구조적 보완(교체 거부 선택권 등)
