@@ -241,3 +241,11 @@
 - 결과(시드 777): greedy(300) .297→.323, optimal(40) .600→.550 (하한 .6 미달) → 롤백
 - 판정: optimal 밴드 악화 → 롤백. dry 계열 3회 연속 기각 → dry_streak 냉각(5반복 진단 제외)
 - 다음: decision_spread 가설 또는 optimal 을 올리는 별도 변경
+
+## #1.29 | Phase 1 | 튜닝(구조) | 롤백
+- 진단: decision_spread 중앙값 .005 (목표 ≥.02), optimal 이 하한 경계. 홀드가 더 중요한 결정이 되면 spread 와 optimal 이 함께 오를 것이라 판단
+- 가설: holdsPerWave 2→3 이면 optimal 승률과 결정 간 차이가 커진다
+- 변경(롤백됨): systems/agency.ts holdsPerWave 3 (+ tests/agency.test.ts 가 AGENCY_PARAMS 참조하도록)
+- 결과: 시드 777 optimal(40) .600→.625, greedy(300) .297→.340(밴드 내, 상한 근접). 시드 4242 optimal(80) .600→.525 (하한 .6 미달)
+- 판정: 시드 간 불일치, 4242 에서 밴드 이탈 → 롤백. 비공식 측정의 시드 편차가 하한 마진보다 큼
+- 다음: 시드 2개 이상 일치할 때만 채택. 압박 완화(방벽량 하향 등)로 optimal 마진 확보 검토
