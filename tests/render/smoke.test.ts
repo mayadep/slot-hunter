@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { newRun, step, stateHash } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
-import { panelEntries, statusLines } from '../../src/render/panel';
+import { ITEMS } from '../../src/content/items';
+import { itemText, panelEntries, statusLines } from '../../src/render/panel';
+import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
@@ -41,6 +43,16 @@ describe('render smoke', () => {
     }
     expect(stateHash(ctl.run)).toBe(stateHash(ref));
     expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('상점 버튼은 가격과 아이템 효과를 함께 보여주고, 모든 아이템에 설명이 있다', () => {
+    const game = makeGame();
+    for (const item of ITEMS) {
+      expect(itemText(item.id)).not.toBe('');
+      const [entry] = panelEntries(game.db, [{ type: 'buy', item: item.id }], null);
+      expect(entry?.label).toContain(`코인 ${ITEMS_PARAMS.price}`);
+      expect(entry?.label).toContain(itemText(item.id));
+    }
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {

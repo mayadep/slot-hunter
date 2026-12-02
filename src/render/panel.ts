@@ -4,7 +4,7 @@ import type { Action, ContentDB, Observation } from '../core/index';
 import { ITEMS } from '../content/items';
 import { AGENCY_ID, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
-import { ITEMS_ID, type ItemsState } from '../systems/items';
+import { ITEMS_ID, ITEMS_PARAMS, type ItemsState } from '../systems/items';
 import { META_ID, VOWS, type MetaState } from '../systems/meta';
 
 export interface PanelEntry {
@@ -33,16 +33,30 @@ export function fxText(fx: Record<string, number>): string {
   return out.join(', ');
 }
 
-const branchFx = (id: string): Record<string, number> =>
+/** 아이템이 무엇을 바꾸는지 한 줄로. 수치는 아이템 데이터의 params 에서 읽는다 */
+export function itemText(id: string): string {
+  const def = ITEMS.find((i) => i.id === id);
+  if (!def) return '';
+  if (def.params.cell !== undefined) return `${cellName(def.params.cell)} 칸이 라인에서 와일드`;
+  if (def.params.pierce !== undefined) return '궁수 사격이 관통';
+  if (def.params.stunEvery !== undefined) return `방패병이 ${def.params.stunEvery}타마다 기절`;
+  return '';
+}
+
+const branchFx =(id: string): Record<string, number> =>
   Object.values(EVOLUTION_PARAMS.branches).flatMap((p) => p ?? []).find((b) => b.id === id)?.fx ?? {};
 
 function entryLabel(db: ContentDB, a: Action, selected: number | null): string | null {
   const f = a as unknown as Record<string, unknown>;
   switch (a.type) {
-    case 'buy':
-      return `구매: ${itemName(String(f.item))}`;
-    case 'exchange':
-      return `정수 교환: ${itemName(String(f.drop))} → ${itemName(String(f.item))}`;
+    case 'buy': {
+      const id = String(f.item);
+      return `구매(코인 ${ITEMS_PARAMS.price}): ${itemName(id)}\n${itemText(id)}`;
+    }
+    case 'exchange': {
+      const id = String(f.item);
+      return `교환(정수 ${ITEMS_PARAMS.exchangeEssence}): ${itemName(String(f.drop))} → ${itemName(id)}\n${itemText(id)}`;
+    }
     case 'vow': {
       const id = String(f.vow);
       return `${VOW_NAMES[id] ?? id} (${fxText(VOWS.find((v) => v.id === id)?.fx ?? {})})`;
