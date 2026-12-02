@@ -568,3 +568,12 @@
 - 결과(시드 20261202): random(300) .037, greedy(300) .353→.383 (악화)
 - 판정: 롤백. 릴 구성 레버 4연속 기각(#1.73~#1.76) → 냉각. greedy .353 은 상한 +.003 으로 표본 오차 내
 - 다음: 릴 레버 5반복 냉각. top_build/dry_streak 는 로드맵 밖 싱크 외 레버 없음
+
+## #1.77 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: S3 humanStunEvery 3→4 면 greedy 가 .35 이하로 내려간다
+- 결과(시드 20261202): random .030, greedy .353 (불변). 롤백
+
+## #1.78 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: humanStunEvery 3→2 로 변화 확인
+- 결과: random .030, greedy .357 (미세 악화), optimal(30) .700. 롤백
+- 다음: 기절 주기 레버 영향 미미. top_build/dry_streak 는 만렙 싱크(PROPOSALS) 외 레버 부족
