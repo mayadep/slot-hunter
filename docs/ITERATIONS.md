@@ -655,3 +655,10 @@
 - 방법: 전체 측정은 40분이 넘어 포그라운드 제한(10분)에 안 들어감. analysis/optchunk.ts 로 같은 고정 시드 세트를 60런씩 5조각으로 돌리고 analysis/fulljudge.ts 로 평가기의 계산 함수를 호출해 판정 (결정론/성능 검사는 생략, 테스트는 따로 69/69)
 - 결과(scale 1, 시드 20261202): random(2000) .038, greedy(2000) .305, optimal(300) .637 [.581,.689], run_minutes 26.1 (최대 40.7), dry_streak_p90 3, early_death 0, top_build_share .209 (191승, archer+blade), skill_winrate_delta .130 (bomber), decision_spread 중앙값 .0051, power_threat_ratio 0
 - 판정: 승률 3종 전부 목표 범위 안. 미통과 4: top_build, skill_winrate_delta, decision_spread, power_threat
+
+## #1.92 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: skill_winrate_delta .130 (bomber, 전체 규모). 기준 greedy(2000) .305, optimal(300) .637
+- 가설: 포격수 범위 반경 12→11 이면 포격수 편차가 ±.06 쪽으로 내려간다
+- 결과(시드 20261202): greedy(2000) bomber delta .130→.083, greedy .305→.208 (하한 .2 직전), optimal(45) .600→.556 (밴드 이탈)
+- 판정: 통과 항목 악화 → 롤백. 포격수 너프는 전체 전력과 분리가 안 됨
+- 다음: 너프 대신 포격수 접근성(릴 분포)으로 편차를 줄여본다
