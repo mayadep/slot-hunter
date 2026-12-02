@@ -577,3 +577,9 @@
 - 가설: humanStunEvery 3→2 로 변화 확인
 - 결과: random .030, greedy .357 (미세 악화), optimal(30) .700. 롤백
 - 다음: 기절 주기 레버 영향 미미. top_build/dry_streak 는 만렙 싱크(PROPOSALS) 외 레버 부족
+
+## #1.79 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: S3 엘프 사선 조건 2기→3기 이상으로 올리면(전력 하향) greedy 가 .35 이하로 내려간다
+- 결과(시드 20261202): random .030, greedy(300) .353→.347 (밴드 진입), optimal(30) .633→.600 (하한 경계), 시너지 테스트 1건 실패(2기 픽스처)
+- 판정: optimal 이 하한에 걸려 기존 통과 항목 악화 위험 + 테스트 수정 필요 → 애매하므로 롤백
+- 다음: optimal 을 덜 깎는 레버 후보. top_build/dry_streak 은 만렙 싱크(PROPOSALS) 외 레버 없음
