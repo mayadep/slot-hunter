@@ -583,3 +583,24 @@
 - 결과(시드 20261202): random .030, greedy(300) .353→.347 (밴드 진입), optimal(30) .633→.600 (하한 경계), 시너지 테스트 1건 실패(2기 픽스처)
 - 판정: optimal 이 하한에 걸려 기존 통과 항목 악화 위험 + 테스트 수정 필요 → 애매하므로 롤백
 - 다음: optimal 을 덜 깎는 레버 후보. top_build/dry_streak 은 만렙 싱크(PROPOSALS) 외 레버 없음
+
+## #1.80 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: 전직 minLevel 4→5(전력 하향)면 greedy 가 .35 이하로 내려간다
+- 결과(시드 20261202): random .033, greedy .353→.373 (악화), optimal(30) .700. 롤백
+
+## #1.81 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: 전직 minLevel 4→3 (반대 방향 확인)
+- 결과: random .060 (밴드 이탈), greedy .357, optimal .767. 롤백. 전직 레벨 레버는 양방향 기각
+
+## #1.82 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: 이자 상한 3→2 로 경제를 조이면 greedy 하향
+- 결과: random .030, greedy .353, optimal .633 (전부 불변 = 영향 없음). 롤백
+
+## #1.83 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: 잭팟 게이지 3→4 (보너스 빈도 하향) 로 greedy 하향
+- 결과: random .023, greedy .363 (악화), optimal .533 (밴드 이탈). 롤백
+
+## #1.84 | Phase 5 | 튜닝 | ROLLBACK
+- 가설: swapsPerWave 1→0 (진단용)
+- 결과: greedy .220, optimal .167. swap 은 승률 핵심 레버 (Q-11 정식 기능 재확인). 롤백
+- 판정: greedy .353 은 상한 +.003 (표본 오차 SE≈.028 내). greedy 레버 12회 연속 기각 → 냉각, 악화만 막고 목표로는 쫓지 않음

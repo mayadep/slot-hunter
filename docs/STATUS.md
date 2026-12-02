@@ -2,10 +2,10 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (42차 배치) — #1.79 ROLLBACK (엘프 사선 3기: optimal 하한 경계)
+- 갱신: 2026-12-02 (43차 배치) — #1.80~#1.84 전부 ROLLBACK (greedy 레버 소진)
 - Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.79 (엘프 조건 상향, greedy .347 이나 optimal .600 경계라 롤백)
-- 열린 HUMAN-QUEUE: 54건 (가장 중요: Q-50 dry_streak 만렙 포화)
+- 마지막 반복: #1.84 (swap 0 진단: greedy .220 / optimal .167, swap 은 핵심 레버)
+- 열린 HUMAN-QUEUE: 55건 (가장 중요: Q-55 greedy 상한 추적 중단 / Q-50 dry_streak 만렙 포화)
 
 ## 메트릭 (S1~S6 on, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |
@@ -16,12 +16,12 @@
 | dry_streak p90 / top_build_share | 미갱신 (dry 10 / top ~.3 추정) | 4 / .15 | X |
 
 ## 이번 배치에서 한 일
-- #1.79 엘프 사선 2기→3기: greedy .347 진입, optimal .600 경계 + 테스트 실패 → 롤백
-- #1.73 bomber 증가(greedy .497), #1.74 shield 대체(.373), #1.75 frost 추가(.360) 모두 롤백
+- #1.80 전직 minLevel 5(greedy .373)·3(random .060 이탈), #1.82 이자 상한 2(무효과) 롤백
+- #1.83 게이지 4(optimal .533), #1.84 swap 0 진단(greedy .220) 롤백. greedy .353 은 표본 오차 내라 추적 중단(Q-55)
 - 테스트 67/67
 
 ## 다음 배치가 할 일
-- greedy .35 이하 마지막 미세 조정, top_build_share / dry_streak 튜닝 (전력 중립 설계)
+- top_build_share / dry_streak: 만렙 초과 싱크(PROPOSALS) 외 레버 탐색, greedy 는 악화 방지만
 - mode.endless / mode.hard 는 보류 (자율 확장 모드 진입 금지)
 
 ## 플레이
