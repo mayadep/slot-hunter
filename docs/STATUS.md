@@ -2,9 +2,9 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (43차 배치) — #1.80~#1.84 전부 ROLLBACK (greedy 레버 소진)
+- 갱신: 2026-12-02 (44차 배치) — #1.85 ROLLBACK (궁수 쿨다운 레버 기각)
 - Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.84 (swap 0 진단: greedy .220 / optimal .167, swap 은 핵심 레버)
+- 마지막 반복: #1.85 (archer cd 20: greedy .370 악화)
 - 열린 HUMAN-QUEUE: 55건 (가장 중요: Q-55 greedy 상한 추적 중단 / Q-50 dry_streak 만렙 포화)
 
 ## 메트릭 (S1~S6 on, 시드 20261202)
