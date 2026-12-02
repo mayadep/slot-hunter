@@ -1,5 +1,6 @@
 // S4_rule_items: 슬롯 규칙/유닛 행동을 비트는 아이템. 상점에서 코인으로 구매, 아이템 슬롯 제한. flag: sys.items
 // 코인은 이 시스템이 소유한다 (다른 시스템 상태를 읽지 않음). 상점 목록은 시드+웨이브로 결정론적으로 뽑는다.
+// 정수(essence)는 core 의 공유 자원이다. 슬롯이 찼을 때 아이템 교환에 쓴다.
 import { hash32 } from '../core/index';
 import type { Action, BattleState, ContentDB, GameSystem, RunState } from '../core/index';
 import { ITEMS, type ItemDef } from '../content/items';
@@ -13,10 +14,11 @@ export interface ItemsParams {
   price: number;
   startCoins: number;
   incomePerWave: number;
+  exchangeEssence: number; // 슬롯이 찼을 때 보유 아이템을 진열품으로 갈아끼우는 정수 비용
   pool: ItemDef[];
 }
 
-export const ITEMS_PARAMS: ItemsParams = { slots: 1, shopSize: 3, price: 3, startCoins: 2, incomePerWave: 1, pool: ITEMS };
+export const ITEMS_PARAMS: ItemsParams = { slots: 1, shopSize: 3, price: 3, startCoins: 2, incomePerWave: 1, exchangeEssence: 6, pool: ITEMS };
 
 export interface ItemsState {
   coins: number;
@@ -50,10 +52,26 @@ export function makeItems(p: ItemsParams = ITEMS_PARAMS): GameSystem {
     },
     legalActions(_db, s, actions) {
       const a = st(s);
-      if (a.owned.length >= p.slots || a.coins < p.price) return actions;
+      if (a.owned.length >= p.slots) {
+        if ((s.essence ?? 0) < p.exchangeEssence) return actions;
+        return [...actions, ...a.owned.flatMap((drop) => a.shop.map((item): Action => ({ type: 'exchange', drop, item })))];
+      }
+      if (a.coins < p.price) return actions;
       return [...actions, ...a.shop.map((item): Action => ({ type: 'buy', item }))];
     },
     applyAction(_db, s, action) {
+      if (action.type === 'exchange') {
+        const a = st(s);
+        const drop = String((action as { drop?: unknown }).drop);
+        const item = String((action as { item?: unknown }).item);
+        const at = a.owned.indexOf(drop);
+        const essence = s.essence ?? 0;
+        if (at < 0 || a.owned.length < p.slots || !a.shop.includes(item) || essence < p.exchangeEssence) throw new Error('invalid exchange');
+        s.essence = essence - p.exchangeEssence;
+        a.owned[at] = item;
+        a.shop = a.shop.filter((x) => x !== item);
+        return true;
+      }
       if (action.type !== 'buy') return false;
       const a = st(s);
       const item = String((action as { item?: unknown }).item);

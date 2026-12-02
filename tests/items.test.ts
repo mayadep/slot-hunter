@@ -48,4 +48,22 @@ describe('sys.items', () => {
     expect(it.owned.length).toBe(1);
     expect(legalActions(withSys, s).some((a) => a.type === 'buy')).toBe(false);
   });
+
+  it('교환: 슬롯이 차면 정수를 써서 보유 아이템을 진열품으로 갈아끼운다', () => {
+    const s = newRun(withSys, 3, flags);
+    const it = s.sys.items as ItemsState;
+    it.coins = 3;
+    step(withSys, s, { type: 'spin' });
+    step(withSys, s, legalActions(withSys, s).find((a) => a.type === 'buy')!);
+    s.essence = 5;
+    expect(legalActions(withSys, s).some((a) => a.type === 'exchange')).toBe(false);
+    s.essence = 6;
+    const old = it.owned[0];
+    const swaps = legalActions(withSys, s).filter((a) => a.type === 'exchange');
+    expect(swaps.length).toBe(it.shop.length);
+    step(withSys, s, swaps[0]!);
+    expect(s.essence).toBe(0);
+    expect(it.owned.length).toBe(1);
+    expect(it.owned[0]).not.toBe(old);
+  });
 });

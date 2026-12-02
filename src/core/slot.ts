@@ -89,6 +89,7 @@ export function findLines(db: ContentDB, symbols: readonly SymbolId[], wild: rea
  * - 다른 유닛 위: 교체 (Lv1). 단 protectLevel 이상인 유닛은 교체되지 않는다 (시스템이 지정)
  * - held 릴의 칸은 적용하지 않는다 (홀드 = 그 열을 지킨다)
  * - 라인 매치: 라인의 유닛 +1 레벨
+ * - overflowSink: 만렙 칸에 같은 심볼이 떨어지면 overflow 로 센다
  */
 export function applySpin(
   db: ContentDB,
@@ -98,11 +99,13 @@ export function applySpin(
   held: [boolean, boolean, boolean],
   protectLevel = Infinity,
   wild: readonly number[] = [],
+  overflowSink = false,
 ): SpinResult {
   const maxLv = db.rules.maxLevel;
   let placed = 0;
   let leveled = 0;
   let replaced = 0;
+  let overflow = 0;
   for (let i = 0; i < ROWS * COLS; i++) {
     const col = i % COLS;
     if (held[col]) continue;
@@ -116,6 +119,8 @@ export function applySpin(
       if (cell.level < maxLv) {
         cell.level++;
         leveled++;
+      } else if (overflowSink) {
+        overflow++;
       }
     } else if (cell.level < protectLevel) {
       board[i] = { unit: sym.unit, level: 1 };
@@ -141,6 +146,7 @@ export function applySpin(
     leveled,
     replaced,
     lines,
-    gain: placed + leveled + lines.length > 0,
+    ...(overflowSink ? { overflow } : {}),
+    gain: placed + leveled + lines.length + overflow > 0,
   };
 }

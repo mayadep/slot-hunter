@@ -15,6 +15,7 @@ export interface AgencyParams {
   gaugeMax: number; // 무소득 스핀 이 횟수 누적 시 잭팟
   protectLevel: number; // 이 레벨 이상 유닛은 다른 심볼로 교체되지 않음
   swapsPerWave: number; // 웨이브당 진형 칸 맞바꾸기 횟수 (배치된 유닛 재배치 = 결정)
+  essenceCap: number; // 만렙 초과 스핀으로 적립하는 정수의 상한
 }
 
 export const AGENCY_PARAMS: AgencyParams = {
@@ -27,6 +28,7 @@ export const AGENCY_PARAMS: AgencyParams = {
   gaugeMax: 3,
   protectLevel: 1,
   swapsPerWave: 1,
+  essenceCap: 12,
 };
 
 export interface AgencyState {
@@ -125,11 +127,13 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
       if (popcount(m) > a.holdsLeft) throw new Error('spin: not enough holds');
       a.holdsLeft -= popcount(m);
       ctx.protectLevel = p.protectLevel;
+      ctx.overflowSink = true;
       ctx.held = [(m & 1) !== 0, (m & 2) !== 0, (m & 4) !== 0];
     },
     afterSpin(_db, s, result) {
       const a = st(s);
       a.gauge = result.gain ? 0 : Math.min(p.gaugeMax, a.gauge + 1);
+      if (result.overflow) s.essence = Math.min(p.essenceCap, (s.essence ?? 0) + result.overflow);
     },
     onWaveEnd(_db, s) {
       const a = st(s);

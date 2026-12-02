@@ -93,12 +93,12 @@ export function step(game: Game, s: RunState, a: Action): void {
 
 export function doSpin(game: Game, s: RunState, request: Action = { type: 'spin' }): SpinResult {
   const systems = activeSystems(game.systems, s);
-  const ctx: SpinContext = { held: [false, false, false], request, protectLevel: Infinity, wild: [] };
+  const ctx: SpinContext = { held: [false, false, false], request, protectLevel: Infinity, wild: [], overflowSink: false };
   // 첫 스핀에서는 홀드 불가 (이전 결과가 없음)
   for (const sys of systems) sys.beforeSpin?.(game.db, s, ctx);
   if (s.spinsUsed === 0 || !s.lastSpin) ctx.held = [false, false, false];
   const { stops, symbols } = rollReels(game.db, s.rng.slot, s.lastSpin?.stops ?? null, ctx.held);
-  const result = applySpin(game.db, s.board, stops, symbols, ctx.held, ctx.protectLevel, ctx.wild);
+  const result = applySpin(game.db, s.board, stops, symbols, ctx.held, ctx.protectLevel, ctx.wild, ctx.overflowSink);
   s.lastSpin = result;
   s.spinsUsed++;
   s.stats.spins.push({ wave: s.wave, gain: result.gain });
@@ -178,6 +178,7 @@ export interface Observation {
   spinsUsed: number;
   spinsPerWave: number;
   lastSpin: SpinResult | null;
+  essence: number;
   nextWave: { index: number; boss: boolean; enemies: Record<string, number>; bossNext: number | null };
   sys: Record<string, unknown>;
 }
@@ -204,6 +205,7 @@ export function observe(game: Game, s: RunState): Observation {
     spinsUsed: s.spinsUsed,
     spinsPerWave: spinLimit(game, s),
     lastSpin: s.lastSpin ? structuredClone(s.lastSpin) : null,
+    essence: s.essence ?? 0,
     nextWave: { index: plan.index, boss: plan.boss, enemies, bossNext },
     sys,
   };

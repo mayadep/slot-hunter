@@ -11,6 +11,8 @@ export interface SpinContext {
   protectLevel: number;
   /** 라인 판정에서 와일드로 취급하는 칸 (규칙 아이템) */
   wild: number[];
+  /** true 면 만렙 칸에 같은 심볼이 떨어진 것을 overflow 로 센다 (무소득이 아니게 된다) */
+  overflowSink: boolean;
 }
 
 export interface GameSystem {

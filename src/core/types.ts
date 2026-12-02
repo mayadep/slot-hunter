@@ -104,7 +104,9 @@ export interface SpinResult {
   leveled: number; // 레벨업 (스택 + 라인)
   replaced: number;
   lines: LineMatch[];
-  gain: boolean; // 무소득 여부 판정 (placed + leveled + lines > 0)
+  /** 만렙 칸에 같은 심볼이 다시 떨어진 수. 시스템이 싱크를 켠 경우에만 존재 */
+  overflow?: number;
+  gain: boolean; // 무소득 여부 판정 (placed + leveled + lines + overflow > 0)
 }
 
 export interface LineMatch {
@@ -165,7 +167,9 @@ export interface RunState {
   board: Board;
   spinsUsed: number; // 이번 웨이브 사용한 스핀
   lastSpin: SpinResult | null;
-  rng: { slot: RngStream; battle: RngStream };
+  /** 만렙 초과 적립 재화. 시스템 간 공유 자원이라 core 가 보관한다. 적립 전에는 필드 없음 */
+  essence?: number;
+  rng:{ slot: RngStream; battle: RngStream };
   stats: RunStats;
   /** 시스템 소유 상태. 키 = system id. 시스템끼리 서로의 키를 읽지 않는다. */
   sys: Record<string, unknown>;

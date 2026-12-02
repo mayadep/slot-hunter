@@ -247,6 +247,7 @@ async function boot(): Promise<void> {
     const act = Math.floor((waveNo - 1) / db.rules.wavesPerAct) + 1;
     label(uiTexts, `${act}막  웨이브 ${waveNo}/${o.totalWaves}`, 20, 30, F.l, C.text, 0, true);
     label(uiTexts, `라이프 ${o.lives}`, 330, 30, F.l, o.lives <= 5 ? C.danger : C.accent, 0, true);
+    if (o.essence > 0) label(uiTexts, `정수 ${o.essence}`, 450, 30, F.s, C.gold, 0, true);
     label(uiTexts, `시드 ${run.seed}  x${ctl.speed}`, L.width - 20, 30, F.s, C.textDim, 1);
     const enemySummary = Object.entries(o.nextWave.enemies)
       .map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`)

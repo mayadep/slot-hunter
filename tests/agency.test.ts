@@ -21,6 +21,22 @@ describe('sys.agency', () => {
     }
   });
 
+  it('만렙 칸에 같은 심볼이 떨어지면 정수를 적립하고(상한) 소득으로 센다', () => {
+    const f = { base: true, [AGENCY_FLAG]: true };
+    // 같은 시드의 첫 스핀 결과로 진형을 미리 만렙으로 채워 초과 스택을 만든다
+    const probe = newRun(withSys, 11, f);
+    step(withSys, probe, { type: 'spin' });
+    const s = newRun(withSys, 11, f);
+    s.board = probe.board.map((c) => (c ? { unit: c.unit, level: baseContent.rules.maxLevel } : null));
+    const filled = s.board.filter((c) => c !== null).length;
+    expect(filled).toBeGreaterThan(0);
+    s.essence = 11;
+    step(withSys, s, { type: 'spin' });
+    expect(s.lastSpin!.overflow).toBe(filled);
+    expect(s.lastSpin!.gain).toBe(true);
+    expect(s.essence).toBe(12);
+  });
+
   it('flag on 은 결정론적', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const f = { base: true, [AGENCY_FLAG]: true };
