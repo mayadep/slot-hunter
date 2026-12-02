@@ -269,3 +269,10 @@
 - AI 결정: flag on 유지
 - 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.evolution 제거
 - 상태: 열림
+
+### [Q-45] 2026-12-02 | 결정 | S6_meta 기본 on 전환 (#1.61)
+- 상황: S3~S5 on 상태에서 sys.meta 를 켬. 메타 0/1/2단계 greedy(300) .403/.390/.383 (편차 .020, ±.06 이내), meta.2 random .013, optimal(80) .700
+- AI 결정: sys.meta + meta.2 기본 on. 튜닝 불필요
+- 참고: `npm run eval` 전체는 optimal 이 600초 제한에 걸려 이번 배치에서 완주 못함 (random/greedy 2000런은 완료: .026/.395). 공식 리포트 갱신은 다음 배치 과제
+- 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.meta, meta.2 제거
+- 상태: 열림

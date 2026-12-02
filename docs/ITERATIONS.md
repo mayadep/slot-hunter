@@ -466,3 +466,9 @@
 - 측정(시드 20261202, S3/S4 on): greedy(300) .427→.403, random(300) .020, optimal(80) .725
 - 판정: 악화 항목 없음, greedy 하락 → 채택
 - 다음: S6_meta 를 켜고(S3~S5 on 상태) 측정/튜닝
+
+## #1.61 | Phase 5 | S6_meta flag on (피드백 반영) | 채택(flag on)
+- 변경: DEFAULT_FLAGS 에 sys.meta, meta.2 켬 (코드 변경 없음, 67/67)
+- 측정(시드 20261202, S3~S5 on): 메타0/1/2 greedy(300) .403/.390/.383, random(300) .013, optimal(80, meta.2) .700
+- 판정: 단계 편차 .020 으로 이전(.067)보다 개선, 밴드 내 → 채택. S3~S6 전부 flag on 완료
+- 다음: 전체 eval 재측정(optimal 시간 초과 대응), greedy 상한(.35)/top_build_share/dry_streak 튜닝

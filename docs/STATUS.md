@@ -2,30 +2,27 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (35차 배치)
-- Phase: 5 (S1~S6 투입 완료 + endless v1, 모두 flag 기본 off 조건부 채택)
-- 마지막 반복: #1.58 (S3 flag on, 다음 S4)
-- 열린 HUMAN-QUEUE: 40건 (Q-41 해결)
-- 메타 단계별(sys.meta) greedy 0/1/2단계 .394/.327/.350, optimal(2단계) .675, random .013
+- 갱신: 2026-12-02 (36차 배치)
+- Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
+- 마지막 반복: #1.61 (S6_meta flag on)
+- 열린 HUMAN-QUEUE: 44건 (Q-43~45 신규)
 
-## 메트릭 (공식 #1.31 기준, flag 기본값 = S2 만)
+## 메트릭 (S1~S6 on, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |
 |---|---|---|---|
-| random | .014 | [0,.05] | O |
-| greedy | .394 | [.2,.35] | X (W-2 보류) |
-| optimal | .633 | [.6,.8] | O |
-| run_minutes_median | 26.1 | [20,35] | O |
-| dry_streak p90 | 12 | ≤4 | X |
-| top_build_share | .421 | ≤.15 | X |
-| skill_winrate_delta | .173 | ±.06 | X |
+| random | .026 (2000런) | [0,.05] | O |
+| greedy | .395 (2000런) | [.2,.35] | X (W-2 보류) |
+| optimal | .700 (80런, 공식 eval 미완) | [.6,.8] | O |
+| dry_streak p90 / top_build_share / skill_winrate_delta | 미갱신 (공식 eval optimal 시간 초과) | - | ? |
 
 ## 이번 배치에서 한 일
-- mode.hard 를 홀드 금지로 강화 (#1.57). greedy .380→.373, optimal .733→.667 (숙련자 난이도), 테스트 67/67
-- 이전 .440 은 100런 노이즈로 판명 (300런 기준 .380)
-- 작업 트리 깨끗
+- S4 on: 튜닝(extra_spin 제거, 슬롯 1, 가격 3)으로 random .077→.033 (#1.59)
+- S5 on (#1.60, greedy .403), S6 meta.2 on (#1.61, 단계 편차 .020). 테스트 67/67
+- 공식 `npm run eval` 은 optimal 600초 제한으로 미완 → 다음 배치 과제
 
 ## 다음 배치가 할 일
-- LOOP 7장 자율 확장: PROPOSALS 후보 선정 → roadmap-ext.yaml 등록
+- 전체 eval 재측정 후 top_build_share, dry_streak, greedy 상한 튜닝 (피드백 우선 지표)
+- mode.endless / mode.hard 는 S3~S6 안정 후 재검토 (자율 확장 모드 진입 금지)
 
 ## 플레이
-- `npm run dev` 후 URL 에 `?flags=mode.endless` 를 붙이면 최종 보스 이후 엔드리스를 이어갈 수 있음 (기본 off)
+- `npm run dev` — 이제 시너지/아이템 상점/전직/메타 서약이 모두 기본으로 켜져 있음
