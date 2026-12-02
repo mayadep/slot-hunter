@@ -263,3 +263,11 @@
 - 결과: random .014 O / greedy .394 X(상한 .35 초과) / optimal .633 O / run_minutes_median 26.09 O. 하드 조건 전부 통과. 나머지 실패 항목은 #1.25 와 유사(dry p90 12, spread .005, top_build .421, skill_delta .173)
 - 판정: #1.30 유지. greedy 가 상한을 넘어 다음은 greedy 만 누르는 행동/정보 조정(스탯 상향 금지)
 - 다음: greedy 상한 초과 가설(초보 대리가 무시하는 적 행동 압박), optimal 마진(.633) 악화 금지
+
+## #1.32 | Phase 1 | 압박 | 롤백
+- 진단: greedy .380(공식 시드 300런, 상한 .35 초과), optimal .675(80런)
+- 가설: 방벽병 shieldEvery 60→54(-10%)면 방벽 빈도가 올라 greedy 가 밴드 쪽으로 내려간다
+- 변경(롤백됨): content/base.ts warder shieldEvery 54
+- 결과: greedy 20261202(300) .380→.370, 777(300) .303→.293. 효과 -.01 로 상한(.35)에 못 미침. optimal 은 측정 비용(80런 약 8분) 대비 이득 없어 생략
+- 판정: 효과 미미 + optimal 마진 악화 위험 → 롤백
+- 다음: 수치 미세조정은 한계. greedy 가 못 다루는 새 적 행동(후열 저격, 레인 이동 등)을 PROPOSALS 에 올리고 로드맵 순서 확인
