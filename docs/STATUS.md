@@ -2,10 +2,10 @@
 
 > AI가 매 배치 종료 시 덮어쓴다. 사람은 이것만 보면 된다.
 
-- 갱신: 2026-12-02 (37차 배치) — #1.62 protectLevel 2 실험 ROLLBACK: greedy .283 / top_build .253 로 개선했으나 optimal .444 로 이탈. scale .15 현재값 random .013 / greedy .383 / optimal .689 / top_build .355 / dry_p90 10. 다음: 이 레버 + optimal 보호 보완. 열린 Q 45건 (Q-46 신규)
+- 갱신: 2026-12-02 (38차 배치) — #1.70 검사 atk 11, #1.71 엘프 결빙 시너지 모두 ROLLBACK. 현재값 random .013 / greedy .383 / optimal ~.70 / 최다 빌드 ~.29~.35 (목표 .15)
 - Phase: 5 (S1~S6 전부 flag 기본 on. mode.endless / mode.hard 는 기본 off 유지)
-- 마지막 반복: #1.69 (방벽병 shieldEvery 50 실험 ROLLBACK: greedy .373 미미, optimal .55 이탈. 오버플로우 레버 냉각, 적 압박 레버도 optimal 먼저 깎임. 다음: top_build_share 진단)
-- 열린 HUMAN-QUEUE: 50건 (Q-51 신규; 가장 중요: Q-50 dry_streak 만렙 포화)
+- 마지막 반복: #1.71 (시너지 추가는 전력 인플레이션으로 greedy 악화. 유닛 수치·시너지 추가 레버 냉각. 다음: 전력 중립 설계)
+- 열린 HUMAN-QUEUE: 52건 (Q-53 신규; 가장 중요: Q-50 dry_streak 만렙 포화)
 
 ## 메트릭 (S1~S6 on, 시드 20261202)
 | 항목 | 현재 | 목표 | 통과 |
