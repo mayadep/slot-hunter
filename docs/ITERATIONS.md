@@ -766,3 +766,10 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 70/70, 빌드/린트 통과. 실제 화면 배치는 눈으로 확인 못 함
 - 판정: 채택
 - 다음: decision_spread 냉각 중, skill_winrate_delta 보류(W-3). 남은 진단 대상은 power_threat_ratio
+
+## #1.107 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: power_threat_ratio 비보스 중앙값 2.584 (목표 [.8,1.25]), 후반 웨이브 28·29 는 1.26~1.27 로 범위 바로 위
+- 가설: 웨이브 예산 증가폭을 미세조정(budgetPerWave 2.2→2.3)하면 후반 웨이브가 범위 안으로 들어와 통과 웨이브 비율이 오른다
+- 결과(시드 20261202, scale .15): 통과 웨이브 비율 .000→.067 (28·29 진입), 비보스 중앙값 2.584→2.439, optimal .689→.644, greedy .233→.220 (하한 근접), random .027→.030, top_build .161→.172, skill_winrate_delta .107→.105, dry 3→3. 하드 PASS, 테스트 70/70
+- 판정: 통과 기준(80%)에 크게 못 미치는데 greedy·optimal 여유를 깎음 → 롤백
+- 다음: power_threat 의 분자(아군 DPS) 쪽 레버 확인
