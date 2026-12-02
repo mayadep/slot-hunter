@@ -50,7 +50,7 @@ const enemies: EnemyDef[] = [
   },
   {
     id: 'warder', name: '방벽병', hp: 45, atk: 4, cooldown: 25, speed: 0.3, range: 3, leak: 1, cost: 2, minWave: 5,
-    behavior: 'warder', params: { shieldEvery: 60, shieldAmount: 20, shieldRange: 30, shieldCap: 1 },
+    behavior: 'warder', params: { shieldEvery: 60, shieldAmount: 18, shieldRange: 30, shieldCap: 1 },
   },
   {
     id: 'brute', name: '파쇄자', hp: 160, atk: 14, cooldown: 40, speed: 0.25, range: 3, leak: 3, cost: 4, minWave: 7,
