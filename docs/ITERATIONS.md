@@ -233,3 +233,11 @@
 - 결과: greedy(300,777) .297→.290, optimal(40,777) .600→.625, 그러나 optimal(80,4242) .600→.538 (하한 미달). 시드 간 불일치
 - 판정: 기존 통과 항목(optimal 밴드) 악화 → 롤백. assist 계열 2회 기각(#1.26, #1.27)
 - 다음: 릴 스트립 구성(blank 비율) 가설 또는 decision_spread 가설
+
+## #1.28 | Phase 1 | 튜닝(구조) | 롤백
+- 진단: dry_streak p90 12 (목표 ≤4), assist 계열 2회 기각(#1.26~1.27)
+- 가설: 릴0 스트립의 blank 1칸을 유닛(shield)으로 바꾸면 무소득이 줄어 dry 가 내려간다
+- 변경(롤백됨): content/base.ts reels[0] blank→shield 1칸
+- 결과(시드 777): greedy(300) .297→.323, optimal(40) .600→.550 (하한 .6 미달) → 롤백
+- 판정: optimal 밴드 악화 → 롤백. dry 계열 3회 연속 기각 → dry_streak 냉각(5반복 진단 제외)
+- 다음: decision_spread 가설 또는 optimal 을 올리는 별도 변경
