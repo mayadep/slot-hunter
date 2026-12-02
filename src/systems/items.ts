@@ -16,7 +16,7 @@ export interface ItemsParams {
   pool: ItemDef[];
 }
 
-export const ITEMS_PARAMS: ItemsParams = { slots: 2, shopSize: 3, price: 2, startCoins: 2, incomePerWave: 1, pool: ITEMS };
+export const ITEMS_PARAMS: ItemsParams = { slots: 1, shopSize: 3, price: 3, startCoins: 2, incomePerWave: 1, pool: ITEMS };
 
 export interface ItemsState {
   coins: number;

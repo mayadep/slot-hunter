@@ -38,6 +38,7 @@ describe('sys.items', () => {
 
   it('구매: 코인 차감, 슬롯/코인 제한, 진열에서 제거', () => {
     const s = newRun(withSys, 3, flags);
+    (s.sys.items as ItemsState).coins = 3;
     step(withSys, s, { type: 'spin' });
     const buys = legalActions(withSys, s).filter((a) => a.type === 'buy');
     expect(buys.length).toBe(3);

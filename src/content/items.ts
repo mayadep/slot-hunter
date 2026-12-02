@@ -12,7 +12,6 @@ export interface ItemDef {
 export const ITEMS: ItemDef[] = [
   { id: 'wild_center', name: '와일드 중앙', kind: 'rule', params: { cell: 4 } },
   { id: 'wild_corner', name: '와일드 모서리', kind: 'rule', params: { cell: 0 } },
-  { id: 'extra_spin', name: '여분 스핀', kind: 'rule', params: { spins: 1 } },
   { id: 'volley', name: '관통 사격', kind: 'behavior', params: { pierce: 1 } },
   { id: 'bulwark', name: '압박 방패', kind: 'behavior', params: { stunEvery: 2 } },
 ];

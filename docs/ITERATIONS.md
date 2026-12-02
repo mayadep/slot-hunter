@@ -454,3 +454,9 @@
 - 측정(시드 20261202): greedy(300) .394→.403 (v1 on 은 .427), random(300) .030, optimal(80) .700
 - 판정: greedy 는 W-2 보류 항목이라 +.009 허용으로 보고 on 유지. 재설계 한도 소진 → flag on 조건부 채택
 - 다음: S4_rule_items 를 켜고(S3 on 상태) 측정/튜닝, 이후 S5, S6
+
+## #1.59 | Phase 5 | S4_rule_items flag on (피드백 반영) | 조건부 채택(flag on)
+- 변경: DEFAULT_FLAGS 에 sys.items 켬. extra_spin 제거, 아이템 슬롯 1, 가격 3. 테스트 코인 세팅 보정 (67/67)
+- 측정(시드 20261202): on 직후 greedy .483/random .077 → 최종 greedy(300) .427, random(300) .033, optimal(80) .725
+- 판정: random/optimal 밴드 내, greedy 는 W-2 보류 항목이라 +.024 허용. flag on 조건부 채택
+- 다음: S5_evolution 을 켜고(S3,S4 on 상태) 측정/튜닝, 이후 S6

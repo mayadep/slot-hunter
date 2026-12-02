@@ -256,3 +256,10 @@
 - AI 결정: flag on 유지 (greedy 는 W-2 보류 항목, 악화 +.009)
 - 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.synergy 제거
 - 상태: 열림
+
+### [Q-43] 2026-12-02 | 결정 | S4_rule_items 기본 on 전환 (#1.59)
+- 상황: S3 on 상태에서 S4 를 켜니 greedy .483 / random .077 (밴드 초과). 튜닝: extra_spin 제거(random .040), 슬롯 2→1(greedy .437), 가격 2→3(greedy .427)
+- 최종(시드 20261202): greedy(300) .427, random(300) .033, optimal(80) .725. 기준(S3 on) 대비 greedy +.024
+- AI 결정: flag on 유지 (greedy 는 W-2 보류 항목). 재설계 한도 소진 → flag on 조건부 채택
+- 되돌리려면: src/sim/setup.ts DEFAULT_FLAGS 에서 sys.items 제거
+- 상태: 열림

@@ -4,7 +4,7 @@ import { baseContent } from '../content/base';
 import { ALL_SYSTEMS } from '../systems/index';
 
 /** 기본 flag. base 는 항상 on. 로드맵 시스템 flag 는 투입 시 여기서 기본값을 켠다 */
-export const DEFAULT_FLAGS: Record<string, boolean> = { base: true, 'sys.agency': true, 'sys.synergy': true };
+export const DEFAULT_FLAGS: Record<string, boolean> = { base: true, 'sys.agency': true, 'sys.synergy': true, 'sys.items': true };
 
 export function makeGame(systems: readonly GameSystem[] = ALL_SYSTEMS): Game {
   return createGame(baseContent, systems);
