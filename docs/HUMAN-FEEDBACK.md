@@ -5,14 +5,9 @@
 > spec 을 바꾸고 싶으면 spec/ 파일을 직접 수정하고 여기에 "spec 변경함: <내용>" 이라고 적어줘.
 
 ## 미처리
-- (진행: S3 #1.58, S4 #1.59, S5 #1.60, S6 #1.61 모두 flag on 완료. 이후 우선 지표(top_build_share, dry_streak, greedy 상한) 튜닝)
-- 2026-12-02 | S3~S6 를 flag off 로 "채택"한 것은 LOOP.md 6장(조건부 채택 = flag on) 위반이다. 로드맵은 아직 완료가 아니다.
-  - 자율 확장 모드(LOOP 7장) 진입 금지. 새 시스템/새 모드 추가 중단.
-  - S3_synergy → S4_rule_items → S5_evolution → S6_meta 순서로 하나씩 DEFAULT_FLAGS 에 켜고(flag on), 켠 상태로 공식 측정 → 밴드 회복 튜닝을 한다. 앞 시스템이 켜진 상태에서 다음 시스템을 켠다.
-  - 시스템을 켜서 지표가 나빠지면 끄지 말고 그 시스템을 튜닝/재설계한다 (6장 재설계 한도 후 조건부 채택도 flag on 유지).
-  - mode.endless / mode.hard 는 S3~S6 가 기본 on 으로 안정된 뒤에 다시 다룬다.
-  - 우선 지표: top_build_share, dry_streak, greedy 상한. S3~S4 가 이걸 해결하도록 설계된 시스템이다.
+- (상시 제약, 유지) 자율 확장 모드(LOOP 7장) 진입 금지 / 새 시스템·새 모드 추가 금지 / mode.endless·mode.hard 보류. 시스템은 끄지 말고 튜닝. 우선 지표: top_build_share, dry_streak, greedy 상한.
 
 ## 처리됨
+- 2026-12-02 | S3~S6 flag on 지시: 처리 완료. DEFAULT_FLAGS 에 sys.synergy/items/evolution/meta 전부 on 확인 (#1.58~#1.61). 이후 튜닝은 #1.62~#1.86 에서 진행, 레버 소진 상태.
 - 2026-12-02 | Q-11 swap(칸 맞바꾸기) 유지 승인. S2_agency 범위 밖이지만 정식 기능으로 인정한다.
   - 처리: swap 유지 확정 (코드 변경 없음). 이후 반복에서 swap 을 정식 기능으로 취급.
