@@ -689,3 +689,9 @@
 - 결과(#1.91 → #1.95): random .038→.050 (상한 .05 에 정확히 걸림), greedy .305→.286, optimal .637→.677 [.622,.727], top_build_share .209→.138 (통과 전환, 203승), skill_gap .332→.390, build_entropy 3.57→3.69, dry_streak_p90 3→4, skill_winrate_delta .130→.126 (bomber), decision_spread 중앙값 .0051, run_minutes 26.0 (최대 40.5)
 - 판정: #1.95 채택 확정. 미통과 3: skill_winrate_delta, decision_spread, power_threat_ratio
 - 다음: random 과 dry_streak 이 경계라 둘을 올리는 변경은 금지. 포격수 편차는 전력과 분리되는 구조 레버 필요
+
+## #1.96 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: skill_winrate_delta .107 (bomber, scale .15). 단순 너프(#1.92)는 전력과 분리가 안 됨
+- 가설: 포격 피해를 직격 1.4배 / 파편 0.8배로 분배하면 떼 정리력이 줄어 포격수 편차가 ±.06 쪽으로 내려간다
+- 결과(시드 20261202, scale .15): skill_winrate_delta .107→.127 (악화), greedy .233→.277, random .027→.043, optimal .689→.689, top_build .161→.161. 하드 PASS
+- 판정: 목표 메트릭 악화 → 롤백. 포격수 편차 3회 연속 기각(#1.92, #1.93, #1.96) → 5반복 냉각 (Q-60)
