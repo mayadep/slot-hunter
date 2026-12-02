@@ -668,3 +668,10 @@
 - 결과(시드 20261202): greedy(2000) .305→.370 (상한 .35 이탈), bomber delta .130→.110 (소폭), greedy 최다 승리 빌드 .166→.204
 - 판정: 통과 항목 이탈 + 목표 개선 미미 → 롤백 (greedy 에서 이탈이 확정돼 optimal 은 생략)
 - 다음: 포격수 편차는 전력과 묶여 있음. top_build 로 전환
+
+## #1.94 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: top_build_share .209 (전체 규모), 최다 승리 빌드 archer+blade
+- 가설: 릴1(후열)의 궁수 1칸을 서리술사로 바꾸면 archer+blade 편중이 줄어 top_build_share 가 내려간다
+- 결과(시드 20261202, scale .15): top_build .185→.185 (불변), greedy(300) .310→.263 (2000런 .286, 최다 빌드 .166→.204 blade+cleric), optimal(45) .600→.600, dry_streak_p90 3→4, skill_winrate_delta .123→.113
+- 판정: 목표 메트릭 불변, greedy 쪽 편중은 악화 → 롤백
+- 다음: 편중의 공통 축은 검사. 전열 검사 칸을 본다
