@@ -729,3 +729,11 @@
 - 결과(시드 20261202, scale .15): decision_spread 중앙값 .0052→.0056 (사실상 불변), optimal .689→.600 (하한), random .027→.050 (상한), greedy .233→.253, top_build .161→.185, skill_winrate_delta .107→.125, dry_streak_p90 3→4. 하드 PASS
 - 판정: 목표 메트릭 불변 + 통과 항목들이 경계로 밀림 → 롤백
 - 다음: 포격수 편차 냉각(#1.97~#1.101) 해제. 배치 조건 구조 레버로 시도
+
+## #1.102 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: skill_winrate_delta .107 (scale .15) / .126 (전체 규모, bomber)
+- 가설: 포격수가 자기 레인에서 1칸 이내만 조준하게(가운데 줄이라야 전 레인) 하면 배치 조건이 생겨 포격수 편차가 줄어든다
+- 결과(시드 20261202, scale .15): skill_winrate_delta .107→.095, top_build .161→.148 (통과 전환), greedy .233→.210, optimal .689→.600, random .027→.027, dry 3→3. 하드 PASS, 테스트 69/69, 빌드/린트 통과
+- 확인(전체 규모, random/greedy 2000 + optimal 60x5): random .050→.039, greedy .286→.265, optimal .677→.650, skill_winrate_delta .126→.116, top_build .138→.159 (통과→실패), dry 4→4, decision_spread .0054
+- 판정: 축소 측정의 top_build 개선은 표본 오차였고 전체 규모에서 통과 항목이 악화 → 롤백
+- 다음: 축소 측정의 top_build(승리 30런 안팎)는 판정 근거로 약함. 포격수 개전 장전 시간 가설
