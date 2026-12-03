@@ -440,6 +440,19 @@ describe('render smoke', () => {
     expect(hintText(ctl.obs(), 0, ctl.spin, 0)).not.toContain('쓰러진');
   });
 
+  it('진형이 다 자라 스핀 없이 전투가 열리면 안내가 그것을 알린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(ctl.canFight()).toBe(false);
+    expect(hintText(ctl.obs(), 0, null, 0, ctl.canFight())).not.toContain('스핀 없이');
+    ctl.run.board = ctl.run.board.map(() => ({ unit: 'shield', level: 4 }));
+    expect(ctl.canFight()).toBe(true);
+    expect(hintText(ctl.obs(), 0, null, 3, ctl.canFight())).toContain('스핀 없이 전투해도 돼');
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(hintText(ctl.obs(), 0, null, 0, ctl.canFight())).not.toContain('스핀 없이');
+  });
+
   it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {
     const { db } = makeGame();
     const start = db.rules.overtimeTick;
