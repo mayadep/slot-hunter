@@ -5,7 +5,7 @@ import { PlayController } from './controller';
 import { isPrimaryPress, keyCommand } from './input';
 import { cellHint, effectText, enemyText, essenceText, evolveHint, evolvedName, hintText, laneText, leakText, levelText, overText,overtimeText, statusLines, unitText, vowHint, waveText, wildCells } from './panel';
 import { theme } from './theme';
-import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
+import { battleView, boardView, cellAt, cellCenter,clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
 const C = theme.color;
 const L = theme.layout;
@@ -185,19 +185,23 @@ async function boot(): Promise<void> {
 
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
+  const buttonAt = (p: { x: number; y: number }): Button | undefined =>
+    [...buttons, pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
   app.stage.on('pointerdown', (e) => {
     if (!isPrimaryPress(e.button)) return;
-    const p = e.global;
-    const hit = [...buttons, pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    const hit = buttonAt(e.global);
     if (hit) {
       if (hit.enabled()) hit.onClick();
       return;
     }
-    const half = L.cellSize / 2;
-    for (let i = 0; i < 9; i++) {
-      const c = cellCenter(db, i);
-      if (Math.abs(p.x - c.x) <= half && Math.abs(p.y - c.y) <= half) ctl.selectCell(i);
-    }
+    const cell = cellAt(db, e.global.x, e.global.y);
+    if (cell !== null) ctl.selectCell(cell);
+  });
+  // 누르면 무언가 일어나는 곳에서만 손가락 커서
+  app.stage.on('pointermove', (e) => {
+    const hit = buttonAt(e.global);
+    const pressable = hit ? hit.enabled() : ctl.mode === 'prep' && cellAt(db, e.global.x, e.global.y) !== null;
+    app.stage.cursor = pressable ? 'pointer' : 'default';
   });
   // 런은 저장되지 않는다. 진행 중에 새로고침/탭 닫기를 하면 브라우저가 한 번 묻게 한다
   window.addEventListener('beforeunload', (e) => {

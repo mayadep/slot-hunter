@@ -8,7 +8,7 @@ import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, levelText, overText,overtimeText, panelEntries, statusLines, unitText, vowHint, waveText, wildCells } from '../../src/render/panel';
 import { AGENCY_PARAMS } from '../../src/systems/agency';
 import { ITEMS_PARAMS } from '../../src/systems/items';
-import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
+import { battleView, boardView, cellAt, cellCenter, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
@@ -785,6 +785,19 @@ describe('render smoke', () => {
     expect(ctl.hasProgress()).toBe(true);
     ctl.mode = 'over';
     expect(ctl.hasProgress()).toBe(false);
+  });
+
+  it('화면 좌표는 그 칸 안에서만 칸 번호가 된다', () => {
+    const game = makeGame();
+    const half = theme.layout.cellSize / 2;
+    for (let i = 0; i < 9; i++) {
+      const c = cellCenter(game.db, i);
+      expect(cellAt(game.db, c.x, c.y)).toBe(i);
+      expect(cellAt(game.db, c.x + half - 0.5, c.y - half + 0.5)).toBe(i); // 칸 중심은 정수가 아니라 경계값은 피한다
+    }
+    const first = cellCenter(game.db, 0);
+    expect(cellAt(game.db, first.x - half - 1, first.y)).toBeNull();
+    expect(cellAt(game.db, theme.layout.width - 1, theme.layout.height - 1)).toBeNull();
   });
 
   it('돌파 문구는 적이 샌 레인 높이에 뜬다', () => {

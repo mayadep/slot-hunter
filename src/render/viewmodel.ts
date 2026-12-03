@@ -53,6 +53,16 @@ export function cellCenter(db: ContentDB, index: number): { x: number; y: number
   return { x: xToPx(db, db.rules.columnX[col as 0 | 1 | 2]), y: laneToPy(row) };
 }
 
+/** 화면 좌표가 놓인 진형 칸. 칸 밖이면 null */
+export function cellAt(db: ContentDB, x: number, y: number): number | null {
+  const half = L.cellSize / 2;
+  for (let i = 0; i < 9; i++) {
+    const c = cellCenter(db, i);
+    if (Math.abs(x - c.x) <= half && Math.abs(y - c.y) <= half) return i;
+  }
+  return null;
+}
+
 export function boardView(db: ContentDB, board: Board, shown: (SymbolId | null)[] | null, held: readonly boolean[]): CellView[] {
   return board.map((cell, index) => {
     const { x, y } = cellCenter(db, index);
