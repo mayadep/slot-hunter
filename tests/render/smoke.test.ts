@@ -216,6 +216,17 @@ describe('render smoke', () => {
     expect(waveText(game.db, ctl.obs(), true)).toBe(before.replace('다음', '지금'));
   });
 
+  it('릴이 도는 동안 상태 수치는 스핀 직전 값이고 멈춘 뒤에 결과가 보인다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const before = ctl.obs();
+    expect(ctl.doSpin()).toBe(true);
+    expect(ctl.shownObs()).toEqual(before);
+    expect(ctl.obs()).not.toEqual(before);
+    ctl.fastForward();
+    expect(ctl.shownObs()).toEqual(ctl.obs());
+  });
+
   it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

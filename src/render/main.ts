@@ -318,7 +318,7 @@ async function boot(): Promise<void> {
     }
 
     // 상단 HUD
-    const o = ctl.obs();
+    const o = ctl.shownObs();
     ui.rect(0, 0, L.width, 60).fill(C.panel);
     const waveNo = Math.min(o.wave + 1, o.totalWaves);
     const act = Math.floor((waveNo - 1) / db.rules.wavesPerAct) + 1;

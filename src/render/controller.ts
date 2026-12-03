@@ -71,7 +71,15 @@ export class PlayController {
     return observe(this.game, this.run);
   }
 
-  private fxCache: { key: string; fx: Map<number, Record<string, number>> } | null = null;
+  /** 스핀 직전의 관측. core 는 누르는 순간 결과를 확정하므로 연출 동안 화면 수치는 이것을 쓴다 */
+  private beforeSpin: Observation | null = null;
+
+  /** 화면의 상태 줄/상단에 보일 관측. 릴이 다 멈추기 전에는 게이지/정수가 결과를 먼저 알려주지 않는다 */
+  shownObs(): Observation {
+    return this.mode === 'spinning' && this.beforeSpin ? this.beforeSpin : this.obs();
+  }
+
+  private fxCache:{ key: string; fx: Map<number, Record<string, number>> } | null = null;
 
   /** 지금 진형으로 전투를 시작하면 칸마다 붙을 행동 변경. 복제한 런에서 core 로 전투를 만들어 읽는다 (원본은 건드리지 않음) */
   previewFx(): Map<number, Record<string, number>> {
@@ -214,6 +222,7 @@ export class PlayController {
   doSpin(): boolean {
     const request = this.spinAction(this.holdMask);
     if (!request) return false;
+    this.beforeSpin = this.obs();
     this.spin = doSpin(this.game, this.run, request);
     this.restartArmMs = 0;
     this.holdMask = 0;
