@@ -42,6 +42,8 @@ export class PlayController {
   /** 칸 전용 행동(맞바꾸기/전직/잭팟)의 대상으로 고른 칸 */
   selected: number | null = null;
   private tickAcc = 0;
+  /** 마지막 전투에서 레인별로 돌파한 적 id → 수 (표시 전용) */
+  lastLeaks: Record<string, number>[] = [{}, {}, {}];
 
   constructor(
     readonly game: Game,
@@ -129,6 +131,7 @@ export class PlayController {
     this.holdMask = 0;
     this.selected = null;
     this.tickAcc = 0;
+    this.lastLeaks = [{}, {}, {}];
   }
 
   doSpin(): boolean {
@@ -148,6 +151,7 @@ export class PlayController {
     this.holdMask = 0;
     this.selected = null;
     this.tickAcc = 0;
+    this.lastLeaks = [{}, {}, {}];
     this.mode = 'battle';
     return true;
   }
@@ -176,7 +180,14 @@ export class PlayController {
     while (this.tickAcc >= tickMs && !b.done) {
       this.tickAcc -= tickMs;
       b.events.length = 0;
+      const present = b.enemies.slice(); // 돌파한 적은 틱 안에서 목록에서 빠질 수 있다
       tickBattle(this.game.db, b);
+      for (const ev of b.events) {
+        if (ev.t !== 'leak') continue;
+        const e = present.find((x) => x.id === ev.enemy);
+        const lane = e ? this.lastLeaks[e.lane] : undefined;
+        if (e && lane) lane[e.def] = (lane[e.def] ?? 0) + 1;
+      }
       events.push(...b.events);
     }
     if (b.done) this.endBattle(b);

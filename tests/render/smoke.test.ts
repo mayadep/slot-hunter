@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { effectText, enemyText, itemText, laneText, panelEntries,statusLines, unitText } from '../../src/render/panel';
+import { effectText, enemyText, itemText, laneText, leakText, panelEntries,statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -167,6 +167,24 @@ describe('render smoke', () => {
     expect(popup?.text).toBe('+10');
     expect(popup?.x).toBe(xToPx(game.db, game.db.rules.columnX[2]));
     expect(popup && popup.y < laneToPy(1)).toBe(true);
+  });
+
+  it('지난 전투의 레인별 돌파 기록은 실제로 잃은 라이프와 일치한다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.run.board.fill(null); // 빈 진형: 전부 돌파
+    ctl.run.board[0] = { unit: 'cleric', level: 1 };
+    const lives = ctl.run.lives;
+    expect(ctl.doFight()).toBe(true);
+    ctl.fastForward();
+    const leaked = ctl.lastLeaks.flatMap((lane) => Object.entries(lane)).reduce((a, [id, n]) => a + n * (game.db.enemies[id]?.leak ?? 0), 0);
+    expect(leaked).toBeGreaterThan(0);
+    expect(leaked).toBe(lives - ctl.run.lives);
+    expect(ctl.lastLeaks.map((l) => leakText(game.db, l)).join('')).toContain('지난 돌파: ');
+    ctl.restart(1);
+    expect(ctl.lastLeaks).toEqual([{}, {}, {}]);
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {

@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { effectText, enemyText, essenceText, evolvedName,laneText, panelEntries,statusLines, unitText } from './panel';
+import { effectText, enemyText, essenceText, evolvedName,laneText, leakText, panelEntries,statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -305,6 +305,13 @@ async function boot(): Promise<void> {
     // 레인별 등장 예고 (각 레인 아래쪽, 칸 밑 빈 띠)
     if (ctl.mode === 'prep')
       o.nextWave.lanes.forEach((enemies, lane) => label(uiTexts, laneText(db, enemies), L.fieldX + L.laneTextX, L.fieldY + (lane + 1) * L.laneH - L.laneTextUp, F.s, C.textDim, 0));
+
+    // 지난 전투에서 돌파당한 레인 (각 레인 위쪽 빈 띠)
+    if (ctl.mode === 'prep')
+      ctl.lastLeaks.forEach((enemies, lane) => {
+        const text = leakText(db, enemies);
+        if (text) label(uiTexts, text, L.fieldX + L.laneTextX, L.fieldY + lane * L.laneH + L.laneTextUp, F.s, C.danger, 0);
+      });
 
     // 시스템 자원 + 칸 선택 안내
     statusLines(o).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));
