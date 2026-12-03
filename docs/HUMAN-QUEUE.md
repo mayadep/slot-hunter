@@ -444,3 +444,10 @@
 - AI 결정: 태그 cp-1.116, reports/checkpoint-2026-12-03-1.116.md
 - 되돌리려면: git revert cp-1.111..cp-1.116
 - 상태: 열림
+
+### [Q-74] 2026-12-03 | 결정 | power_threat_ratio 보류 (W-5)
+- 상황: 냉각 2회. #1.117~#1.119 모두 통과 항목 이탈로 롤백. 통과 비율은 최고 .100 (기준 80%)
+- AI 결정: LOOP 6장대로 보류. 아군 DPS 계산식(core)은 지표만 맞추는 우회가 되므로 고치지 않음. 이로써 미통과 3건(power_threat, skill_winrate_delta, decision_spread)이 전부 보류. 남은 건 개선 방향(빌드 다양성, skill_gap)과 정보 전달뿐
+- 알아둘 점: #1.119(적 체력 성장 0.11)는 random .035, 포격수 편차 .105, top_build .118 로 좋아졌지만 optimal .593 으로 하한에 2승 모자람. 목표를 바꾸고 싶으면 목표 파일을 직접 고치거나 HUMAN-FEEDBACK 에 적어줘
+- 되돌리려면: docs/WAIVERS.md 의 W-5 해제
+- 상태: 열림
