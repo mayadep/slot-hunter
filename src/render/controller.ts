@@ -74,9 +74,12 @@ export class PlayController {
   /** 스핀 직전의 관측. core 는 누르는 순간 결과를 확정하므로 연출 동안 화면 수치는 이것을 쓴다 */
   private beforeSpin: Observation | null = null;
 
-  /** 화면의 상태 줄/상단에 보일 관측. 릴이 다 멈추기 전에는 게이지/정수가 결과를 먼저 알려주지 않는다 */
+  /** 화면의 상태 줄/상단에 보일 관측. 릴이 다 멈추기 전에는 게이지/정수가 결과를 먼저 알려주지 않는다.
+   *  core 는 라이프를 전투가 끝날 때 깎으므로, 전투 중에는 지금까지 돌파한 만큼 뺀 값을 보인다 */
   shownObs(): Observation {
-    return this.mode === 'spinning' && this.beforeSpin ? this.beforeSpin : this.obs();
+    if (this.mode === 'spinning' && this.beforeSpin) return this.beforeSpin;
+    const o = this.obs();
+    return this.battle ? { ...o, lives: Math.max(0, o.lives - this.battle.leaked) } : o;
   }
 
   private fxCache:{ key: string; fx: Map<number, Record<string, number>> } | null = null;

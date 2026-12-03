@@ -716,6 +716,26 @@ describe('render smoke', () => {
     expect(ctl.lastLeaks).toEqual([{}, {}, {}]);
   });
 
+  it('전투 중 라이프는 돌파당한 만큼 바로 줄어 보이고, 끝난 뒤의 실제 라이프와 이어진다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.run.board.fill(null); // 빈 진형: 전부 돌파
+    ctl.run.board[0] = { unit: 'cleric', level: 1 };
+    const lives = ctl.run.lives;
+    expect(ctl.doFight()).toBe(true);
+    let last = lives;
+    while (ctl.battle) {
+      expect(ctl.shownObs().lives).toBe(Math.max(0, lives - ctl.battle.leaked));
+      last = ctl.shownObs().lives;
+      ctl.update(100);
+    }
+    expect(last).toBeLessThan(lives);
+    expect(ctl.shownObs().lives).toBe(ctl.run.lives);
+    expect(ctl.run.lives).toBeLessThanOrEqual(last);
+  });
+
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
