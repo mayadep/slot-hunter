@@ -2,6 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
+import { keyCommand } from './input';
 import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
@@ -181,13 +182,14 @@ async function boot(): Promise<void> {
     }
   });
   window.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    if (k === '1' || k === '2' || k === '3') {
-      ctl.toggleHold(Number(k) - 1);
+    if (e.key === ' ') e.preventDefault(); // 반복 입력을 무시해도 페이지가 스크롤되지 않게
+    const cmd = keyCommand(e);
+    if (!cmd) return;
+    if (cmd.type === 'hold') {
+      ctl.toggleHold(cmd.col);
       return;
     }
-    const idx = k === ' ' ? 0 : k === 'f' ? 1 : k === 's' ? 2 : k === 'n' ? 3 : -1;
-    const b = buttons[idx];
+    const b = buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
     if (b && b.enabled()) {
       e.preventDefault();
       b.onClick();

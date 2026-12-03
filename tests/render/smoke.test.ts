@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
+import { keyCommand, type KeyInput } from '../../src/render/input';
 import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
@@ -9,6 +10,18 @@ import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbo
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
+  it('조합키와 키 반복은 게임 행동이 아니다', () => {
+    const press = (key: string, mod: Partial<KeyInput> = {}) => keyCommand({ key, ctrlKey: false, metaKey: false, altKey: false, repeat: false, ...mod });
+    expect(press(' ')).toEqual({ type: 'spin' });
+    expect(press('F')).toEqual({ type: 'fight' });
+    expect(press('2')).toEqual({ type: 'hold', col: 1 });
+    expect(press('x')).toBeNull();
+    expect(press('f', { ctrlKey: true })).toBeNull();
+    expect(press('n', { metaKey: true })).toBeNull();
+    expect(press('1', { altKey: true })).toBeNull();
+    expect(press(' ', { repeat: true })).toBeNull();
+  });
+
   it('가운데 정렬 문구는 화면 좌우 끝에서 안쪽으로 당겨진다', () => {
     expect(clampCenterX(600, 100)).toBe(600);
     expect(clampCenterX(1210, 170)).toBe(1280 - 85 - 4);
