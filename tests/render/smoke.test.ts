@@ -302,6 +302,18 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.label).toBe('');
   });
 
+  it('침뱉이에게는 남은 곡사 탄 수가 붙고, 다 쓰면 사라진다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    const battle = beginWave(game, run);
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'spitter', lane: 0, tick: 0 }] };
+    tickBattle(game.db, battle);
+    expect(battleView(game.db, battle).enemies[0]?.label).toBe(`탄${game.db.enemies.spitter?.params.ammo}`);
+    const enemy = battle.enemies[0];
+    if (enemy) enemy.ammo = 0;
+    expect(battleView(game.db, battle).enemies[0]?.label).toBe('');
+  });
+
   it('보스가 레인을 옮기면 새 레인에 알림이 뜬다', () => {
     const game = makeGame();
     let seen = false;
