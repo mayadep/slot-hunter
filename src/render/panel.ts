@@ -243,20 +243,20 @@ export function vowHint(legal: readonly Action[]): string {
 }
 
 /** 시스템 자원 요약. 꺼진 시스템은 생략 */
-export function statusLines(obs: Observation): string[] {
+export function statusLines(obs: Observation, fighting = false): string[] {
   const out: string[] = [];
   const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
   if (agency) {
     const spin = obs.spinsUsed < obs.spinsPerWave ? `다음 스핀 ${spinCost(obs.spinsUsed)}` : '스핀 끝';
     const income = waveIncome(agency.gold);
-    const later = obs.spinsUsed === 0 ? ' (첫 스핀 뒤부터)' : '';
+    const later = !fighting && obs.spinsUsed === 0 ? ' (첫 스핀 뒤부터)' : '';
     out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}${later}`);
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
   if (items) out.push([`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));
   const meta = obs.sys[META_ID] as MetaState | undefined;
   const vow = meta?.vow ? (VOW_NAMES[meta.vow] ?? meta.vow) : '';
-  const last = [agency ? gaugeText(agency.gauge) : '', vow].filter((x) => x !== '').join('  ');
+  const last = [agency ? gaugeText(agency.gauge, fighting) : '', vow].filter((x) => x !== '').join('  ');
   if (last) out.push(last);
   return out;
 }
@@ -271,9 +271,10 @@ function shopText(items: ItemsState, essence: number): string {
 }
 
 /** 잭팟 게이지와 차고 비는 조건. 가득 차도 쓰기 전에 소득 있는 스핀이 나오면 비워지므로 그것을 알린다 */
-function gaugeText(gauge: number): string {
+function gaugeText(gauge: number, fighting: boolean): string {
   const max = AGENCY_PARAMS.gaugeMax;
-  const rule = gauge >= max ? '지금 칸을 눌러 써. 소득 있는 스핀이 나오면 사라져' : '소득 없는 스핀 +1, 소득 있으면 0';
+  // 전투 중에는 칸을 누를 수 없다. 게이지는 웨이브를 넘겨 남으므로 언제 쓰는지만 바꿔 알린다
+  const rule = gauge >= max ? `${fighting ? '전투 뒤에' : '지금'} 칸을 눌러 써. 소득 있는 스핀이 나오면 사라져` :'소득 없는 스핀 +1, 소득 있으면 0';
   return `잭팟 게이지 ${gauge}/${max} (${rule})`;
 }
 

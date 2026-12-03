@@ -227,6 +227,18 @@ describe('render smoke', () => {
     expect(ctl.shownObs()).toEqual(ctl.obs());
   });
 
+  it('전투 중 상태 줄은 지금 할 수 없는 행동을 지금 하라고 하지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    (ctl.run.sys.agency as { gauge: number }).gauge = 99;
+    const prep = statusLines(ctl.obs()).join(' ');
+    const fight = statusLines(ctl.obs(), true).join(' ');
+    expect(prep).toContain('지금 칸을 눌러 써');
+    expect(prep).toContain('첫 스핀 뒤부터');
+    expect(fight).toContain('전투 뒤에 칸을 눌러 써');
+    expect(fight).not.toContain('첫 스핀 뒤부터');
+  });
+
   it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

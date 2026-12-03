@@ -348,7 +348,7 @@ async function boot(): Promise<void> {
       });
 
     // 시스템 자원 + 칸 선택 안내
-    statusLines(o).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));
+    statusLines(o, battle !== null).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));
     const open = ctl.mode === 'prep' && ctl.selected === null ? [cellHint(ctl.legal()), vowHint(ctl.legal())].filter((x) => x !== '').join('  ') : '';
     if (open) label(uiTexts, open, L.panelX, L.panelY - 16, F.s, C.textDim, 0);
     const picked = ctl.mode === 'prep' && ctl.selected !== null ? o.board[ctl.selected] : null;
