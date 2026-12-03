@@ -18,7 +18,7 @@ import {
   type SpinResult,
   type WaveRecord,
 } from '../core/index';
-import { evolveNote, itemNote, jackpotNote,panelEntries, swapNote, type PanelEntry } from './panel';
+import { evolveNote, formationNote, itemNote, jackpotNote, panelEntries, swapNote, type PanelEntry } from './panel';
 import { theme } from './theme';
 
 export type ViewMode = 'prep' | 'spinning' | 'battle' | 'over';
@@ -78,14 +78,20 @@ export class PlayController {
     return this.mode === 'prep' ? legalActions(this.game, this.run) : [];
   }
 
-  /** 행동 패널 항목. 구매/교환/맞바꾸기/전직/잭팟은 복제한 런에서 미리 실행해 본 결과를 라벨에 반영한다 */
+  /** 행동 패널 항목. 서약/구매/교환/맞바꾸기/전직/잭팟은 복제한 런에서 미리 실행해 본 결과를 라벨에 반영한다 */
   panel(): PanelEntry[] {
     const before = this.obs();
     return panelEntries(this.game.db, this.legal(), this.selected).map((entry) => {
       const { type } = entry.action;
-      if (!['buy', 'exchange', 'swap', 'evolve', 'jackpot'].includes(type)) return entry;
+      if (!['vow', 'buy', 'exchange', 'swap', 'evolve', 'jackpot'].includes(type)) return entry;
+      if (type === 'vow' && before.board.every((c) => c === null)) return entry; // 빈 진형에서는 비교할 것이 없다
       const sim = cloneState(this.run);
       step(this.game, sim, entry.action);
+      if (type === 'vow') {
+        const fx = new Map(beginWave(this.game, sim).units.map((u) => [u.cell, u.fx]));
+        const [name, ...rest] = entry.label.split('\n');
+        return { ...entry, label: [`${name} · ${formationNote(this.game.db, before.board, this.previewFx(), fx)}`, ...rest].join('\n') };
+      }
       if (type === 'buy' || type === 'exchange') {
         const { item, drop } = entry.action as unknown as { item: string; drop?: string };
         const fx = new Map(beginWave(this.game, sim).units.map((u) => [u.cell, u.fx]));

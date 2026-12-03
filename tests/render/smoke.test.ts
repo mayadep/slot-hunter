@@ -207,6 +207,19 @@ describe('render smoke', () => {
     expect(label('exchange', 'wild_center')).toContain('지금 1칸 달라짐');
   });
 
+  it('서약 버튼은 지금 진형에서 달라지는 칸 수를 알리고, 빈 진형에서는 붙이지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const label = (): string => ctl.panel().find((e) => e.action.type === 'vow' && (e.action as { vow?: string }).vow === 'guard_vow')?.label ?? '';
+    expect(label()).toMatch(/^수호 서약\n/);
+    ctl.run.board[2] = { unit: 'shield', level: 1 };
+    const before = stateHash(ctl.run);
+    expect(label()).toMatch(/^수호 서약 · 지금 1칸 달라짐\n/);
+    expect(stateHash(ctl.run)).toBe(before);
+    ctl.run.board[2] = { unit: 'blade', level: 1 };
+    expect(label()).toMatch(/^수호 서약 · 지금 진형은 그대로\n/);
+  });
+
   it('하단 안내는 홀드를 고르면 홀드 규칙을 알리고, 그 설명은 core 동작과 일치한다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

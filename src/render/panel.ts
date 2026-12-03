@@ -294,6 +294,17 @@ export function jackpotNote(db: ContentDB, before: Observation, after: Observati
   return out.join(', ');
 }
 
+/** 칸별 fx 앞뒤를 비교해 지금 진형에서 행동 문구가 달라지는 칸 수를 알린다 */
+export function formationNote(
+  db: ContentDB,
+  board: Observation['board'],
+  before: ReadonlyMap<number, Record<string, number>>,
+  after: ReadonlyMap<number, Record<string, number>>,
+): string {
+  const changed = board.filter((c, i) => c && effectText(db, c.unit, before.get(i) ?? {}) !== effectText(db, c.unit, after.get(i) ?? {})).length;
+  return changed > 0 ? `지금 ${changed}칸 달라짐` : '지금 진형은 그대로';
+}
+
 /**
  * 행동 아이템을 사거나 바꾸면 지금 진형에서 행동이 달라지는 칸 수. 시너지/서약/전직에 이미 덮인 효과는 세지 않는다.
  * 와일드처럼 스핀 규칙만 바꾸는 아이템끼리면 ''. before/after 는 core 가 계산한 칸별 fx
@@ -306,8 +317,7 @@ export function itemNote(
   after: ReadonlyMap<number, Record<string, number>>,
 ): string {
   if (!items.some((id) => ITEMS.find((i) => i.id === id)?.kind === 'behavior')) return '';
-  const changed = board.filter((c, i) => c && effectText(db, c.unit, before.get(i) ?? {}) !== effectText(db, c.unit, after.get(i) ?? {})).length;
-  return changed > 0 ? `지금 ${changed}칸 달라짐` : '지금 진형은 그대로';
+  return formationNote(db, board, before, after);
 }
 
 /** 칸의 전직 이름. 전직하지 않았거나 유닛이 바뀌었으면 null */
