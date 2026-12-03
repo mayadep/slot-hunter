@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { effectText, enemyText, essenceText, evolvedName,laneText, leakText, panelEntries,statusLines, unitText } from './panel';
+import { effectText, enemyText, essenceText, evolvedName,laneText, leakText, statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -146,7 +146,7 @@ async function boot(): Promise<void> {
 
   /** 합법 행동에 따라 매 프레임 달라지는 패널 버튼 */
   const panelButtons = (): Button[] =>
-    panelEntries(db, ctl.legal(), ctl.selected).map((entry, i) => ({
+    ctl.panel().map((entry, i) => ({
       label: entry.label,
       x: L.panelX + Math.floor(i / L.panelRows) * (L.panelW + L.panelGap),
       y: L.panelY + (i % L.panelRows) * (L.panelH + L.panelGap),

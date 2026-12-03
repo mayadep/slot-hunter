@@ -18,6 +18,7 @@ import {
   type SpinResult,
   type WaveRecord,
 } from '../core/index';
+import { panelEntries, swapNote, type PanelEntry } from './panel';
 import { theme } from './theme';
 
 export type ViewMode = 'prep' | 'spinning' | 'battle' | 'over';
@@ -75,6 +76,19 @@ export class PlayController {
 
   legal(): Action[] {
     return this.mode === 'prep' ? legalActions(this.game, this.run) : [];
+  }
+
+  /** 행동 패널 항목. 맞바꾸기에는 복제한 런에서 미리 실행해 본 전직 변화를 덧붙인다 */
+  panel(): PanelEntry[] {
+    const before = this.obs();
+    return panelEntries(this.game.db, this.legal(), this.selected).map((entry) => {
+      if (entry.action.type !== 'swap') return entry;
+      const sim = cloneState(this.run);
+      step(this.game, sim, entry.action);
+      const { a, b } = entry.action as unknown as { a: number; b: number };
+      const note = swapNote(before, observe(this.game, sim), a, b);
+      return note ? { ...entry, label: `${entry.label}\n${note}` } : entry;
+    });
   }
 
   private spinAction(mask: number): Action | undefined {

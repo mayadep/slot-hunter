@@ -192,6 +192,19 @@ export function statusLines(obs: Observation): string[] {
 /** 상단의 정수 표시. 상한을 같이 써서 넘치면 버려지는 것이 보이게 */
 export const essenceText = (essence: number): string => `정수 ${essence}/${AGENCY_PARAMS.essenceCap}`;
 
+/** 두 칸을 맞바꾸면 달라지는 전직. 앞뒤 관측을 비교만 한다 (규칙은 core 가 적용). 변화가 없으면 '' */
+export function swapNote(before: Observation, after: Observation, a: number, b: number): string {
+  const out: string[] = [];
+  for (const [from, to] of [[a, b], [b, a]] as const) {
+    const had = evolvedName(before, from);
+    const now = evolvedName(after, to);
+    if (had === now) continue;
+    if (had) out.push(`${had} 전직 풀림`);
+    if (now) out.push(`${now} 전직 붙음`);
+  }
+  return out.join(', ');
+}
+
 /** 칸의 전직 이름. 전직하지 않았거나 유닛이 바뀌었으면 null */
 export function evolvedName(obs: Observation, cell: number): string | null {
   const tag = (obs.sys[EVOLUTION_ID] as EvolutionState | undefined)?.evolved[cell];

@@ -994,3 +994,11 @@
 - 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 75+80+75+70 분할, 비공식): random .050→.041, greedy .285→.291, optimal .687→.647 (CI .59~.70), skill_gap .401→.356, build_entropy 3.72→3.68, top_build .121→.144, skill_winrate_delta .122→.126, decision_spread .0053→.0052, dry 4→4, run_minutes 26.0. 테스트 83/83, 빌드/린트 통과
 - 판정: 통과 항목은 범위 안이지만 개선 방향 2개가 하락하고 top_build 가 상한에 가까워짐. 칸 단위 전직은 코드에 적힌 설계이기도 해 애매함 → 롤백
 - 다음: 규칙은 두고, 맞바꾸기 선택지에 전직 변화를 예고 (analysis/cmp.ts 는 비교 도구로 남김)
+
+## #1.133 | Phase 5 | 폴리시 | 채택
+- 진단: 맞바꾸면 전직이 풀리거나 예전 칸의 전직이 다시 붙는데 버튼에는 칸 이름만 있음 (#1.132 후속)
+- 가설: 맞바꾸기 버튼에 전직 변화를 덧붙이면 규칙 변경 없이 모르고 잃는 일이 없어진다
+- 변경: src/render/panel.ts (swapNote), controller.ts (panel: 복제한 런에서 core 로 미리 실행), main.ts, tests/render/smoke.test.ts
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 83/83, 빌드/린트 통과
+- 판정: 채택
+- 다음: 전직 버튼의 설명은 기본 유닛 기준이라, 서약/아이템이 있는 칸에서는 실제 결과와 다름

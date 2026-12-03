@@ -63,6 +63,27 @@ describe('render smoke', () => {
     expect(effectText(game.db, 'shield', ctl.previewFx().get(5) ?? {})).toBe('기절4.2초');
   });
 
+  it('맞바꾸기 버튼은 전직이 풀리거나 다시 붙는 것을 미리 알리고 런 상태를 바꾸지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.run.board.fill(null);
+    ctl.run.board[3] = { unit: 'shield', level: 4 };
+    expect(ctl.perform({ type: 'evolve', cell: 3, branch: 'bastion' })).toBe(true);
+    ctl.selectCell(3);
+    const before = stateHash(ctl.run);
+    const away = ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → B중열'));
+    expect(away?.label).toContain('요새 전직 풀림');
+    expect(stateHash(ctl.run)).toBe(before);
+    expect(away && ctl.perform(away.action)).toBe(true);
+    const agency = ctl.run.sys.agency as { swapsLeft: number };
+    agency.swapsLeft = 1;
+    ctl.selectCell(4);
+    expect(ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → B후열'))?.label).toContain('요새 전직 붙음');
+    expect(ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → A중열'))?.label).not.toContain('전직');
+  });
+
   it('레인 예고는 실제 전투에서 레인별로 처음 등장하는 적과 일치한다', () => {
     const game = makeGame();
     for (let seed = 1; seed <= 10; seed++) {
