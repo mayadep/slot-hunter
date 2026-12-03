@@ -1468,3 +1468,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 129/129, 빌드/린트 통과. 화면은 눈으로 확인 못 함
 - 판정: 채택
 - 다음: 10회 단위 체크포인트 cp-1.191, 이어서 고배율 화면에서 글자가 흐리게 늘어나는지 확인
+
+## #1.192 | Phase 5 | 폴리시 | 채택
+- 진단: 캔버스를 1280x720 픽셀로만 그려, 화면 배율이 1 보다 크면(윈도우 125/150% 등) 12px 글자가 늘어나 흐려짐
+- 가설: devicePixelRatio 해상도로 그리고 CSS 크기를 16:9 로 고정하면 규칙 변경 없이 글자가 선명해지고 작은 창에서도 비율이 유지된다
+- 변경: src/render/main.ts (resolution, autoDensity), index.html (canvas CSS)
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트/빌드/린트 통과. 클릭 좌표 변환은 Pixi EventSystem.mapPositionToPoint 소스로 확인(실제 CSS 크기 기준). 선명도와 클릭은 브라우저에서 확인 못 함
+- 판정: 채택
+- 다음: 26분짜리 런이 새로고침/탭 닫기 한 번에 사라지는지 확인

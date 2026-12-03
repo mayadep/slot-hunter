@@ -86,7 +86,8 @@ async function boot(): Promise<void> {
   const db = game.db;
 
   const app = new Application();
-  await app.init({ width: L.width, height: L.height, background: C.bg, antialias: true });
+  // 화면 배율(윈도우 150% 등)만큼 그려야 작은 글자가 늘어나 흐려지지 않는다. CSS 크기는 index.html 이 비율을 지켜 정한다
+  await app.init({ width: L.width, height: L.height, background: C.bg, antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
   document.getElementById('app')?.appendChild(app.canvas);
 
   const field = new Graphics();
