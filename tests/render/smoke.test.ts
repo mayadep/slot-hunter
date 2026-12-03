@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { isPrimaryPress, keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, vowHint, waveText, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, levelText, overText,overtimeText, panelEntries, statusLines, unitText, vowHint, waveText, wildCells } from '../../src/render/panel';
 import { AGENCY_PARAMS } from '../../src/systems/agency';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
@@ -271,6 +271,13 @@ describe('render smoke', () => {
     expect(prep).toContain('첫 스핀 뒤부터');
     expect(fight).toContain('전투 뒤에 칸을 눌러 써');
     expect(fight).not.toContain('첫 스핀 뒤부터');
+  });
+
+  it('고른 칸 설명은 지금 레벨 배수와 다음 레벨 배수를 알린다', () => {
+    const { db } = makeGame();
+    expect(levelText(db, 1)).toBe('체력·공격 x1→1.55');
+    expect(levelText(db, 3)).toBe('체력·공격 x2.1→2.65');
+    expect(levelText(db, db.rules.maxLevel)).toBe('체력·공격 x4.3 (만렙)');
   });
 
   it('상태 줄은 코인이 전투 뒤에 얼마 들어오는지 알린다', () => {

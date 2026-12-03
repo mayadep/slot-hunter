@@ -1,7 +1,7 @@
 // 화면 문구의 추정 폭으로 겹침/잘림 후보를 찾는다 (진단 전용, 판정에 쓰지 않음).
 // 실제 글꼴 측정이 아니다: 한글/전각 0.92em, 그 외(Consolas) 0.55em 로 어림한다.
 import { PlayController } from '../src/render/controller';
-import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, vowHint } from '../src/render/panel';
+import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, levelText, overText,overtimeText, statusLines, unitText, vowHint } from '../src/render/panel';
 import { theme } from '../src/render/theme';
 import { makeGame, parseFlags } from '../src/sim/setup';
 
@@ -63,7 +63,7 @@ for (let seed = 1; seed <= runs; seed++) {
       ctl.selected = cell < 0 ? null : cell;
       const picked = cell < 0 ? null : o.board[cell];
       if (cell < 0) check('패널 위 안내', [cellHint(ctl.legal()), vowHint(ctl.legal())].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
-      if (picked) check('패널 위 칸 설명', [unitText(db, picked.unit), evolveHint(db, o, cell)].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
+      if (picked) check('패널 위 칸 설명', [unitText(db, picked.unit), levelText(db, picked.level), evolveHint(db, o, cell)].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
       const panel = ctl.panel();
       maxPanel = Math.max(maxPanel, panel.length);
       for (const e of panel) {
