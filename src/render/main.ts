@@ -126,15 +126,18 @@ async function boot(): Promise<void> {
     { label: '전투 [F]', x: 200, y: L.height - 60, w: 150, h: 44, enabled: () => ctl.canFight(), onClick: () => ctl.doFight() },
     { label: '배속 [S]', x: 360, y: L.height - 60, w: 130, h: 44, enabled: () => true, onClick: () => ctl.cycleSpeed() },
     {
-      label: '새 런 [N]',
+      get label() {
+        return ctl.restartArmed ? '한 번 더 [N]' : '새 런 [N]';
+      },
       x: 500,
       y: L.height - 60,
       w: 140,
       h: 44,
       enabled: () => true,
       onClick: () => {
-        seed = randomSeed();
-        ctl.restart(seed);
+        const next = randomSeed();
+        if (!ctl.requestRestart(next)) return;
+        seed = next;
         popups.length = 0;
       },
     },

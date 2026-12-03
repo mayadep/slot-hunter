@@ -41,6 +41,7 @@ export const theme = {
     popupMs: 650,
     popupRise: 28,
     bannerMs: 1200,
+    restartConfirmMs: 3000, // 새 런을 한 번 더 눌러 확인할 수 있는 시간
     particleMs: 700,
     speeds: [1, 2, 4],
     overtimeWarnSec: 15, // 연장전 몇 초 전부터 남은 시간을 알릴지

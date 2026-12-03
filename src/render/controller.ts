@@ -154,6 +154,7 @@ export class PlayController {
     const key = JSON.stringify(action);
     if (!this.legal().some((a) => JSON.stringify(a) === key)) return false;
     step(this.game, this.run, action);
+    this.restartArmMs = 0;
     this.spin = null;
     this.selected = null;
     if (!this.spinAction(this.holdMask)) this.holdMask = 0;
@@ -168,7 +169,26 @@ export class PlayController {
     this.speedIndex = (this.speedIndex + 1) % theme.motion.speeds.length;
   }
 
+  /** 새 런 확인 대기 남은 시간(ms). 0 이면 대기 중이 아님 */
+  private restartArmMs = 0;
+
+  get restartArmed(): boolean {
+    return this.restartArmMs > 0;
+  }
+
+  /** 새 런 버튼. 진행 중인 런은 한 번 더 눌러야 버린다. 아직 아무것도 안 했거나 끝난 런은 바로 새로 시작. 새로 시작했으면 true */
+  requestRestart(seed: number): boolean {
+    const untouched = this.mode === 'prep' && this.run.wave === 0 && this.run.spinsUsed === 0;
+    if (this.mode !== 'over' && !untouched && !this.restartArmed) {
+      this.restartArmMs = theme.motion.restartConfirmMs;
+      return false;
+    }
+    this.restart(seed);
+    return true;
+  }
+
   restart(seed: number): void {
+    this.restartArmMs = 0;
     this.run = newRun(this.game, seed, this.flags);
     this.mode = 'prep';
     this.battle = null;
@@ -185,6 +205,7 @@ export class PlayController {
     const request = this.spinAction(this.holdMask);
     if (!request) return false;
     this.spin = doSpin(this.game, this.run, request);
+    this.restartArmMs = 0;
     this.holdMask = 0;
     this.selected = null;
     this.spinElapsedMs = 0;
@@ -195,6 +216,7 @@ export class PlayController {
   doFight(): boolean {
     if (!this.canFight()) return false;
     this.battle = beginWave(this.game, this.run, { recordEvents: true });
+    this.restartArmMs = 0;
     this.holdMask = 0;
     this.selected = null;
     this.tickAcc = 0;
@@ -205,6 +227,7 @@ export class PlayController {
 
   /** 프레임 진행. 연출 시간 dtMs (실시간) 를 받아 스핀 연출/전투 틱을 진행한다. 이번 프레임 전투 이벤트를 반환 */
   update(dtMs: number): BattleState['events'] {
+    this.restartArmMs = Math.max(0, this.restartArmMs - dtMs);
     if (this.banner) {
       this.banner.ageMs += dtMs;
       if (this.banner.ageMs > theme.motion.bannerMs) this.banner = null;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { keyCommand, type KeyInput } from '../../src/render/input';
+import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
@@ -26,6 +27,28 @@ describe('render smoke', () => {
     expect(clampCenterX(600, 100)).toBe(600);
     expect(clampCenterX(1210, 170)).toBe(1280 - 85 - 4);
     expect(clampCenterX(10, 100)).toBe(54);
+  });
+
+  it('진행 중인 런은 새 런을 한 번 더 눌러야 버리고, 시간이 지나거나 다른 행동을 하면 확인이 풀린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(ctl.requestRestart(2)).toBe(true); // 아직 아무것도 안 한 런
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(ctl.requestRestart(3)).toBe(false);
+    expect(ctl.restartArmed).toBe(true);
+    expect(ctl.run.seed).toBe(2);
+    ctl.update(theme.motion.restartConfirmMs);
+    expect(ctl.restartArmed).toBe(false);
+    expect(ctl.requestRestart(3)).toBe(false);
+    ctl.doSpin();
+    expect(ctl.restartArmed).toBe(false);
+    ctl.fastForward();
+    expect(ctl.requestRestart(3)).toBe(false);
+    expect(ctl.requestRestart(3)).toBe(true);
+    expect(ctl.run.seed).toBe(3);
+    ctl.mode = 'over';
+    expect(ctl.requestRestart(4)).toBe(true);
   });
 
   it('홀드, 칸 선택, 패널 행동이 core 의 합법 행동을 그대로 실행한다', () => {
