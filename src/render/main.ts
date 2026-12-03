@@ -289,6 +289,7 @@ async function boot(): Promise<void> {
       }
     } else {
       const wild = new Set(wildCells(ctl.obs()));
+      const marks = ctl.spinMarks();
       for (const cell of boardView(db, run.board, shown, [false, false, false])) {
         const half = L.cellSize / 2;
         const edge =
@@ -312,6 +313,8 @@ async function boot(): Promise<void> {
           label(texts, `${db.units[cell.unit]?.name ?? cell.unit} Lv${cell.level}`, cell.x, cell.y + half - 12, F.s, C.text);
           const branch = evolvedName(ctl.obs(), cell.index);
           if (branch) label(texts, branch, cell.x, cell.y - half + 10, F.s, C.gold);
+          const mark = marks.get(cell.index);
+          if (mark) label(texts, mark, cell.x + half - L.wildTag, cell.y - half + L.wildTag, F.s, C.accent, 0.5, true);
           const fx = ctl.mode === 'prep' ? ctl.previewFx().get(cell.index) : undefined;
           const effect = fx ? effectText(db, cell.unit, fx) : '';
           if (effect) label(texts, effect, cell.x, cell.y + half - L.effectUp, F.s, C.accent);

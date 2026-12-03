@@ -800,6 +800,31 @@ describe('render smoke', () => {
     expect(cellAt(game.db, theme.layout.width - 1, theme.layout.height - 1)).toBeNull();
   });
 
+  it('스핀이 바꾼 칸에만 표식이 붙고, 그 합은 안내의 새 유닛/레벨업 수와 같다', () => {
+    const game = makeGame();
+    let leveledSeen = false;
+    for (let seed = 1; seed <= 20; seed++) {
+      const ctl = new PlayController(game, seed, DEFAULT_FLAGS);
+      for (let n = 0; n < 2; n++) {
+        if (!ctl.doSpin()) break;
+        expect(ctl.spinMarks().size).toBe(0); // 릴이 도는 동안은 결과를 먼저 알리지 않는다
+        ctl.fastForward();
+        const marks = [...ctl.spinMarks().values()];
+        expect(marks.filter((m) => m === '새')).toHaveLength((ctl.spin?.placed ?? 0) + (ctl.spin?.replaced ?? 0));
+        const ups = marks.filter((m) => m !== '새').reduce((sum, m) => sum + Number(m), 0);
+        // 새로 놓인 칸이 같은 스핀의 라인으로 오른 몫은 '새' 에 포함된다
+        if ((ctl.spin?.placed ?? 0) === 0) expect(ups).toBe(ctl.spin?.leveled);
+        else expect(ups).toBeLessThanOrEqual(ctl.spin?.leveled ?? 0);
+        leveledSeen ||= ups > 0;
+      }
+      ctl.doFight();
+      expect(ctl.spinMarks().size).toBe(0);
+      ctl.fastForward();
+      expect(ctl.spinMarks().size).toBe(0);
+    }
+    expect(leveledSeen).toBe(true);
+  });
+
   it('돌파 문구는 적이 샌 레인 높이에 뜬다', () => {
     const game = makeGame();
     const run = newRun(game, 1234, DEFAULT_FLAGS);

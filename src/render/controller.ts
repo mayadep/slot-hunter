@@ -92,6 +92,20 @@ export class PlayController {
     return this.showsForecast() || (this.mode === 'battle' && this.paused);
   }
 
+  /** 방금 스핀이 바꾼 칸의 표식: 새로 놓인 유닛은 '새', 레벨이 오른 칸은 '+오른 수'. 릴이 다 멈춘 뒤부터 다른 행동을 하기 전까지 */
+  spinMarks(): Map<number, string> {
+    const out = new Map<number, string>();
+    if (this.mode !== 'prep' || !this.spin || !this.beforeSpin) return out;
+    const before = this.beforeSpin.board;
+    this.run.board.forEach((now, cell) => {
+      const was = before[cell];
+      if (!now) return;
+      if (!was || was.unit !== now.unit) out.set(cell, '새');
+      else if (now.level > was.level) out.set(cell, `+${now.level - was.level}`);
+    });
+    return out;
+  }
+
   /** 화면에서 홀드로 표시할 열. 스핀을 누르면 holdMask 는 비워지므로 릴이 도는 동안은 그 스핀이 지킨 열 */
   shownHoldMask(): number {
     if (this.mode !== 'spinning' || !this.spin) return this.holdMask;
