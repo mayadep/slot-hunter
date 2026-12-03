@@ -120,6 +120,10 @@ export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): Popu
   const above = (lane: number): number => laneToPy(lane) - L.popupUp;
   if (ev.t === 'hit' && ev.from === 'unit') return { text: String(Math.round(ev.amount)), x: xToPx(db, ev.x), y: above(ev.lane), color: theme.color.text };
   if (ev.t === 'leak') return { text: `-${ev.amount}`, x: L.fieldX - L.leakLeft, y: L.fieldY + L.popupUp, color: theme.color.danger };
+  if (ev.t === 'heal') {
+    const u = b.units.find((x) => x.cell === ev.target);
+    return u ? { text: `+${Math.round(ev.amount)}`, x: xToPx(db, u.x), y: above(u.row), color: theme.color.hpAlly } : null;
+  }
   if (ev.t === 'lane') {
     // 레인을 옮긴 적은 새 레인 위에 알린다 (순간이동이라 안 알리면 놓친다)
     const e = b.enemies.find((x) => x.id === ev.enemy);

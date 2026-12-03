@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
 import { effectText, enemyText, itemText, laneText, panelEntries,statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
-import { battleView, boardView, eventPopup, laneToPy, spinningSymbols } from '../../src/render/viewmodel';
+import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
@@ -155,6 +155,18 @@ describe('render smoke', () => {
       }
     }
     expect(seen).toBe(true);
+  });
+
+  it('회복은 회복받은 유닛 위에 +수치로 뜬다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    run.board[0] = { unit: 'cleric', level: 1 };
+    run.board[5] = { unit: 'shield', level: 1 };
+    const battle = beginWave(game, run);
+    const popup = eventPopup(game.db, battle, { t: 'heal', tick: 0, target: 5, amount: 9.6 });
+    expect(popup?.text).toBe('+10');
+    expect(popup?.x).toBe(xToPx(game.db, game.db.rules.columnX[2]));
+    expect(popup && popup.y < laneToPy(1)).toBe(true);
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
