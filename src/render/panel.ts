@@ -218,6 +218,24 @@ export function swapNote(before: Observation, after: Observation, a: number, b: 
   return out.join(', ');
 }
 
+/** 잭팟을 이 칸에 쓰면 생기는 변화: 배치 / 레벨업 / 교체로 잃는 것 / 만렙 헛사용. 앞뒤 관측을 비교만 한다 */
+export function jackpotNote(db: ContentDB, before: Observation, after: Observation, cell: number): string {
+  const was = before.board[cell];
+  const now = after.board[cell];
+  if (!now) return '';
+  const out: string[] = [];
+  if (!was) out.push(`새로 배치 Lv${now.level}`);
+  else if (was.unit !== now.unit) out.push(`${db.units[was.unit]?.name ?? was.unit} Lv${was.level} 잃고 Lv${now.level}`);
+  else out.push(was.level === now.level ? '만렙: 변화 없이 게이지만 씀' : `Lv${was.level}→${now.level}`);
+  const had = evolvedName(before, cell);
+  const has = evolvedName(after, cell);
+  if (had !== has) {
+    if (had) out.push(`${had} 전직 풀림`);
+    if (has) out.push(`${has} 전직 붙음`);
+  }
+  return out.join(', ');
+}
+
 /** 칸의 전직 이름. 전직하지 않았거나 유닛이 바뀌었으면 null */
 export function evolvedName(obs: Observation, cell: number): string | null {
   const tag = (obs.sys[EVOLUTION_ID] as EvolutionState | undefined)?.evolved[cell];

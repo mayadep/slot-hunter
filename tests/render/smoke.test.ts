@@ -101,6 +101,22 @@ describe('render smoke', () => {
     expect(ctl.panel().find((e) => e.label.startsWith('전직: 관통수'))?.label).toContain('전직: 관통수\n이 칸: ');
   });
 
+  it('잭팟 버튼은 칸에 생길 변화를 알리고 런 상태를 바꾸지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board.fill(null);
+    ctl.run.board[0] = { unit: 'blade', level: 7 };
+    (ctl.run.sys.agency as { gauge: number }).gauge = 3;
+    ctl.selectCell(0);
+    const before = stateHash(ctl.run);
+    const label = (name: string): string => ctl.panel().find((e) => e.label.startsWith(`잭팟: ${name}`))?.label ?? '';
+    expect(label('검사')).toBe('잭팟: 검사\n만렙: 변화 없이 게이지만 씀');
+    expect(label('궁수')).toBe('잭팟: 궁수\n검사 Lv7 잃고 Lv1');
+    expect(stateHash(ctl.run)).toBe(before);
+    ctl.selectCell(1);
+    expect(label('궁수')).toBe('잭팟: 궁수\n새로 배치 Lv1');
+  });
+
   it('레인 예고는 실제 전투에서 레인별로 처음 등장하는 적과 일치한다', () => {
     const game = makeGame();
     for (let seed = 1; seed <= 10; seed++) {
