@@ -3,7 +3,7 @@ import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
 import { keyCommand } from './input';
-import { cellHint, effectText, enemyText, essenceText, evolveHint, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, vowHint, wildCells } from './panel';
+import { cellHint, effectText, enemyText, essenceText, evolveHint, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, vowHint, waveText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -326,11 +326,7 @@ async function boot(): Promise<void> {
     label(uiTexts, `라이프 ${o.lives}`, 330, 30, F.l, o.lives <= 5 ? C.danger : C.accent, 0, true);
     if (o.essence > 0) label(uiTexts, essenceText(o.essence), 450, 30, F.s, C.gold, 0, true);
     label(uiTexts, `시드 ${run.seed}  x${ctl.speed}`, L.width - 20, 30, F.s, C.textDim, 1);
-    const enemySummary = Object.entries(o.nextWave.enemies)
-      .map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`)
-      .join(' ');
-    const bossInfo = o.nextWave.boss ? '보스 웨이브!' : o.nextWave.bossNext !== null ? `보스까지 ${o.nextWave.bossNext}` : '';
-    if (ctl.mode !== 'over') label(uiTexts, `다음: ${enemySummary}  ${bossInfo}`, 520, 30, F.s, o.nextWave.boss ? C.danger : C.textDim, 0);
+    if (ctl.mode !== 'over') label(uiTexts, waveText(db, o, battle !== null), 520, 30, F.s, o.nextWave.boss ? C.danger : C.textDim, 0);
     if (battle) {
       label(uiTexts, `전투 ${(battle.tick / db.rules.ticksPerSecond).toFixed(1)}s`, L.width - 20, 110, F.m, C.text, 1);
       const overtime = overtimeText(db, battle.tick, theme.motion.overtimeWarnSec);

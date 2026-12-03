@@ -99,6 +99,13 @@ const enemyList = (db: ContentDB, enemies: Record<string, number>): string =>
     .map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`)
     .join(' ');
 
+/** 상단의 웨이브 적 요약. 웨이브 번호는 전투가 끝나야 넘어가므로 전투 중의 nextWave 는 지금 싸우는 웨이브다 */
+export function waveText(db: ContentDB, obs: Observation, fighting: boolean): string {
+  const { enemies, boss, bossNext } = obs.nextWave;
+  const bossInfo = boss ? '보스 웨이브!' : bossNext !== null ? `보스까지 ${bossNext}` : '';
+  return [`${fighting ? '지금' : '다음'}: ${enemyList(db, enemies)}`, bossInfo].filter((x) => x !== '').join('  ');
+}
+
 /** 레인 하나에 처음 등장할 적 요약 */
 export function laneText(db: ContentDB, enemies: Record<string, number>): string {
   return `예고: ${enemyList(db, enemies) || '없음'}`;

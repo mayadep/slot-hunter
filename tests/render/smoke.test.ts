@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, vowHint, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, vowHint, waveText, wildCells } from '../../src/render/panel';
 import { AGENCY_PARAMS } from '../../src/systems/agency';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
@@ -203,6 +203,17 @@ describe('render smoke', () => {
     ctl.selectCell(0);
     const label = ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → A중열'))?.label;
     expect(label).toBe('맞바꾸기 → A중열\n전직 관통수→속사수, 전직 속사수→관통수');
+  });
+
+  it('상단 웨이브 요약은 전투 중에는 지금 싸우는 웨이브라고 부른다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    const before = waveText(game.db, ctl.obs(), false);
+    expect(before.startsWith('다음: ')).toBe(true);
+    expect(ctl.doFight()).toBe(true);
+    expect(waveText(game.db, ctl.obs(), true)).toBe(before.replace('다음', '지금'));
   });
 
   it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
