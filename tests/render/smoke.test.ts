@@ -544,6 +544,27 @@ describe('render smoke', () => {
     expect(seen).toBe(true);
   });
 
+  it('소환된 부하는 나타난 레인에 알림이 뜬다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    const battle = beginWave(game, run, { recordEvents: true });
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'warlord', lane: 1, tick: 0 }] };
+    let seen = false;
+    while (!seen && !battle.done) {
+      battle.events.length = 0;
+      tickBattle(game.db, battle);
+      for (const ev of battle.events) {
+        if (ev.t !== 'summon') continue;
+        seen = true;
+        const lane = battle.enemies.find((e) => e.id === ev.enemy)?.lane ?? -1;
+        const popup = eventPopup(game.db, battle, ev);
+        expect(popup?.text).toBe('소환!');
+        expect(popup && popup.y < laneToPy(lane) && popup.y > laneToPy(lane - 1)).toBe(true);
+      }
+    }
+    expect(seen).toBe(true);
+  });
+
   it('회복은 회복받은 유닛 위에 +수치로 뜬다', () => {
     const game = makeGame();
     const run = newRun(game, 1234, DEFAULT_FLAGS);

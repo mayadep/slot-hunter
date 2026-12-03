@@ -149,6 +149,11 @@ export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): Popu
     if (!e) return null;
     return { text: `${db.enemies[e.def]?.name ?? e.def} 레인 이동!`, x: xToPx(db, e.x), y: above(ev.lane) - L.noticeUp, color: theme.color.danger };
   }
+  if (ev.t === 'summon') {
+    // 소환된 부하는 웨이브 예고에 없던 적이라 나타난 자리에 알린다
+    const e = b.enemies.find((x) => x.id === ev.enemy);
+    return e ? { text: '소환!', x: xToPx(db, e.x), y: above(e.lane) - L.noticeUp, color: theme.color.danger } : null;
+  }
   return null;
 }
 
