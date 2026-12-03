@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { effectText, enemyText, essenceText, evolvedName,laneText, leakText, statusLines, unitText } from './panel';
+import { effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText,statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -329,12 +329,7 @@ async function boot(): Promise<void> {
       ui.rect(b.x, b.y, b.w, b.h).fill(on ? C.gridHi : C.panel).stroke({ color: active ? C.gold : on ? C.accent : C.grid, width: 2 });
       label(uiTexts, b.label, b.x + b.w / 2, b.y + b.h / 2, b.h < L.buttonH ? F.s : F.m, active ? C.gold : on ? C.text : C.textDim);
     }
-    const hint =
-      ctl.mode === 'prep' && run.spinsUsed === 0
-        ? '스핀으로 진형을 뽑아. 같은 칸에 같은 유닛 = 레벨업, 한 줄 3개 = 라인 보너스'
-        : ctl.mode === 'prep'
-          ? '진형 확정. 전투 시작!'
-          : '';
+    const hint = ctl.mode === 'prep' ? hintText(o, ctl.holdMask) : '';
     if (hint) label(uiTexts, hint, 660, L.height - 38, F.s, C.textDim, 0);
 
     // 배너

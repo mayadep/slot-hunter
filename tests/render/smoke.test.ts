@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { effectText, enemyText, itemText, laneText, leakText, panelEntries,statusLines, unitText } from '../../src/render/panel';
+import { effectText, enemyText, hintText, itemText, laneText,leakText, panelEntries,statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -162,6 +162,25 @@ describe('render smoke', () => {
     items.owned = ['bulwark'];
     ctl.run.essence = 6;
     expect(label('exchange', 'wild_center')).toContain('지금 1칸 달라짐');
+  });
+
+  it('하단 안내는 홀드를 고르면 홀드 규칙을 알리고, 그 설명은 core 동작과 일치한다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(hintText(ctl.obs(), 0)).toContain('다른 유닛은 못 덮어');
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(ctl.toggleHold(0)).toBe(true);
+    expect(hintText(ctl.obs(), ctl.holdMask)).toContain('레벨이 안 올라');
+    const column = (): string => JSON.stringify([0, 3, 6].map((i) => ctl.run.board[i]));
+    const held = column();
+    const units = ctl.run.board.map((c) => c?.unit);
+    ctl.doSpin();
+    ctl.fastForward();
+    units.forEach((unit, i) => {
+      if (unit) expect(ctl.run.board[i]?.unit).toBe(unit); // 있는 유닛은 덮이지 않는다
+    });
+    if (ctl.spin === null || ctl.spin.lines.length === 0) expect(column()).toBe(held);
   });
 
   it('서약/전직 버튼은 기본값과 비교한 간격을 보여줘 손해인 선택이 드러난다', () => {

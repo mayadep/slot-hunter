@@ -202,6 +202,15 @@ export function statusLines(obs: Observation): string[] {
   return out;
 }
 
+/** 준비 단계 하단 안내. 홀드를 골랐으면 홀드가 실제로 하는 일을 먼저 알린다. 교체 보호 여부는 시스템 params 에서 읽는다 */
+export function hintText(obs: Observation, holdMask: number): string {
+  if (holdMask !== 0) return '홀드한 열: 심볼이 멈춘 채 라인 판정에만 쓰여. 그 열은 레벨이 안 올라';
+  const keeps = obs.sys[AGENCY_ID] !== undefined && AGENCY_PARAMS.protectLevel <= 1;
+  const other = keeps ? ', 다른 유닛은 못 덮어' : '';
+  if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 한 줄 3개 = 라인`;
+  return `전투를 시작하거나 더 돌려. 같은 유닛 = 레벨업${other}`;
+}
+
 /** 상단의 정수 표시. 상한을 같이 써서 넘치면 버려지는 것이 보이게 */
 export const essenceText = (essence: number): string => `정수 ${essence}/${AGENCY_PARAMS.essenceCap}`;
 
