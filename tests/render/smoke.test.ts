@@ -338,6 +338,29 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.under).not.toBeNull();
   });
 
+  it('방벽이 전부 흡수한 타격은 0 대신 방벽으로 뜨고, 뚫고 들어간 타격은 수치로 뜬다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    run.board[0] = { unit: 'archer', level: 1 };
+    const battle = beginWave(game, run, { recordEvents: true });
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'brute', lane: 0, tick: 0 }] };
+    tickBattle(game.db, battle);
+    const enemy = battle.enemies[0];
+    expect(enemy).toBeDefined();
+    if (!enemy) return;
+    const nextHit = (shield: number) => {
+      enemy.shield = shield;
+      enemy.x = game.db.rules.columnX[0] + 10;
+      for (const u of battle.units) u.cd = 0;
+      battle.events.length = 0;
+      tickBattle(game.db, battle);
+      const hit = battle.events.find((ev) => ev.t === 'hit' && ev.from === 'unit');
+      return hit ? eventPopup(game.db, battle, hit) : null;
+    };
+    expect(nextHit(1000)?.text).toBe('방벽');
+    expect(Number(nextHit(0)?.text)).toBeGreaterThan(0);
+  });
+
   it('도약을 아직 안 쓴 도약꾼에게만 표시가 붙고, 도약하면 사라진다', () => {
     const game = makeGame();
     const run = newRun(game, 1234, DEFAULT_FLAGS);

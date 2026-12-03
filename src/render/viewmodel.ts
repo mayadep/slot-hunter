@@ -133,7 +133,11 @@ export interface PopupSpec {
 /** 전투 이벤트 하나를 떠오르는 문구로. 띄울 것이 없으면 null */
 export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): PopupSpec | null {
   const above = (lane: number): number => laneToPy(lane) - L.popupUp;
-  if (ev.t === 'hit' && ev.from === 'unit') return { text: String(Math.round(ev.amount)), x: xToPx(db, ev.x), y: above(ev.lane), color: theme.color.text };
+  if (ev.t === 'hit' && ev.from === 'unit') {
+    // 피해 0 은 방벽이 전부 흡수한 타격뿐이다. 숫자 대신 이유를 방벽 색으로 알린다
+    const blocked = ev.amount === 0;
+    return { text: blocked ? '방벽' : String(Math.round(ev.amount)), x: xToPx(db, ev.x), y: above(ev.lane), color: blocked ? theme.color.shield : theme.color.text };
+  }
   if (ev.t === 'leak') return { text: `-${ev.amount}`, x: L.fieldX - L.leakLeft, y: above(ev.lane), color: theme.color.danger };
   if (ev.t === 'heal') {
     const u = b.units.find((x) => x.cell === ev.target);
