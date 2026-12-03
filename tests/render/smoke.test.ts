@@ -51,6 +51,32 @@ describe('render smoke', () => {
     expect(ctl.requestRestart(4)).toBe(true);
   });
 
+  it('일시정지는 전투 시간만 멈추고, 풀고 끝낸 결과는 step() 기반 런과 같다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const ref = newRun(game, 1234, DEFAULT_FLAGS);
+    expect(ctl.togglePause()).toBe(false); // 전투 밖에서는 멈출 것이 없다
+    ctl.doSpin();
+    step(game, ref, { type: 'spin' });
+    ctl.fastForward();
+    expect(ctl.doFight()).toBe(true);
+    ctl.update(500);
+    const tick = ctl.battle?.tick;
+    expect(ctl.togglePause()).toBe(true);
+    expect(ctl.update(5000)).toEqual([]);
+    expect(ctl.battle?.tick).toBe(tick);
+    ctl.togglePause();
+    ctl.fastForward();
+    step(game, ref, { type: 'fight' });
+    expect(stateHash(ctl.run)).toBe(stateHash(ref));
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.doFight();
+    ctl.togglePause();
+    ctl.restart(1);
+    expect(ctl.paused).toBe(false);
+  });
+
   it('홀드, 칸 선택, 패널 행동이 core 의 합법 행동을 그대로 실행한다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

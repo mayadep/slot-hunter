@@ -157,6 +157,19 @@ async function boot(): Promise<void> {
     };
   });
 
+  /** 전투 중에만 보인다. 준비 단계의 하단 안내가 있던 자리를 쓴다 */
+  const pauseButton: Button = {
+    get label() {
+      return ctl.paused ? '계속 [P]' : '정지 [P]';
+    },
+    x: 660,
+    y: L.height - 60,
+    w: 140,
+    h: 44,
+    enabled: () => ctl.mode === 'battle',
+    onClick: () => ctl.togglePause(),
+  };
+
   /** 합법 행동에 따라 매 프레임 달라지는 패널 버튼 */
   const panelButtons = (): Button[] =>
     ctl.panel().map((entry, i) => ({
@@ -173,7 +186,7 @@ async function boot(): Promise<void> {
   app.stage.hitArea = app.screen;
   app.stage.on('pointerdown', (e) => {
     const p = e.global;
-    const hit = [...buttons, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    const hit = [...buttons, pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
     if (hit) {
       if (hit.enabled()) hit.onClick();
       return;
@@ -192,7 +205,7 @@ async function boot(): Promise<void> {
       ctl.toggleHold(cmd.col);
       return;
     }
-    const b = buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
+    const b = cmd.type === 'pause' ? pauseButton : buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
     if (b && b.enabled()) {
       e.preventDefault();
       b.onClick();
@@ -296,7 +309,7 @@ async function boot(): Promise<void> {
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
       if (!p) continue;
-      p.ageMs += dt;
+      if (!ctl.paused) p.ageMs += dt;
       if (p.ageMs > theme.motion.popupMs) {
         popups.splice(i, 1);
         continue;
@@ -347,7 +360,7 @@ async function boot(): Promise<void> {
 
     // 버튼
     const inPrep = ctl.mode === 'prep';
-    for (const b of [...buttons, ...(inPrep ? [...holdButtons, ...panelButtons()] : [])]) {
+    for (const b of [...buttons, ...(battle ? [pauseButton] : []), ...(inPrep ? [...holdButtons, ...panelButtons()] : [])]) {
       const on = b.enabled();
       const held = holdButtons.indexOf(b);
       const active = held >= 0 && (ctl.holdMask & (1 << held)) !== 0;

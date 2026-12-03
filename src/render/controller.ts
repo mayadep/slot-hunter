@@ -54,6 +54,15 @@ export class PlayController {
     this.run = newRun(game, seed, flags);
   }
 
+  /** 전투 일시정지 (표시 시간만 멈춘다) */
+  paused = false;
+
+  togglePause(): boolean {
+    if (this.mode !== 'battle') return false;
+    this.paused = !this.paused;
+    return true;
+  }
+
   get speed(): number {
     return theme.motion.speeds[this.speedIndex] ?? 1;
   }
@@ -189,6 +198,7 @@ export class PlayController {
 
   restart(seed: number): void {
     this.restartArmMs = 0;
+    this.paused = false;
     this.run = newRun(this.game, seed, this.flags);
     this.mode = 'prep';
     this.battle = null;
@@ -242,7 +252,7 @@ export class PlayController {
       }
       return [];
     }
-    if (this.mode !== 'battle' || !this.battle) return [];
+    if (this.mode !== 'battle' || !this.battle || this.paused) return [];
     const b = this.battle;
     const tickMs = 1000 / this.game.db.rules.ticksPerSecond;
     this.tickAcc += dtMs * this.speed;
@@ -266,6 +276,7 @@ export class PlayController {
     const rec = finishWave(this.game, this.run, b);
     this.lastWave = rec;
     this.battle = null;
+    this.paused = false;
     this.spin = null;
     if (this.run.phase === 'won') {
       this.mode = 'over';
