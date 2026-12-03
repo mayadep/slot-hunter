@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { applySpin, beginWave, emptyBoard, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
-import { keyCommand, type KeyInput } from '../../src/render/input';
+import { isPrimaryPress, keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, vowHint, waveText, wildCells } from '../../src/render/panel';
@@ -33,6 +33,10 @@ describe('render smoke', () => {
     expect(press('u', 'KeyF')).toBeNull(); // 다른 영문 배열: 찍힌 글자가 아닌 위치로 행동하지 않는다
     expect(press('Enter', 'Enter')).toBeNull();
     expect(press('ㄹ', 'KeyF', true)).toBeNull();
+  });
+
+  it('주 버튼(왼쪽 클릭/터치)만 게임 행동이 된다', () => {
+    expect([0, 1, 2, 3, 4].map(isPrimaryPress)).toEqual([true, false, false, false, false]);
   });
 
   it('가운데 정렬 문구는 화면 좌우 끝에서 안쪽으로 당겨진다', () => {

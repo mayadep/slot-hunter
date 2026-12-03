@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { keyCommand } from './input';
+import { isPrimaryPress, keyCommand } from './input';
 import { cellHint, effectText, enemyText, essenceText, evolveHint, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, vowHint, waveText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
@@ -185,6 +185,7 @@ async function boot(): Promise<void> {
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
   app.stage.on('pointerdown', (e) => {
+    if (!isPrimaryPress(e.button)) return;
     const p = e.global;
     const hit = [...buttons, pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
     if (hit) {
