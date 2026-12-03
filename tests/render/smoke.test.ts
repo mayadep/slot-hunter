@@ -749,6 +749,22 @@ describe('render smoke', () => {
     expect(statusLines({ ...ctl.obs(), phase: 'won' })).toEqual([`아이템 ${ITEMS.find((i) => i.id === 'volley')?.name}  수호 서약`]);
   });
 
+  it('골드가 모자라 스핀이 잠기면 상태 줄과 안내가 더 돌리라고 하지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.spin = null;
+    const hint = (): string => hintText(ctl.obs(), 0, null, 0, ctl.canFight(), ctl.canSpin());
+    expect(hint()).toContain('더 돌려');
+    expect(statusLines(ctl.obs())[0]).not.toContain('골드 부족');
+    (ctl.run.sys.agency as { gold: number }).gold = 0;
+    expect(ctl.canSpin()).toBe(false);
+    expect(hint()).toBe('더 돌릴 수 없어. 전투를 시작해');
+    expect(statusLines(ctl.obs())[0]).toContain('다음 스핀 1 골드 부족');
+    expect(statusLines(ctl.obs(), true)[0]).not.toContain('골드 부족');
+  });
+
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
