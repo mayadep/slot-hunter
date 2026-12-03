@@ -100,7 +100,8 @@ export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[];
         alpha: e.stunTicks > 0 ? 0.5 : 1,
         hp: e.hp / e.maxHp,
         hpColor: theme.color.hpEnemy,
-        label: boss ? (def?.name ?? e.def) : '',
+        // 도약을 아직 안 쓴 적은 알려서, 앞의 저지 유닛을 넘어갈 것을 예상할 수 있게 한다
+        label: boss ? (def?.name ?? e.def) : def?.behavior === 'leaper' && !e.leapt ? '도약' : '',
         ring: e.shield > 0 ? theme.color.shield : null,
         under: e.slowTicks > 0 ? theme.color.slow : null,
       };

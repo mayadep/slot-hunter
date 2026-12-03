@@ -289,6 +289,19 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.under).not.toBeNull();
   });
 
+  it('도약을 아직 안 쓴 도약꾼에게만 표시가 붙고, 도약하면 사라진다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    run.board[2] = { unit: 'shield', level: 1 }; // 높은 레벨이면 도약 전에 처치한다
+    const battle = beginWave(game, run);
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'runner', lane: 0, tick: 0 }] };
+    tickBattle(game.db, battle);
+    expect(battleView(game.db, battle).enemies[0]?.label).toBe('도약');
+    while (!battle.done && battle.enemies[0]?.leapt === false) tickBattle(game.db, battle);
+    expect(battle.enemies[0]?.leapt).toBe(true);
+    expect(battleView(game.db, battle).enemies[0]?.label).toBe('');
+  });
+
   it('보스가 레인을 옮기면 새 레인에 알림이 뜬다', () => {
     const game = makeGame();
     let seen = false;
