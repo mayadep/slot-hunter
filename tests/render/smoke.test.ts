@@ -182,6 +182,7 @@ describe('render smoke', () => {
       const before = gold();
       const m = /전투 뒤 \+(\d+) 중 이자 (\d+)/.exec(statusLines(ctl.obs())[0] ?? '');
       expect(m).not.toBeNull();
+      expect(statusLines(ctl.obs())[0]).toContain(`/${AGENCY_PARAMS.interestCap}, ${AGENCY_PARAMS.interestPer}골드당 1`);
       step(game, ctl.run, { type: 'fight' });
       expect(gold()).toBe(before + Number(m?.[1]));
     }
