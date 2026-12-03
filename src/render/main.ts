@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, statusLines, unitText } from './panel';
+import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -246,11 +246,17 @@ async function boot(): Promise<void> {
         if (s.label) label(texts, s.label, s.x, s.y + s.size / 2 + 10, F.s, C.textDim);
       }
     } else {
+      const wild = new Set(wildCells(ctl.obs()));
       for (const cell of boardView(db, run.board, shown, [false, false, false])) {
         const half = L.cellSize / 2;
         const edge =
           ctl.selected === cell.index ? C.accent : lineCells.has(cell.index) ? C.gold : ctl.holdMask & (1 << (cell.index % 3)) ? C.text : C.grid;
         dyn.rect(cell.x - half, cell.y - half, L.cellSize, L.cellSize).fill({ color: C.panel }).stroke({ color: edge, width: edge === C.grid ? 1 : 3 });
+        if (wild.has(cell.index)) {
+          const inner = L.cellSize - 2 * L.wildInset;
+          dyn.rect(cell.x - half + L.wildInset, cell.y - half + L.wildInset, inner, inner).stroke({ color: C.gold, width: 1 });
+          label(texts, 'W', cell.x - half + L.wildTag, cell.y - half + L.wildTag, F.s, C.gold, 0.5, true);
+        }
         if (shown) {
           const sym = cell.symbol ? db.symbols[cell.symbol] : undefined;
           if (sym?.kind === 'unit' && sym.unit) {

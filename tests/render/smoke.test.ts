@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, panelEntries, statusLines, unitText } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -56,6 +56,18 @@ describe('render smoke', () => {
     ctl.doSpin();
     ctl.fastForward();
     expect(cellHint(ctl.legal())).toContain('맞바꾸기');
+  });
+
+  it('와일드 칸 표식은 보유 아이템이 실제로 와일드로 만드는 칸이다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(wildCells(ctl.obs())).toEqual([]);
+    const items = ctl.run.sys.items as { owned: string[] };
+    items.owned = ['wild_center'];
+    expect(wildCells(ctl.obs())).toEqual([4]);
+    expect(itemText('wild_center')).toContain('(W)');
+    items.owned = ['volley'];
+    expect(wildCells(ctl.obs())).toEqual([]);
   });
 
   it('상태 줄의 전투 뒤 수입은 실제로 받는 골드와 같다', () => {

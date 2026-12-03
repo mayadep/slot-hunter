@@ -61,7 +61,7 @@ export function effectText(db: ContentDB, unit: string, fx: Record<string, numbe
 export function itemText(id: string): string {
   const def = ITEMS.find((i) => i.id === id);
   if (!def) return '';
-  if (def.params.cell !== undefined) return `${cellName(def.params.cell)} 칸이 라인에서 와일드`;
+  if (def.params.cell !== undefined) return `${cellName(def.params.cell)} 칸(W)이 라인에서 와일드`;
   if (def.params.pierce !== undefined) return '궁수 사격이 관통';
   if (def.params.stunEvery !== undefined) return `방패병이 ${def.params.stunEvery}타마다 기절`;
   return '';
@@ -185,6 +185,12 @@ export function panelEntries(db: ContentDB, legal: readonly Action[], selected: 
     if (label !== null) out.push({ label, action });
   }
   return out;
+}
+
+/** 보유 아이템 때문에 라인에서 와일드로 치는 칸 */
+export function wildCells(obs: Observation): number[] {
+  const owned = (obs.sys[ITEMS_ID] as ItemsState | undefined)?.owned ?? [];
+  return owned.map((id) => ITEMS.find((i) => i.id === id)?.params.cell).filter((c): c is number => c !== undefined);
 }
 
 /** 칸을 골라야 열리는 행동 중 지금 합법인 것만 알린다. 하나도 없으면 '' */

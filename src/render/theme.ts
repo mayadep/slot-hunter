@@ -56,6 +56,8 @@ export const theme = {
     cellSize: 96,
     unitSize: 34,
     effectUp: 27, // 칸 아래에서 효과 문구 중심까지 (유닛 이름 줄 위)
+    wildInset: 4, // 와일드 칸 안쪽 테두리 여백
+    wildTag: 10, // 칸 왼쪽 위 모서리에서 와일드 표식 중심까지
     enemySize: 22,
     bossSize: 44,
     hpBarH: 5,
