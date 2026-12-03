@@ -271,7 +271,7 @@ export function statusLines(obs: Observation, fighting = false): string[] {
     out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}${later}`);
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
-  if (items) out.push([`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));
+  if (items) out.push([`코인 ${items.coins} (전투 뒤 +${ITEMS_PARAMS.incomePerWave})  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));
   const last = [agency ? gaugeText(agency.gauge, fighting) : '', vowName(obs)].filter((x) => x !== '').join('  ');
   if (last) out.push(last);
   return out;

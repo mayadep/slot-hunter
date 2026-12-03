@@ -273,6 +273,18 @@ describe('render smoke', () => {
     expect(fight).not.toContain('첫 스핀 뒤부터');
   });
 
+  it('상태 줄은 코인이 전투 뒤에 얼마 들어오는지 알린다', () => {
+    const ctl = new PlayController(makeGame(), 1234, DEFAULT_FLAGS);
+    const coins = (): number => (ctl.run.sys.items as { coins: number }).coins;
+    const before = coins();
+    expect(statusLines(ctl.obs()).join(' ')).toContain(`코인 ${before} (전투 뒤 +${ITEMS_PARAMS.incomePerWave})  아이템 없음`);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.doFight();
+    ctl.fastForward();
+    expect(coins()).toBe(before + ITEMS_PARAMS.incomePerWave);
+  });
+
   it('얻는 것 없이 느려지기만 하는 전직에는 손해만이라고 쓴다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
