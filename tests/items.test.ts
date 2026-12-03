@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, findLines, legalActions, newRun, stateHash, step, type Game, type RunState } from '../src/core/index';
 import { baseContent } from '../src/content/base';
+import { ITEMS } from '../src/content/items';
+import { contentStats } from '../src/sim/setup';
 import { makeAgency } from '../src/systems/agency';
 import { ALL_SYSTEMS } from '../src/systems/index';
 import { ITEMS_FLAG, type ItemsState } from '../src/systems/items';
@@ -20,6 +22,11 @@ describe('sys.items', () => {
       const f = { base: true, 'sys.agency': true };
       expect(stateHash(play(withSys, newRun(withSys, seed, f)))).toBe(stateHash(play(plain, newRun(plain, seed, f))));
     }
+  });
+
+  it('복잡도 예산 판정용 콘텐츠 규모는 켜진 아이템 수를 센다', () => {
+    expect(contentStats(flags).items).toBe(ITEMS.length);
+    expect(contentStats({ base: true }).items).toBe(0);
   });
 
   it('flag on 은 결정론적', () => {

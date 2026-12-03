@@ -1,7 +1,9 @@
 // 시뮬레이션용 게임 조립: 콘텐츠 + 시스템 레지스트리 + flag.
 import { createGame, type Game, type GameSystem } from '../core/index';
 import { baseContent } from '../content/base';
+import { ITEMS } from '../content/items';
 import { ALL_SYSTEMS } from '../systems/index';
+import { ITEMS_FLAG } from '../systems/items';
 
 /** 기본 flag. base 는 항상 on. 로드맵 시스템 flag 는 투입 시 여기서 기본값을 켠다 */
 export const DEFAULT_FLAGS: Record<string, boolean> = { base: true, 'sys.agency': true, 'sys.synergy': true, 'sys.items': true, 'sys.evolution': true, 'sys.meta': true, 'meta.2': true };
@@ -23,7 +25,7 @@ export function contentStats(flags: Record<string, boolean>, systems: readonly G
   return {
     unitTypes: Object.keys(baseContent.units).length,
     enemyBehaviors: behaviors.size,
-    items: 0, // S4 투입 시 아이템 수로 갱신
+    items: flags[ITEMS_FLAG] === true ? ITEMS.length : 0,
     // S1_base(flag base) 도 로드맵 시스템 1개로 센다
     activeSystems: (flags.base ? 1 : 0) + systems.filter((s) => flags[s.flag] === true).length,
   };
