@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -358,6 +358,24 @@ describe('render smoke', () => {
     ctl.run.essence = ITEMS_PARAMS.exchangeEssence;
     expect(line()).not.toContain('교체');
     expect(buys('exchange')).toBe(items.shop.length);
+  });
+
+  it('전직 레벨이 모자란 칸에는 필요한 레벨과 갈래를 알리고, 그 레벨이 되면 버튼으로 바뀐다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board[0] = { unit: 'archer', level: 3 };
+    ctl.run.board[1] = { unit: 'cleric', level: 1 };
+    ctl.selectCell(0);
+    expect(evolveHint(game.db, ctl.obs(), 0)).toBe('Lv4부터 전직: 관통수/속사수');
+    expect(ctl.panel().some((e) => e.action.type === 'evolve')).toBe(false);
+    expect(evolveHint(game.db, ctl.obs(), 1)).toBe(''); // 사제는 갈래가 없다
+    expect(evolveHint(game.db, ctl.obs(), 2)).toBe(''); // 빈 칸
+    ctl.run.board[0] = { unit: 'archer', level: 4 };
+    expect(evolveHint(game.db, ctl.obs(), 0)).toBe('');
+    expect(ctl.panel().some((e) => e.action.type === 'evolve')).toBe(true);
+    const off = new PlayController(game, 1234, { ...DEFAULT_FLAGS, 'sys.evolution': false });
+    off.run.board[0] = { unit: 'archer', level: 1 };
+    expect(evolveHint(game.db, off.obs(), 0)).toBe('');
   });
 
   it('스핀 뒤 하단 안내는 그 스핀이 남긴 것을 알린다', () => {

@@ -3,7 +3,7 @@ import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
 import { keyCommand } from './input';
-import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, wildCells } from './panel';
+import { cellHint, effectText, enemyText, essenceText, evolveHint, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -356,7 +356,7 @@ async function boot(): Promise<void> {
     const open = ctl.mode === 'prep' && ctl.selected === null ? cellHint(ctl.legal()) : '';
     if (open) label(uiTexts, open, L.panelX, L.panelY - 16, F.s, C.textDim, 0);
     const picked = ctl.mode === 'prep' && ctl.selected !== null ? o.board[ctl.selected] : null;
-    if (picked) label(uiTexts, unitText(db, picked.unit), L.panelX, L.panelY - 16, F.s, C.text, 0);
+    if (picked) label(uiTexts, [unitText(db, picked.unit), evolveHint(db, o, ctl.selected ?? 0)].filter((x) => x !== '').join('  '), L.panelX, L.panelY - 16, F.s, C.text, 0);
 
     // 버튼
     const inPrep = ctl.mode === 'prep';

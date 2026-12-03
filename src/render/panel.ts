@@ -84,6 +84,15 @@ export function unitText(db: ContentDB, unit: string): string {
   return `${def.name}: ${text[def.behavior]}`;
 }
 
+/** 아직 레벨이 모자라 전직 버튼이 없는 칸에 필요한 레벨과 갈래 이름을 알린다. 갈래가 없거나 이미 열렸거나 전직 시스템이 꺼졌으면 '' */
+export function evolveHint(db: ContentDB, obs: Observation, cell: number): string {
+  const c = obs.board[cell];
+  const behavior = c ? db.units[c.unit]?.behavior : undefined;
+  const branches = behavior ? EVOLUTION_PARAMS.branches[behavior] : undefined;
+  if (!c || !branches || obs.sys[EVOLUTION_ID] === undefined || c.level >= EVOLUTION_PARAMS.minLevel) return '';
+  return `Lv${EVOLUTION_PARAMS.minLevel}부터 전직: ${branches.map((b) => BRANCH_NAMES[b.id] ?? b.id).join('/')}`;
+}
+
 const enemyList = (db: ContentDB, enemies: Record<string, number>): string =>
   Object.entries(enemies)
     .map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`)
