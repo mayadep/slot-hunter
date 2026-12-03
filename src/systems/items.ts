@@ -81,9 +81,6 @@ export function makeItems(p: ItemsParams = ITEMS_PARAMS): GameSystem {
       a.shop = a.shop.filter((x) => x !== item);
       return true;
     },
-    extraSpins(_db, s) {
-      return owned(s).reduce((n, d) => n + (d.id === 'extra_spin' ? (d.params.spins ?? 0) : 0), 0);
-    },
     beforeSpin(_db, s, ctx) {
       for (const d of owned(s)) if (d.id.startsWith('wild_') && d.params.cell !== undefined) ctx.wild.push(d.params.cell);
     },
