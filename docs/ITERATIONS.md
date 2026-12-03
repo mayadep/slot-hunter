@@ -1106,3 +1106,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 92/92, 빌드/린트 통과. 화면은 눈으로 확인 못 함
 - 판정: 채택
 - 다음: 구조 가설 (optimize: skill_gap). 다음 체크포인트 #1.151
+
+## #1.147 | Phase 5 | 압박 | 롤백
+- 진단: 보류가 아닌 미통과 없음 → optimize(skill_gap). 곡사가 저지 유닛 바로 뒤만 맞혀서 후열에 누구를 두는지에 대한 압박이 약함
+- 가설: 침뱉이 곡사가 레인의 가장 뒤 유닛을 맞히면 후열 배치를 따져야 해서 skill_gap 이 올라가고 통과 항목은 유지된다
+- 변경(롤백됨): src/core/battle.ts (spitter 대상), src/render/panel.ts, tests/core/battle.test.ts
+- 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 75x4 분할, 비공식): random .050→.050, greedy .285→.287, optimal .687→.683 (CI .63~.73), skill_gap .401→.396, build_entropy 3.72→3.71, top_build .121→.127, skill_winrate_delta .122→.123, decision_spread .0053→.0053, dry 4→4, crash 0, 테스트 92/92
+- 판정: 목표 메트릭 개선 없음 (전부 오차 안) → 롤백
+- 다음: 정보 전달 (연장전 규칙이 전투 화면에 안 보임)
