@@ -10,8 +10,17 @@ const C = theme.color;
 const L = theme.layout;
 const F = theme.font;
 
+const styles = new Map<string, TextStyle>();
+
+/** 같은 크기/색/굵기는 같은 객체를 돌려준다. 새 스타일을 넣으면 Pixi 가 글자를 다시 그리므로 공유하고, 받은 쪽은 수정하지 않는다 */
 function style(size: number, fill: number = C.text, bold = false): TextStyle {
-  return new TextStyle({ fontFamily: F.family, fontSize: size, fill, fontWeight: bold ? 'bold' : 'normal' });
+  const key = `${size}:${fill}:${bold}`;
+  let s = styles.get(key);
+  if (!s) {
+    s = new TextStyle({ fontFamily: F.family, fontSize: size, fill, fontWeight: bold ? 'bold' : 'normal' });
+    styles.set(key, s);
+  }
+  return s;
 }
 
 function drawShape(g: Graphics, kind: ShapeKind, x: number, y: number, size: number, color: number, alpha: number): void {
@@ -195,7 +204,8 @@ async function boot(): Promise<void> {
     }
     used++;
     t.text = text;
-    t.style = style(size, color, bold);
+    const next = style(size, color, bold);
+    if (t.style !== next) t.style = next; // 같은 객체를 다시 넣어도 갱신이 걸린다
     t.anchor.set(anchorX, 0.5);
     t.position.set(anchorX === 0.5 ? clampCenterX(x, t.width) : x, y);
     t.alpha = 1;
