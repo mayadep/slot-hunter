@@ -261,11 +261,11 @@ export function spinText(obs: Observation, spin: SpinResult): string {
 
 /** 준비 단계 하단 안내. 홀드를 골랐으면 홀드가 실제로 하는 일을 먼저, 방금 돌렸으면 그 결과를 알린다. 교체 보호 여부는 시스템 params 에서 읽는다 */
 export function hintText(obs: Observation, holdMask: number, spin: SpinResult | null = null): string {
-  if (holdMask !== 0) return '홀드한 열: 심볼이 멈춘 채 라인 판정에만 쓰여. 그 열은 레벨이 안 올라';
+  if (holdMask !== 0) return '홀드한 열: 심볼이 멈춰서 배치/스택은 없어. 라인이 되면 그 열 유닛도 Lv+1';
   if (spin) return spinText(obs, spin);
   const keeps = obs.sys[AGENCY_ID] !== undefined && AGENCY_PARAMS.protectLevel <= 1;
   const other = keeps ? ', 다른 유닛은 못 덮어' : '';
-  if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 한 줄 3개 = 라인`;
+  if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 한 줄 3개 = 라인(그 줄 Lv+1)`;
   return `전투를 시작하거나 더 돌려. 같은 유닛 = 레벨업${other}`;
 }
 

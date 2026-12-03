@@ -1,6 +1,6 @@
 // render 스모크 테스트: Pixi 없이 컨트롤러 + 뷰모델만으로 한 런을 끝까지 플레이한다.
 import { describe, expect, it } from 'vitest';
-import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
+import { applySpin, beginWave, emptyBoard, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
@@ -319,7 +319,7 @@ describe('render smoke', () => {
     ctl.doSpin();
     ctl.fastForward();
     expect(ctl.toggleHold(0)).toBe(true);
-    expect(hintText(ctl.obs(), ctl.holdMask)).toContain('레벨이 안 올라');
+    expect(hintText(ctl.obs(), ctl.holdMask)).toContain('배치/스택은 없어');
     const column = (): string => JSON.stringify([0, 3, 6].map((i) => ctl.run.board[i]));
     const held = column();
     const units = ctl.run.board.map((c) => c?.unit);
@@ -329,6 +329,16 @@ describe('render smoke', () => {
       if (unit) expect(ctl.run.board[i]?.unit).toBe(unit); // 있는 유닛은 덮이지 않는다
     });
     if (ctl.spin === null || ctl.spin.lines.length === 0) expect(column()).toBe(held);
+  });
+
+  it('홀드한 열도 라인이 되면 레벨이 오른다 (홀드 안내의 근거)', () => {
+    const { db } = makeGame();
+    const board = emptyBoard();
+    board[0] = { unit: 'archer', level: 1 };
+    const symbols = ['archer', 'archer', 'archer', 'blank', 'blank', 'blank', 'blank', 'blank', 'blank'];
+    applySpin(db, board, [0, 0, 0], symbols, [true, false, false], 1);
+    expect(board[0]?.level).toBe(2); // 스택 없이 라인 +1 만
+    expect(board[3]).toBeNull();
   });
 
   it('스핀 뒤 하단 안내는 그 스핀이 남긴 것을 알린다', () => {
