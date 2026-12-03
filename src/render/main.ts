@@ -4,7 +4,7 @@ import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
 import { effectText, enemyText, essenceText, evolvedName,laneText, panelEntries,statusLines, unitText } from './panel';
 import { theme } from './theme';
-import { battleView, boardView, cellCenter, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
+import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
 const C = theme.color;
 const L = theme.layout;
@@ -210,13 +210,9 @@ async function boot(): Promise<void> {
     // 이벤트 → 연출 (표시 전용)
     if (battle) {
       for (const ev of events) {
-        if (ev.t === 'hit' && ev.from === 'unit') {
-          const ex = L.fieldX + (ev.x / db.rules.laneLength) * L.fieldW;
-          popups.push({ text: String(Math.round(ev.amount)), x: ex, y: L.fieldY + ev.lane * L.laneH + L.laneH / 2 - 20, color: C.text, ageMs: 0 });
-        } else if (ev.t === 'leak') {
-          shakeMs = theme.motion.shakeMs;
-          popups.push({ text: `-${ev.amount}`, x: L.fieldX - 25, y: L.fieldY + 20, color: C.danger, ageMs: 0 });
-        }
+        if (ev.t === 'leak') shakeMs = theme.motion.shakeMs;
+        const popup = eventPopup(db, battle, ev);
+        if (popup) popups.push({ ...popup, ageMs: 0 });
       }
     }
     if (popups.length > 120) popups.splice(0, popups.length - 120);

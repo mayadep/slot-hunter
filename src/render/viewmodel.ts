@@ -1,5 +1,5 @@
 // 순수 뷰모델: core 상태 → 그릴 도형 목록. Pixi 비의존 (스모크 테스트 대상). 게임 규칙 없음.
-import type { BattleState, Board, ContentDB, Role, SymbolId } from '../core/index';
+import type { BattleEvent, BattleState, Board, ContentDB, Role, SymbolId } from '../core/index';
 import { theme } from './theme';
 
 export type ShapeKind = 'square' | 'triangle' | 'circle' | 'diamond' | 'hex';
@@ -106,6 +106,27 @@ export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[];
       };
     });
   return { units, enemies };
+}
+
+export interface PopupSpec {
+  text: string;
+  x: number;
+  y: number;
+  color: number;
+}
+
+/** 전투 이벤트 하나를 떠오르는 문구로. 띄울 것이 없으면 null */
+export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): PopupSpec | null {
+  const above = (lane: number): number => laneToPy(lane) - L.popupUp;
+  if (ev.t === 'hit' && ev.from === 'unit') return { text: String(Math.round(ev.amount)), x: xToPx(db, ev.x), y: above(ev.lane), color: theme.color.text };
+  if (ev.t === 'leak') return { text: `-${ev.amount}`, x: L.fieldX - L.leakLeft, y: L.fieldY + L.popupUp, color: theme.color.danger };
+  if (ev.t === 'lane') {
+    // 레인을 옮긴 적은 새 레인 위에 알린다 (순간이동이라 안 알리면 놓친다)
+    const e = b.enemies.find((x) => x.id === ev.enemy);
+    if (!e) return null;
+    return { text: `${db.enemies[e.def]?.name ?? e.def} 레인 이동!`, x: xToPx(db, e.x), y: above(ev.lane) - L.noticeUp, color: theme.color.danger };
+  }
+  return null;
 }
 
 /** 스핀 연출: 시간에 따라 릴 스트립을 스크롤하다 릴마다 순서대로 멈춘다 */

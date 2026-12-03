@@ -63,6 +63,9 @@ export const theme = {
     ringW: 2,
     underGap: 4, // 도형 아래와 감속 밑줄 사이 여백
     underH: 3,
+    popupUp: 20, // 레인 중심에서 피해 문구가 뜨는 높이
+    noticeUp: 24, // 알림 문구는 피해 숫자와 겹치지 않게 더 위
+    leakLeft: 25, // 누수 문구: 전장 왼쪽(기지) 위치
     buttonH: 44,
     holdY: 616, // 홀드 토글 상단
     holdW: 120,

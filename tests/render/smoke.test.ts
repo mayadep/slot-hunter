@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
 import { effectText, enemyText, itemText, laneText, panelEntries,statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
-import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
+import { battleView, boardView, eventPopup, laneToPy, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
@@ -131,6 +131,30 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.under).toBeNull();
     enemy.slowTicks = 5;
     expect(battleView(game.db, battle).enemies[0]?.under).not.toBeNull();
+  });
+
+  it('보스가 레인을 옮기면 새 레인에 알림이 뜬다', () => {
+    const game = makeGame();
+    let seen = false;
+    for (let seed = 1; seed <= 30 && !seen; seed++) {
+      const run = newRun(game, seed, DEFAULT_FLAGS);
+      run.wave = 9; // 보스 웨이브. 두 레인에만 벽을 세워 빈 레인으로 옮기게 한다
+      run.board[2] = { unit: 'shield', level: 7 };
+      run.board[5] = { unit: 'shield', level: 7 };
+      const battle = beginWave(game, run, { recordEvents: true });
+      while (!battle.done && !seen) {
+        battle.events.length = 0;
+        tickBattle(game.db, battle);
+        for (const ev of battle.events) {
+          if (ev.t !== 'lane') continue;
+          seen = true;
+          const popup = eventPopup(game.db, battle, ev);
+          expect(popup?.text).toBe('군주 레인 이동!');
+          expect(popup && popup.y < laneToPy(ev.lane)).toBe(true);
+        }
+      }
+    }
+    expect(seen).toBe(true);
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
