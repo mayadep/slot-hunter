@@ -1010,3 +1010,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 84/84, 빌드/린트 통과. 화면은 눈으로 확인 못 함
 - 판정: 채택
 - 다음: 서약의 cdAdd 가 전직의 cdAdd 를 덮는 규칙 자체 (속사수/성벽이 무효, 관통수/요새의 비용이 줄어듦)
+
+## #1.135 | Phase 5 | 튜닝 | 롤백
+- 진단: 서약의 cdAdd 가 전직의 cdAdd 를 덮어 속사수/성벽 전직이 무효가 되고 관통수/요새의 비용은 줄어듦
+- 가설: 전직이 바꾼 간격 위에 서약 비용을 더하면 모든 선택이 효과를 갖고 skill_gap 이 올라가며 통과 항목은 유지된다
+- 변경: src/systems/meta.ts (onWaveStart), tests/meta.test.ts, tests/render/smoke.test.ts
+- 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 75+80+75+70 분할, 비공식): random .050→.048, greedy .285→.254, optimal .687→.663 (CI .61~.71), skill_gap .401→.409, build_entropy 3.721→3.719, top_build .121→.141, skill_winrate_delta .122→.113, decision_spread .0053→.0053, dry 4→4, run_minutes 26.15. 테스트 85/85, 빌드/린트 통과
+- 판정: 통과 항목은 범위 안이지만 개선 방향은 사실상 그대로이고 greedy 하락 폭이 큼. 관통수+서약처럼 순손해인 조합도 새로 생김. 헛선택은 #1.134 화면 표시로 드러남 → 롤백
+- 다음: 잭팟 선택지가 유닛 이름만 보여 결과(레벨업/교체/만렙 헛사용)를 알 수 없음
