@@ -9,7 +9,7 @@ export interface KeyInput {
   repeat: boolean;
 }
 
-export type KeyCommand = { type: 'hold'; col: number } | { type: 'spin' | 'fight' | 'speed' | 'restart' | 'pause' | 'cancel' };
+export type KeyCommand = { type: 'hold'; col: number } | { type: 'spin' | 'fight' | 'speed' | 'restart' | 'replay' | 'pause' | 'cancel' };
 
 const COMMANDS: Record<string, KeyCommand> = {
   '1': { type: 'hold', col: 0 },
@@ -20,13 +20,14 @@ const COMMANDS: Record<string, KeyCommand> = {
   s: { type: 'speed' },
   n: { type: 'restart' },
   p: { type: 'pause' },
+  r: { type: 'replay' },
   escape: { type: 'cancel' },
 };
 
 /** 게임 행동이 되는 누름인지. 왼쪽 버튼과 터치/펜 접촉은 0 이다. 오른쪽/가운데 클릭은 브라우저 몫이라 골드를 쓰지 않는다 */
 export const isPrimaryPress = (button: number): boolean => button === 0;
 
-const CODES: Record<string, string> = { KeyF: 'f', KeyS: 's', KeyN: 'n', KeyP: 'p', Digit1: '1', Digit2: '2', Digit3: '3', Space: ' ' };
+const CODES: Record<string, string> = { KeyF: 'f', KeyS: 's', KeyN: 'n', KeyP: 'p', KeyR: 'r', Digit1: '1', Digit2: '2', Digit3: '3', Space: ' ' };
 
 /** 눌린 글자. 한글 입력 상태에서는 key 가 자모나 'Process' 로 오므로 그때만 물리 키 위치로 읽는다 (영문 배열은 찍힌 글자가 우선) */
 function pressed(e: KeyInput): string {

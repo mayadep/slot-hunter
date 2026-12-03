@@ -171,6 +171,19 @@ async function boot(): Promise<void> {
     onClick: () => ctl.togglePause(),
   };
 
+  /** 런이 끝난 화면에만 보인다. 정지 버튼과 같은 자리 */
+  const replayButton: Button = {
+    label: '같은 시드 [R]',
+    x: 660,
+    y: L.height - 60,
+    w: 140,
+    h: 44,
+    enabled: () => ctl.mode === 'over',
+    onClick: () => {
+      if (ctl.replay()) popups.length = 0;
+    },
+  };
+
   /** 합법 행동에 따라 매 프레임 달라지는 패널 버튼 */
   const panelButtons = (): Button[] =>
     ctl.panel().map((entry, i) => ({
@@ -186,7 +199,7 @@ async function boot(): Promise<void> {
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
   const buttonAt = (p: { x: number; y: number }): Button | undefined =>
-    [...buttons, pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    [...buttons, ctl.mode === 'over' ? replayButton : pauseButton, ...holdButtons, ...panelButtons()].find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
   app.stage.on('pointerdown', (e) => {
     if (!isPrimaryPress(e.button)) return;
     const hit = buttonAt(e.global);
@@ -219,7 +232,7 @@ async function boot(): Promise<void> {
       ctl.cancel();
       return;
     }
-    const b = cmd.type === 'pause' ? pauseButton : buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
+    const b = cmd.type === 'pause' ? pauseButton : cmd.type === 'replay' ? replayButton : buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
     if (b && b.enabled()) {
       e.preventDefault();
       b.onClick();
@@ -373,7 +386,7 @@ async function boot(): Promise<void> {
 
     // 버튼
     const inPrep = ctl.mode === 'prep';
-    for (const b of [...buttons, ...(battle ? [pauseButton] : []), ...(inPrep ? [...holdButtons, ...panelButtons()] : [])]) {
+    for (const b of [...buttons, ...(battle ? [pauseButton] : []), ...(ctl.mode === 'over' ? [replayButton] : []), ...(inPrep ? [...holdButtons, ...panelButtons()] : [])]) {
       const on = b.enabled();
       const held = holdButtons.indexOf(b);
       const active = held >= 0 && (ctl.holdMask & (1 << held)) !== 0;
@@ -386,7 +399,7 @@ async function boot(): Promise<void> {
     // 배너
     const ban = ctl.banner;
     if (ban || ctl.mode === 'over') {
-      const text = ctl.mode === 'over' ? (run.phase === 'won' ? '승리! 전 웨이브 돌파 — [N] 새 런' : `패배 (웨이브 ${run.wave + 1}) — [N] 새 런`) : (ban?.text ?? '');
+      const text = ctl.mode === 'over' ? (run.phase === 'won' ? '승리! 전 웨이브 돌파 — [N] 새 런 [R] 다시' : `패배 (웨이브 ${run.wave + 1}) — [N] 새 런 [R] 다시`) : (ban?.text ?? '');
       const color = ctl.mode === 'over' ? (run.phase === 'won' ? C.accent : C.danger) : (ban?.color ?? C.text);
       ui.rect(0, L.height / 2 - 40, L.width, 80).fill({ color: C.bg, alpha: 0.75 });
       label(uiTexts, text, L.width / 2, L.height / 2, F.xl, color, 0.5, true);

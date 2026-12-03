@@ -82,6 +82,22 @@ describe('render smoke', () => {
     expect(ctl.requestRestart(4)).toBe(true);
   });
 
+  it('끝난 런만 같은 시드로 처음부터 다시 할 수 있다', () => {
+    expect(keyCommand({ key: 'r', ctrlKey: false, metaKey: false, altKey: false, repeat: false })).toEqual({ type: 'replay' });
+    expect(keyCommand({ key: 'r', ctrlKey: true, metaKey: false, altKey: false, repeat: false })).toBeNull(); // 새로고침은 브라우저 몫
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const start = stateHash(ctl.run);
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(ctl.replay()).toBe(false);
+    expect(ctl.run.spinsUsed).toBe(1);
+    ctl.mode = 'over';
+    expect(ctl.replay()).toBe(true);
+    expect(ctl.mode).toBe('prep');
+    expect(stateHash(ctl.run)).toBe(start);
+  });
+
   it('일시정지는 전투 시간만 멈추고, 풀고 끝낸 결과는 step() 기반 런과 같다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

@@ -250,6 +250,13 @@ export class PlayController {
     return true;
   }
 
+  /** 끝난 런을 같은 시드로 처음부터. 진행 중인 런에서는 아무것도 하지 않는다. 새로 시작했으면 true */
+  replay(): boolean {
+    if (this.mode !== 'over') return false;
+    this.restart(this.run.seed);
+    return true;
+  }
+
   restart(seed: number): void {
     this.restartArmMs = 0;
     this.paused = false;
