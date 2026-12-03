@@ -17,6 +17,7 @@ export const theme = {
     blank: 0x30384f,
     base: 0x5a2a3a,
     shield: 0xa5d8ff, // 방벽이 남은 적의 테두리
+    slow: 0x66e0ff, // 감속 중인 적의 밑줄
   },
   /** 종족 태그 → 색 */
   race: { human: 0x5aa9ff, elf: 0x7cff6b, dwarf: 0xffa94d } as Record<string, number>,
@@ -60,6 +61,8 @@ export const theme = {
     hpBarH: 5,
     ringPad: 4, // 방벽 테두리와 도형 사이 여백
     ringW: 2,
+    underGap: 4, // 도형 아래와 감속 밑줄 사이 여백
+    underH: 3,
     buttonH: 44,
     holdY: 616, // 홀드 토글 상단
     holdW: 120,

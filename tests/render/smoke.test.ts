@@ -126,6 +126,9 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.ring).toBeNull();
     enemy.shield = 5;
     expect(battleView(game.db, battle).enemies[0]?.ring).not.toBeNull();
+    expect(battleView(game.db, battle).enemies[0]?.under).toBeNull();
+    enemy.slowTicks = 5;
+    expect(battleView(game.db, battle).enemies[0]?.under).not.toBeNull();
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {

@@ -246,6 +246,7 @@ async function boot(): Promise<void> {
         drawShape(dyn, s.kind, s.x, s.y, s.size, s.color, s.alpha);
         drawHp(dyn, s);
         if (s.ring !== null) dyn.circle(s.x, s.y, s.size / 2 + L.ringPad).stroke({ color: s.ring, width: L.ringW });
+        if (s.under !== null) dyn.rect(s.x - s.size / 2, s.y + s.size / 2 + L.underGap, s.size, L.underH).fill(s.under);
         if (s.label) label(texts, s.label, s.x, s.y + s.size / 2 + 10, F.s, C.textDim);
       }
     } else {
