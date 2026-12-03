@@ -986,3 +986,11 @@
 - 결과(시드 20261202, #1.130 대비, 전체 규모 random/greedy 2000, optimal 300 = 70+80+80+70 분할, 비공식): random .049→.050 (100/2000, 상한에 정확히 걸림), greedy .278→.285, optimal .693→.687, top_build .125→.121, skill_winrate_delta .120→.122, skill_gap .415→.401, build_entropy 3.722→3.721, decision_spread .0053→.0053, dry 4→4, run_minutes 26.09. crash/무한루프 0, 테스트 82/82, 빌드/린트 통과
 - 판정: 선택이 조용히 무효가 되는 결함 수정이고 통과 항목이 모두 범위 안 → 채택. 개선 방향 지표는 좋아지지 않음 (skill_gap -.014, 오차 안)
 - 다음: random 여유 0. 체크포인트 cp-1.131
+
+## #1.132 | Phase 5 | 튜닝 | 롤백
+- 진단: 전직 정보가 칸에 저장돼 전직한 유닛을 맞바꾸면 전직이 풀리고, 같은 유닛이 그 칸에 돌아오면 다시 붙음. 화면에는 이 결과가 예고되지 않음
+- 가설: 맞바꾸기에서 전직이 유닛을 따라가면(core 에 행동 후 훅 추가) 선택이 조용히 사라지지 않고 통과 항목은 유지된다
+- 변경: src/core/systems.ts, game.ts (afterAction), src/systems/evolution.ts, tests/evolution.test.ts
+- 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 75+80+75+70 분할, 비공식): random .050→.041, greedy .285→.291, optimal .687→.647 (CI .59~.70), skill_gap .401→.356, build_entropy 3.72→3.68, top_build .121→.144, skill_winrate_delta .122→.126, decision_spread .0053→.0052, dry 4→4, run_minutes 26.0. 테스트 83/83, 빌드/린트 통과
+- 판정: 통과 항목은 범위 안이지만 개선 방향 2개가 하락하고 top_build 가 상한에 가까워짐. 칸 단위 전직은 코드에 적힌 설계이기도 해 애매함 → 롤백
+- 다음: 규칙은 두고, 맞바꾸기 선택지에 전직 변화를 예고 (analysis/cmp.ts 는 비교 도구로 남김)
