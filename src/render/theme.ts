@@ -66,6 +66,8 @@ export const theme = {
     panelRows: 11,
     statusY: 76,
     statusGap: 18,
+    enemyTextY: 70, // 다음 웨이브 적 행동 설명 (패널 위, 최대 6줄)
+    enemyTextGap: 12,
   },
 } as const;
 

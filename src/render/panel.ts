@@ -1,6 +1,6 @@
 // 순수 뷰모델: core 의 합법 행동 + 관측 → 행동 패널에 그릴 버튼/상태 문구. Pixi 비의존. 게임 규칙 없음.
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
-import type { Action, ContentDB, Observation, UnitBehaviorId } from '../core/index';
+import type { Action, ContentDB, EnemyBehaviorId, Observation, UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
 import { AGENCY_ID, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
@@ -63,6 +63,24 @@ export function unitText(db: ContentDB, unit: string): string {
     chill: '같은 레인의 적들을 약하게 때리고 느리게 함',
   };
   return `${def.name}: ${text[def.behavior]}`;
+}
+
+/** 적이 전투에서 어떻게 압박하는지 한 줄로. 수치는 콘텐츠 params 에서 읽는다 */
+export function enemyText(db: ContentDB, enemy: string): string {
+  const def = db.enemies[enemy];
+  if (!def) return '';
+  const p = def.params;
+  const secs = (ticks: number): string => `${Number((ticks / db.rules.ticksPerSecond).toFixed(2))}초`;
+  const text: Record<EnemyBehaviorId, string> = {
+    melee: '걸어와서 막아선 유닛을 때림',
+    leaper: '처음 막아선 유닛을 한 번 뛰어넘음',
+    spitter: `거리 ${def.range}에서 ${p.ammo}발 쏜 뒤 근접`,
+    warder: `${secs(p.shieldEvery ?? 0)}마다 같은 레인의 가까운 적에게 방벽`,
+    smasher: '때릴 때 옆 레인 같은 열 유닛도 피해',
+    warlord: `${secs(p.summonEvery ?? 0)}마다 부하 소환, 유닛이 적은 레인으로 이동`,
+  };
+  const leak = def.leak > 1 ? ` (새면 라이프 -${def.leak})` : '';
+  return `${def.name}: ${text[def.behavior]}${leak}`;
 }
 
 function branchText(db: ContentDB, id: string): string {

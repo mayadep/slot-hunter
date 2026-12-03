@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newRun, step, stateHash } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { itemText, panelEntries, statusLines, unitText } from '../../src/render/panel';
+import { enemyText, itemText, panelEntries, statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -72,6 +72,15 @@ describe('render smoke', () => {
       expect(unitText(game.db, unit.id)).toContain(`${unit.name}: `);
       expect(unitText(game.db, unit.id)).not.toContain('undefined');
     }
+  });
+
+  it('모든 적에 행동 설명이 있다', () => {
+    const game = makeGame();
+    for (const enemy of Object.values(game.db.enemies)) {
+      expect(enemyText(game.db, enemy.id)).toContain(`${enemy.name}: `);
+      expect(enemyText(game.db, enemy.id)).not.toContain('undefined');
+    }
+    expect(enemyText(game.db, 'warder')).toContain('3초마다');
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
