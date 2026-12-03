@@ -340,7 +340,7 @@ export function hintText(obs: Observation, holdMask: number, spin: SpinResult | 
   if (obs.spinsUsed === 0 && canFight) return `진형이 다 자라서 스핀 없이 전투해도 돼. 스핀: 같은 유닛 = 레벨업`;
   // 전투는 보드를 바꾸지 않는다: 쓰러진 유닛도 다음 전투에 다시 나온다는 것을 웨이브 시작에 알린다
   if (obs.spinsUsed === 0 && fallen > 0) return `쓰러진 ${fallen}기는 다시 일어나. 스핀: 같은 유닛 = 레벨업${other}`;
-  if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 한 줄 3개 = 라인(그 줄 Lv+1)`;
+  if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 가로·세로·대각 3개 = 라인(Lv+1)`;
   if (!canSpin) return '더 돌릴 수 없어. 전투를 시작해';
   return `전투를 시작하거나 더 돌려. 같은 유닛 = 레벨업${other}`;
 }

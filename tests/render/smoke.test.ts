@@ -438,6 +438,7 @@ describe('render smoke', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
     expect(hintText(ctl.obs(), 0)).toContain('다른 유닛은 못 덮어');
+    expect(hintText(ctl.obs(), 0)).toContain('가로·세로·대각 3개 = 라인'); // core LINES 는 대각선도 센다
     ctl.doSpin();
     ctl.fastForward();
     expect(ctl.toggleHold(0)).toBe(true);
