@@ -37,7 +37,9 @@ export const roleShape = (role: Role | undefined): ShapeKind =>
   role === 'tank' ? 'square' : role === 'melee' ? 'triangle' : role === 'ranged' ? 'circle' : role === 'support' ? 'diamond' : 'hex';
 
 export const xToPx = (db: ContentDB, x: number): number => L.fieldX + (x / db.rules.laneLength) * L.fieldW;
-export const laneToPy = (lane: number): number => L.fieldY + lane * L.laneH + L.laneH / 2;
+/** 가운데 정렬 문구가 화면 밖으로 잘리지 않게 중심 x 를 안쪽으로 당긴다 */
+export const clampCenterX = (x: number, width: number): number => Math.max(width / 2 + L.edgePad, Math.min(x, L.width - width / 2 - L.edgePad));
+export const laneToPy =(lane: number): number => L.fieldY + lane * L.laneH + L.laneH / 2;
 
 export function unitColor(db: ContentDB, unitId: string): number {
   const def = db.units[unitId];

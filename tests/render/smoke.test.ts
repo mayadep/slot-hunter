@@ -5,10 +5,16 @@ import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
-import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
+import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
 
 describe('render smoke', () => {
+  it('가운데 정렬 문구는 화면 좌우 끝에서 안쪽으로 당겨진다', () => {
+    expect(clampCenterX(600, 100)).toBe(600);
+    expect(clampCenterX(1210, 170)).toBe(1280 - 85 - 4);
+    expect(clampCenterX(10, 100)).toBe(54);
+  });
+
   it('홀드, 칸 선택, 패널 행동이 core 의 합법 행동을 그대로 실행한다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

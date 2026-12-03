@@ -54,6 +54,7 @@ export const theme = {
     laneH: 150,
     laneTextX: 6, // 레인 등장 예고 문구의 왼쪽 여백
     laneTextUp: 15, // 레인 아래 경계에서 예고 문구 중심까지
+    edgePad: 4, // 가운데 정렬 문구와 화면 좌우 끝 사이 최소 여백
     cellSize: 96,
     unitSize: 34,
     effectUp: 27, // 칸 아래에서 효과 문구 중심까지 (유닛 이름 줄 위)

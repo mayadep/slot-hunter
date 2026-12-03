@@ -4,7 +4,7 @@ import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
 import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
-import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
+import { battleView, boardView, cellCenter, clampCenterX,eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
 const C = theme.color;
 const L = theme.layout;
@@ -197,7 +197,7 @@ async function boot(): Promise<void> {
     t.text = text;
     t.style = style(size, color, bold);
     t.anchor.set(anchorX, 0.5);
-    t.position.set(x, y);
+    t.position.set(anchorX === 0.5 ? clampCenterX(x, t.width) : x, y);
     t.alpha = 1;
     container.addChild(t);
   };
