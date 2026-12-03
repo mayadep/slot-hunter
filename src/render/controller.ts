@@ -82,6 +82,12 @@ export class PlayController {
     return this.battle ? { ...o, lives: Math.max(0, o.lives - this.battle.leaked) } : o;
   }
 
+  /** 화면에서 홀드로 표시할 열. 스핀을 누르면 holdMask 는 비워지므로 릴이 도는 동안은 그 스핀이 지킨 열 */
+  shownHoldMask(): number {
+    if (this.mode !== 'spinning' || !this.spin) return this.holdMask;
+    return this.spin.heldReels.reduce((mask, held, col) => (held ? mask | (1 << col) : mask), 0);
+  }
+
   private fxCache:{ key: string; fx: Map<number, Record<string, number>> } | null = null;
 
   /** 지금 진형으로 전투를 시작하면 칸마다 붙을 행동 변경. 복제한 런에서 core 로 전투를 만들어 읽는다 (원본은 건드리지 않음) */

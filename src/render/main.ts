@@ -278,7 +278,7 @@ async function boot(): Promise<void> {
       for (const cell of boardView(db, run.board, shown, [false, false, false])) {
         const half = L.cellSize / 2;
         const edge =
-          ctl.selected === cell.index ? C.accent : lineCells.has(cell.index) ? C.gold : ctl.holdMask & (1 << (cell.index % 3)) ? C.text : C.grid;
+          ctl.selected === cell.index ? C.accent : lineCells.has(cell.index) ? C.gold : ctl.shownHoldMask() & (1 << (cell.index % 3)) ? C.text : C.grid;
         dyn.rect(cell.x - half, cell.y - half, L.cellSize, L.cellSize).fill({ color: C.panel }).stroke({ color: edge, width: edge === C.grid ? 1 : 3 });
         if (wild.has(cell.index)) {
           const inner = L.cellSize - 2 * L.wildInset;
