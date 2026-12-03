@@ -78,8 +78,17 @@ export class PlayController {
     return this.mode === 'prep' ? legalActions(this.game, this.run) : [];
   }
 
-  /** 행동 패널 항목. 서약/구매/교환/맞바꾸기/전직/잭팟은 복제한 런에서 미리 실행해 본 결과를 라벨에 반영한다 */
+  private panelCache: { key: string; entries: PanelEntry[] } | null = null;
+
+  /** 화면이 매 프레임 부르므로 런/선택/모드가 그대로면 지난 결과를 돌려준다 (미리 실행은 복제 비용이 든다) */
   panel(): PanelEntry[] {
+    const key = JSON.stringify([this.mode, this.selected, this.run]);
+    if (this.panelCache?.key !== key) this.panelCache = { key, entries: this.buildPanel() };
+    return this.panelCache.entries;
+  }
+
+  /** 행동 패널 항목. 서약/구매/교환/맞바꾸기/전직/잭팟은 복제한 런에서 미리 실행해 본 결과를 라벨에 반영한다 */
+  private buildPanel(): PanelEntry[] {
     const before = this.obs();
     return panelEntries(this.game.db, this.legal(), this.selected).map((entry) => {
       const { type } = entry.action;

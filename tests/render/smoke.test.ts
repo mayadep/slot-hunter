@@ -234,6 +234,22 @@ describe('render smoke', () => {
     expect(line()).toContain('0/3');
   });
 
+  it('패널은 상태와 선택이 그대로면 다시 만들지 않고, 바뀌면 다시 만든다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board[0] = { unit: 'archer', level: 4 };
+    const first = ctl.panel();
+    expect(ctl.panel()).toBe(first);
+    ctl.selectCell(0);
+    const picked = ctl.panel();
+    expect(picked).not.toBe(first);
+    expect(picked.some((e) => e.action.type === 'evolve')).toBe(true);
+    ctl.run.board[0] = null; // 런 내용이 바뀌면 같은 객체라도 다시 만든다
+    expect(ctl.panel().some((e) => e.action.type === 'evolve')).toBe(false);
+    ctl.doSpin();
+    expect(ctl.panel()).toEqual([]);
+  });
+
   it('하단 안내는 홀드를 고르면 홀드 규칙을 알리고, 그 설명은 core 동작과 일치한다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
