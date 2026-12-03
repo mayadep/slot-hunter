@@ -341,6 +341,25 @@ describe('render smoke', () => {
     expect(board[3]).toBeNull();
   });
 
+  it('상점 진열은 살 수 없을 때 상태 줄에 필요한 재화와 함께 보이고, 살 수 있으면 패널로 옮겨간다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const items = ctl.run.sys.items as { coins: number; owned: string[]; shop: string[] };
+    const line = (): string => statusLines(ctl.obs()).find((l) => l.startsWith('코인')) ?? '';
+    const buys = (type: string): number => ctl.panel().filter((e) => e.action.type === type).length;
+    expect(line()).toContain(`상점(코인 ${ITEMS_PARAMS.price}부터): `);
+    expect(buys('buy')).toBe(0);
+    items.coins = ITEMS_PARAMS.price;
+    expect(line()).not.toContain('상점');
+    expect(buys('buy')).toBe(items.shop.length);
+    items.owned = [items.shop.shift() as string];
+    expect(line()).toContain(`교체(정수 ${ITEMS_PARAMS.exchangeEssence}부터): `);
+    expect(buys('exchange')).toBe(0);
+    ctl.run.essence = ITEMS_PARAMS.exchangeEssence;
+    expect(line()).not.toContain('교체');
+    expect(buys('exchange')).toBe(items.shop.length);
+  });
+
   it('스핀 뒤 하단 안내는 그 스핀이 남긴 것을 알린다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

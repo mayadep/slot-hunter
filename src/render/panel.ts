@@ -230,12 +230,21 @@ export function statusLines(obs: Observation): string[] {
     out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}`);
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
-  if (items) out.push(`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`);
+  if (items) out.push([`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));
   const meta = obs.sys[META_ID] as MetaState | undefined;
   const vow = meta?.vow ? (VOW_NAMES[meta.vow] ?? meta.vow) : '';
   const last = [agency ? gaugeText(agency.gauge) : '', vow].filter((x) => x !== '').join('  ');
   if (last) out.push(last);
   return out;
+}
+
+/** 아직 살 수 없는 이번 웨이브 진열품과 필요한 재화. 살 수 있게 되면 행동 패널에 버튼으로 나오므로 '' */
+function shopText(items: ItemsState, essence: number): string {
+  const full = items.owned.length >= ITEMS_PARAMS.slots;
+  const affordable = full ? essence >= ITEMS_PARAMS.exchangeEssence : items.coins >= ITEMS_PARAMS.price;
+  if (affordable || items.shop.length === 0) return '';
+  const need = full ? `교체(정수 ${ITEMS_PARAMS.exchangeEssence}부터)` : `상점(코인 ${ITEMS_PARAMS.price}부터)`;
+  return `${need}: ${items.shop.map(itemName).join('/')}`;
 }
 
 /** 잭팟 게이지와 차고 비는 조건. 가득 차도 쓰기 전에 소득 있는 스핀이 나오면 비워지므로 그것을 알린다 */
