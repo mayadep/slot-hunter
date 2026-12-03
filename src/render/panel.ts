@@ -132,7 +132,7 @@ export function overText(db: ContentDB, obs: Observation, leaks: readonly Record
 /** 전투 중 연장전 안내. 시작 warnSeconds 초 전부터는 남은 시간을, 시작한 뒤에는 바뀐 규칙을 알린다. 그 전에는 '' */
 export function overtimeText(db: ContentDB, tick: number, warnSeconds: number): string {
   const left = Math.ceil((db.rules.overtimeTick - tick) / db.rules.ticksPerSecond);
-  if (tick >= db.rules.overtimeTick) return '연장전: 회복·감속 불가, 적이 저지를 무시하고 진군';
+  if (tick >= db.rules.overtimeTick) return '연장전: 회복·감속 불가, 적은 저지 무시';
   return left <= warnSeconds ? `연장전까지 ${left}초` : '';
 }
 

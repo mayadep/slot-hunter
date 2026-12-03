@@ -1,7 +1,7 @@
 // 화면 문구의 추정 폭으로 겹침/잘림 후보를 찾는다 (진단 전용, 판정에 쓰지 않음).
 // 실제 글꼴 측정이 아니다: 한글/전각 0.92em, 그 외(Consolas) 0.55em 로 어림한다.
 import { PlayController } from '../src/render/controller';
-import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, overText, statusLines, unitText, vowHint } from '../src/render/panel';
+import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, vowHint } from '../src/render/panel';
 import { theme } from '../src/render/theme';
 import { makeGame, parseFlags } from '../src/sim/setup';
 
@@ -47,6 +47,11 @@ for (let seed = 1; seed <= runs; seed++) {
     const enemyRight = enemies.length > 0 ? L.panelX : L.width;
     statusLines(o).forEach((line, i) => check(`status${i} (적 설명 시작 x까지)`, line, F.s, enemyRight - 20));
     for (const id of enemies) check('enemyText', enemyText(db, id), F.s, L.width - L.panelX);
+    // 정지한 전투: 연장전 안내(오른쪽 정렬)와 높이가 겹치는 설명 줄은 그 왼쪽에서 끝나야 한다
+    const overtimeLeft = L.width - 20 - width(overtimeText(db, db.rules.overtimeTick, theme.motion.overtimeWarnSec), F.s);
+    enemies.forEach((id, i) => {
+      if (L.enemyTextY + i * L.enemyTextGap + F.s / 2 > L.overtimeY - F.s / 2) check('enemyText (연장전 안내 왼쪽까지)', enemyText(db, id), F.s, overtimeLeft - L.panelX);
+    });
     o.nextWave.lanes.forEach((l) => check('laneText', laneText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
     ctl.lastLeaks.forEach((l) => check('leakText', leakText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
     const summary = Object.entries(o.nextWave.enemies).map(([id, c]) => `${db.enemies[id]?.name ?? id}x${c}`).join(' ');

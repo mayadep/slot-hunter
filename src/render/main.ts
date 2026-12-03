@@ -334,8 +334,8 @@ async function boot(): Promise<void> {
       if (overtime) label(uiTexts, overtime, L.width - 20, L.overtimeY, F.s, C.danger, 1, true);
     }
 
-    // 다음 웨이브 적의 행동 예고 (준비 단계, 스핀 연출 포함)
-    if (ctl.showsForecast())
+    // 다음 웨이브(전투 중에는 지금 웨이브) 적의 행동 설명 (준비 단계, 스핀 연출, 정지한 전투)
+    if (ctl.showsEnemyText())
       Object.keys(o.nextWave.enemies).forEach((id, i) => label(uiTexts, enemyText(db, id), L.panelX, L.enemyTextY + i * L.enemyTextGap, F.s, C.textDim, 0));
     // 레인별 등장 예고 (각 레인 아래쪽, 칸 밑 빈 띠)
     if (ctl.showsForecast())

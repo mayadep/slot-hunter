@@ -87,6 +87,11 @@ export class PlayController {
     return this.mode === 'prep' || this.mode === 'spinning';
   }
 
+  /** 적 행동 설명을 보일지. 예고와 같이 보이고, 정지한 전투에서도 눈앞의 적을 읽을 수 있게 다시 보인다 */
+  showsEnemyText(): boolean {
+    return this.showsForecast() || (this.mode === 'battle' && this.paused);
+  }
+
   /** 화면에서 홀드로 표시할 열. 스핀을 누르면 holdMask 는 비워지므로 릴이 도는 동안은 그 스핀이 지킨 열 */
   shownHoldMask(): number {
     if (this.mode !== 'spinning' || !this.spin) return this.holdMask;

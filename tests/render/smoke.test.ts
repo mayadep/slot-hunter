@@ -782,6 +782,24 @@ describe('render smoke', () => {
     expect(statusLines(ctl.obs(), true)[0]).not.toContain('골드 부족');
   });
 
+  it('적 행동 설명은 전투 중에는 숨고, 정지하면 지금 웨이브의 것이 다시 보인다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    expect(ctl.showsEnemyText()).toBe(true);
+    ctl.fastForward();
+    const enemies = ctl.obs().nextWave.enemies;
+    expect(ctl.doFight()).toBe(true);
+    expect(ctl.showsEnemyText()).toBe(false);
+    ctl.togglePause();
+    expect(ctl.showsEnemyText()).toBe(true);
+    expect(ctl.showsForecast()).toBe(false);
+    expect(ctl.shownObs().nextWave.enemies).toEqual(enemies);
+    ctl.togglePause();
+    ctl.fastForward();
+    expect(ctl.showsEnemyText()).toBe(true);
+  });
+
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
