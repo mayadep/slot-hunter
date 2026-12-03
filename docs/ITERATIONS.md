@@ -1074,3 +1074,11 @@
 - 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 64+80+80+76 분할, 비공식): random .050→.041, greedy .285→.264, optimal .687→.673 (CI .62~.72), skill_gap .401→.409, build_entropy 3.72→3.69, top_build .121→.149, skill_winrate_delta .122→.116, decision_spread .0053→.0054, dry 4→4, crash 0
 - 판정: 개선 방향은 오차 안이고 우선 지표 top_build_share 가 상한(.15) 바로 밑까지 악화 → 롤백
 - 다음: 정보 전달 (경제: 이자 규칙이 화면에 없음)
+
+## #1.143 | Phase 5 | 폴리시 | 채택
+- 진단: 골드를 남기면 이자가 붙는데(스핀을 더 돌릴지의 핵심 근거) 화면 어디에도 안 보임
+- 가설: 상태 줄에 전투 뒤 받는 골드와 이자를 쓰면 규칙 변경 없이 경제 결정의 근거가 생긴다
+- 변경: src/systems/agency.ts (수입 계산을 waveIncome 으로 분리, 동작 동일), src/render/panel.ts (statusLines), tests/render/smoke.test.ts
+- 결과(시드 20261202, 2000런): random .050, greedy .285 (#1.131 과 일치). optimal 은 규칙 동일이라 재측정 안 함. 테스트 90/90, 빌드/린트 통과. 화면은 눈으로 확인 못 함
+- 판정: 채택
+- 다음: 칸 선택 안내가 첫 스핀 전에는 안 뜸 (전직/잭팟은 그때도 가능)

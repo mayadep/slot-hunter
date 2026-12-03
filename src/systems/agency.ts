@@ -43,6 +43,12 @@ export const popcount = (m: number): number => (m & 1) + ((m >> 1) & 1) + ((m >>
 /** n번째(0-base) 스핀 비용. 첫 스핀 무료, 이후 1,2,3... 웨이브마다 초기화 */
 export const spinCost = (spinsUsed: number): number => spinsUsed;
 
+/** 지금 골드를 남긴 채 웨이브가 끝나면 받는 수입과 그중 이자 */
+export function waveIncome(gold: number, p: AgencyParams = AGENCY_PARAMS): { total: number; interest: number } {
+  const interest = Math.min(p.interestCap, Math.floor(gold / p.interestPer));
+  return { total: p.incomePerWave + interest, interest };
+}
+
 function st(s: RunState): AgencyState {
   return s.sys[AGENCY_ID] as AgencyState;
 }
@@ -137,7 +143,7 @@ export function makeAgency(p: AgencyParams = AGENCY_PARAMS): GameSystem {
     },
     onWaveEnd(_db, s) {
       const a = st(s);
-      a.gold += p.incomePerWave + Math.min(p.interestCap, Math.floor(a.gold / p.interestPer));
+      a.gold += waveIncome(a.gold, p).total;
       a.holdsLeft = p.holdsPerWave;
       a.swapsLeft = p.swapsPerWave;
     },

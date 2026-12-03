@@ -2,7 +2,7 @@
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
 import type { Action, ContentDB, EnemyBehaviorId, Observation, SpinResult, UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
-import { AGENCY_ID, AGENCY_PARAMS, spinCost, type AgencyState } from '../systems/agency';
+import { AGENCY_ID, AGENCY_PARAMS, spinCost, waveIncome, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
 import { ITEMS_ID, ITEMS_PARAMS, type ItemsState } from '../systems/items';
 import { META_ID, VOWS, type MetaState } from '../systems/meta';
@@ -193,7 +193,8 @@ export function statusLines(obs: Observation): string[] {
   const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
   if (agency) {
     const spin = obs.spinsUsed < obs.spinsPerWave ? `다음 스핀 ${spinCost(obs.spinsUsed)}` : '스핀 끝';
-    out.push(`골드 ${agency.gold} (${spin})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}  잭팟 게이지 ${agency.gauge}/${AGENCY_PARAMS.gaugeMax}`);
+    const income = waveIncome(agency.gold);
+    out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}  잭팟 게이지 ${agency.gauge}/${AGENCY_PARAMS.gaugeMax}`);
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
   if (items) out.push(`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`);

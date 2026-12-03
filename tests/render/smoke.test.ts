@@ -47,6 +47,20 @@ describe('render smoke', () => {
     expect(statusLines(ctl.obs())[0]).toMatch(/잭팟 게이지 \d\/3/);
   });
 
+  it('상태 줄의 전투 뒤 수입은 실제로 받는 골드와 같다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const gold = (): number => Number(/골드 (\d+)/.exec(statusLines(ctl.obs())[0] ?? '')?.[1]);
+    for (let w = 0; w < 3 && ctl.run.phase === 'prep'; w++) {
+      step(game, ctl.run, { type: 'spin' });
+      const before = gold();
+      const m = /전투 뒤 \+(\d+) 중 이자 (\d+)/.exec(statusLines(ctl.obs())[0] ?? '');
+      expect(m).not.toBeNull();
+      step(game, ctl.run, { type: 'fight' });
+      expect(gold()).toBe(before + Number(m?.[1]));
+    }
+  });
+
   it('칸 효과 미리보기는 합쳐진 결과를 보여주고 런 상태를 바꾸지 않는다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
