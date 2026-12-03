@@ -72,15 +72,19 @@ export function unitText(db: ContentDB, unit: string): string {
   const def = db.units[unit];
   if (!def) return '';
   const p = def.params;
-  const elfLine = SYNERGY_PARAMS.elfPierce > 0 && def.tags.includes('elf') ? ' (가로줄에 엘프 2기면 관통)' : '';
+  // 엘프 사선: 누가 엘프로 세어지는지 이름으로 쓰고, 관통을 받지 않는 엘프에게도 기여한다는 것을 알린다
+  const synergy = SYNERGY_PARAMS.elfPierce > 0 && def.tags.includes('elf');
+  const elves = Object.values(db.units).filter((u) => u.tags.includes('elf')).map((u) => u.name).join('·');
+  const elfLine = synergy ? ` (가로줄 ${elves} 2기면 관통)` : '';
+  const elfHelp = synergy ? ' (같은 가로줄 궁수의 관통을 도움)' : '';
   const armor = p.armor !== undefined && p.armor < 1 ? `받는 피해 ${Math.round((1 - p.armor) * 100)}% 감소, ` : '';
   const text: Record<UnitBehaviorId, string> = {
     guard: `${armor}같은 레인의 가까운 적 타격, ${p.stunEvery}타마다 기절`,
     cleave: '같은 레인에서 닿는 적을 한꺼번에 벰',
-    shoot: `같은 레인의 가장 앞 적 사격${elfLine}`,
+    shoot: `같은 레인 가장 앞 적 사격${elfLine}`,
     bombard: `레인을 가리지 않는 범위 포격, 거리 ${p.minRange} 안의 적은 못 노림`,
     heal: '자기/옆 레인에서 가장 다친 아군 회복 (연장전에는 불가)',
-    chill: '같은 레인의 적들을 약하게 때리고 느리게 함',
+    chill: `같은 레인의 적들을 약하게 때리고 느리게 함${elfHelp}`,
   };
   return `${def.name}: ${text[def.behavior]}`;
 }

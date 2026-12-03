@@ -542,6 +542,17 @@ describe('render smoke', () => {
     }
   });
 
+  it('엘프 사선에 세어지는 유닛을 알리고, 서리술사는 실제 전투에서 궁수의 관통을 켠다', () => {
+    const game = makeGame();
+    expect(unitText(game.db, 'archer')).toContain('궁수·서리술사 2기면 관통');
+    expect(unitText(game.db, 'frost')).toContain('궁수의 관통을 도움');
+    expect(unitText(game.db, 'blade')).not.toContain('관통');
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    run.board[0] = { unit: 'archer', level: 1 };
+    run.board[1] = { unit: 'frost', level: 1 };
+    expect(beginWave(game, run).units.find((u) => u.cell === 0)?.fx.pierce).toBe(1);
+  });
+
   it('피해를 덜 받는 유닛은 설명에 감소율을 쓰고, 그 값은 실제 전투 규칙의 armor 다', () => {
     const { db } = makeGame();
     expect(unitText(db, 'shield')).toContain(`받는 피해 ${Math.round((1 - (db.units.shield?.params.armor ?? 1)) * 100)}% 감소`);
