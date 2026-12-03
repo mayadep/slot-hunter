@@ -309,8 +309,10 @@ export function swapNote(before: Observation, after: Observation, a: number, b: 
     const had = evolvedName(before, from);
     const now = evolvedName(after, to);
     if (had === now) continue;
-    if (had) out.push(`${had} 전직 풀림`);
-    if (now) out.push(`${now} 전직 붙음`);
+    // 풀리면서 다른 전직이 붙으면 한 토막으로 (두 유닛이 서로 그러면 네 토막이 버튼 폭을 넘는다)
+    if (had && now) out.push(`전직 ${had}→${now}`);
+    else if (had) out.push(`${had} 전직 풀림`);
+    else if (now) out.push(`${now} 전직 붙음`);
   }
   return out.join(', ');
 }

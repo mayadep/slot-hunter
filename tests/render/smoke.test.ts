@@ -190,6 +190,21 @@ describe('render smoke', () => {
     expect(ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → A중열'))?.label).not.toContain('전직');
   });
 
+  it('전직한 같은 유닛끼리 맞바꾸면 바뀌는 전직을 한 토막씩 알린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.run.board.fill(null);
+    ctl.run.board[0] = { unit: 'archer', level: 4 };
+    ctl.run.board[1] = { unit: 'archer', level: 5 };
+    expect(ctl.perform({ type: 'evolve', cell: 0, branch: 'piercer' })).toBe(true);
+    expect(ctl.perform({ type: 'evolve', cell: 1, branch: 'rapid' })).toBe(true);
+    ctl.selectCell(0);
+    const label = ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → A중열'))?.label;
+    expect(label).toBe('맞바꾸기 → A중열\n전직 관통수→속사수, 전직 속사수→관통수');
+  });
+
   it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
