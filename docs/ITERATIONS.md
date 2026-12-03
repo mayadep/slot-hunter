@@ -970,3 +970,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 돌파 기록 합이 잃은 라이프와 일치하는 것 테스트. 테스트 80/80, 빌드/린트 통과. 화면은 눈으로 확인 못 함
 - 판정: 채택
 - 다음: 보류가 아닌 미통과 항목이 없음. optimize(skill_gap) 구조 가설 1개
+
+## #1.130 | Phase 5 | 압박 | 채택
+- 진단: 보류가 아닌 미통과 없음 → optimize(skill_gap). 전열 하나만 세우면 뒤의 약한 유닛은 거의 맞지 않아 후열 구성에 대가가 없음. random 은 상한 .050 에 걸려 있음
+- 가설: 침뱉이 사격이 저지 유닛 바로 뒤 유닛에게 넘어가면(곡사) 뒤 줄 배치를 따져야 해서 skill_gap 이 올라가고 통과 항목은 유지된다
+- 변경: src/core/battle.ts (spitter 사격 대상), src/render/panel.ts (적 설명 문구), tests/core/battle.test.ts
+- 결과(시드 20261202, 전체 규모 random/greedy 2000, optimal 300 = 60+80+80+80 분할, analysis/fulljudge.ts 비공식): skill_gap .39→.415, build_entropy 3.69→3.72, random .050→.049, greedy .286→.278, optimal .677→.693 (CI .64~.74), top_build .138→.125, skill_winrate_delta .126→.120, decision_spread .0052→.0053, PTR .033→.033, dry 4→4, early_death 0→0, run_minutes 26.0, magnitude_max 3120. crash/무한루프 0, 테스트 81/81(결정론 포함), 빌드/린트 통과
+- 판정: 개선 방향 2개 상승 + 통과 항목 유지 → 채택. skill_gap 상승폭(.025)은 optimal 300런 오차 안이라 확실한 개선이라고 보긴 어려움
+- 다음: 체크포인트(#1.131). random .049 라 Q-72(서약 덮어쓰기) 재시도 여유가 약 2런뿐

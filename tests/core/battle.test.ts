@@ -59,6 +59,22 @@ describe('battle', () => {
     expect(b.events.some((ev) => ev.t === 'hit' && ev.from === 'enemy')).toBe(true);
   });
 
+  it('침뱉이 사격은 저지 유닛 바로 뒤 유닛에게 넘어가고, 뒤가 비면 저지 유닛이 맞는다', () => {
+    const shots = (board: Board): Set<number> => {
+      const b = createBattle(db, board, plan([{ enemy: 'spitter', lane: 0, tick: 0 }]), makeStream(1), { lives: 99, recordEvents: true });
+      for (let i = 0; i < 200; i++) tickBattle(db, b);
+      return new Set(b.events.flatMap((ev) => (ev.t === 'hit' && ev.from === 'enemy' ? [ev.target] : [])));
+    };
+    const alone = emptyBoard();
+    alone[2] = { unit: 'shield', level: 1 };
+    expect([...shots(alone)]).toEqual([2]);
+    const backed = emptyBoard();
+    backed[2] = { unit: 'shield', level: 7 };
+    backed[1] = { unit: 'shield', level: 7 };
+    backed[0] = { unit: 'shield', level: 7 };
+    expect([...shots(backed)]).toEqual([1]); // 한 칸 뒤만 (맨 뒤는 안 맞음)
+  });
+
   it('회복만 하는 교착도 연장전 규칙으로 틱 상한 전에 끝난다', () => {
     const board = emptyBoard();
     board[2] = { unit: 'cleric', level: 7 };

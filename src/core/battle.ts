@@ -172,7 +172,8 @@ function enemyAct(db: ContentDB, b: BattleState, e: EnemyEntity, overtime: boole
     // 원거리: 탄약이 남아 있으면 사거리에서 멈추고 사격
     if (def.behavior === 'spitter' && e.ammo > 0 && dist <= def.range) {
       if (e.cd === 0) {
-        damageUnit(db, b, blocker, e.atk);
+        // 곡사: 저지 유닛 바로 뒤에 유닛이 있으면 그쪽을 맞힌다
+        damageUnit(db, b, findBlocker(b, e.lane, blocker.x) ?? blocker, e.atk);
         e.ammo--;
         e.cd = def.cooldown;
       }

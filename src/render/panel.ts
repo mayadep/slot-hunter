@@ -109,7 +109,7 @@ export function enemyText(db: ContentDB, enemy: string): string {
   const text: Record<EnemyBehaviorId, string> = {
     melee: '걸어와서 막아선 유닛을 때림',
     leaper: '처음 막아선 유닛을 한 번 뛰어넘음',
-    spitter: `거리 ${def.range}에서 ${p.ammo}발 쏜 뒤 근접`,
+    spitter: `거리 ${def.range}에서 앞 유닛 뒤로 ${p.ammo}발 곡사 뒤 근접`,
     warder: `${secs(p.shieldEvery ?? 0)}마다 같은 레인의 가까운 적에게 방벽`,
     smasher: '때릴 때 옆 레인 같은 열 유닛도 피해',
     warlord: `${secs(p.summonEvery ?? 0)}마다 부하 소환, 유닛이 적은 레인으로 이동`,
