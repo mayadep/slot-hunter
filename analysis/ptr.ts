@@ -1,7 +1,8 @@
 // advisory: greedy sim 결과로 power_threat 통과 비율/비보스 중앙값과 요약 지표를 본다 (eval 계산 함수를 읽기만).
 // 사용: tsx analysis/ptr.ts <greedy.json> [random.json]
 import { readFileSync } from 'node:fs';
-import { earlyDeathRate, maxDryStreak, median, powerThreatCurve, quantile, skillWinrateDelta, winrate, type RunRec } from '../eval/metrics';
+import { earlyDeathRate, maxDryStreak, median, powerThreatCurve, quantile, skillWinrateDelta, winrate } from '../eval/metrics';
+import type { RunRec } from '../eval/types';
 
 const load = (f: string): RunRec[] => (JSON.parse(readFileSync(f, 'utf8')) as { records: RunRec[] }).records;
 const g = load(process.argv[2] as string);
