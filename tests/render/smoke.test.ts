@@ -422,6 +422,24 @@ describe('render smoke', () => {
     expect(unitText(db, 'blade')).not.toContain('받는 피해');
   });
 
+  it('전투에서 유닛이 쓰러진 다음 웨이브 시작에는 다시 일어난다고 알리고, 보드에는 그대로 남아 있다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.run.board.fill(null);
+    // 때리지 못하는 사제만 세워서 쓰러지게 한다
+    for (const cell of [2, 5, 8]) ctl.run.board[cell] = { unit: 'cleric', level: 1 };
+    const board = structuredClone(ctl.run.board);
+    expect(ctl.doFight()).toBe(true);
+    ctl.fastForward();
+    const fallen = ctl.lastWave?.unitDeaths ?? 0;
+    expect(fallen).toBeGreaterThan(0);
+    expect(ctl.run.board).toEqual(board);
+    expect(hintText(ctl.obs(), 0, ctl.spin, fallen)).toContain(`쓰러진 ${fallen}기는 다시 일어나`);
+    expect(hintText(ctl.obs(), 0, ctl.spin, 0)).not.toContain('쓰러진');
+  });
+
   it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {
     const { db } = makeGame();
     const start = db.rules.overtimeTick;
