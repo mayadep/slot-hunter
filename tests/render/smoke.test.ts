@@ -5,7 +5,7 @@ import { PlayController } from '../../src/render/controller';
 import { keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, vowHint, wildCells } from '../../src/render/panel';
 import { AGENCY_PARAMS } from '../../src/systems/agency';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
@@ -463,6 +463,16 @@ describe('render smoke', () => {
     ctl.fastForward();
     expect(ctl.canToggleHold(0)).toBe(true);
     expect(line()).not.toContain('첫 스핀');
+  });
+
+  it('서약을 고를 수 있는 동안에는 런당 하나라고 알리고, 고르면 서약 버튼과 안내가 함께 사라진다', () => {
+    const ctl = new PlayController(makeGame(), 1234, DEFAULT_FLAGS);
+    expect(vowHint(ctl.legal())).toContain('런당 하나');
+    const vow = ctl.panel().find((e) => e.action.type === 'vow');
+    expect(vow).toBeDefined();
+    if (vow) expect(ctl.perform(vow.action)).toBe(true);
+    expect(ctl.legal().some((a) => a.type === 'vow')).toBe(false);
+    expect(vowHint(ctl.legal())).toBe('');
   });
 
   it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {

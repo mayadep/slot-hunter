@@ -230,6 +230,11 @@ export function cellHint(legal: readonly Action[]): string {
   return kinds.length > 0 ? `칸을 누르면 ${kinds.join(' / ')} 선택지가 열려` : '';
 }
 
+/** 서약을 고를 수 있는 동안, 한 번 고르면 끝인 선택이라는 것을 알린다. 서약 버튼이 없으면 '' */
+export function vowHint(legal: readonly Action[]): string {
+  return legal.some((a) => a.type === 'vow') ? '서약은 런당 하나, 못 바꿔' : '';
+}
+
 /** 시스템 자원 요약. 꺼진 시스템은 생략 */
 export function statusLines(obs: Observation): string[] {
   const out: string[] = [];
