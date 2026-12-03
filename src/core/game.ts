@@ -179,14 +179,26 @@ export interface Observation {
   spinsPerWave: number;
   lastSpin: SpinResult | null;
   essence: number;
-  nextWave: { index: number; boss: boolean; enemies: Record<string, number>; bossNext: number | null };
+  nextWave: {
+    index: number;
+    boss: boolean;
+    enemies: Record<string, number>;
+    /** 레인(A,B,C)별 처음 등장하는 적 수. 전투 중 소환/레인 이동은 포함하지 않는다 */
+    lanes: Record<string, number>[];
+    bossNext: number | null;
+  };
   sys: Record<string, unknown>;
 }
 
 export function observe(game: Game, s: RunState): Observation {
   const plan = currentWavePlan(game, s);
   const enemies: Record<string, number> = {};
-  for (const sp of plan.spawns) enemies[sp.enemy] = (enemies[sp.enemy] ?? 0) + 1;
+  const lanes: Record<string, number>[] = [{}, {}, {}];
+  for (const sp of plan.spawns) {
+    enemies[sp.enemy] = (enemies[sp.enemy] ?? 0) + 1;
+    const lane = lanes[sp.lane];
+    if (lane) lane[sp.enemy] = (lane[sp.enemy] ?? 0) + 1;
+  }
   let bossNext: number | null = null;
   for (let w = s.wave; w < totalWaves(game.db); w++) {
     if (isBossWave(game.db, w)) {
@@ -206,7 +218,7 @@ export function observe(game: Game, s: RunState): Observation {
     spinsPerWave: spinLimit(game, s),
     lastSpin: s.lastSpin ? structuredClone(s.lastSpin) : null,
     essence: s.essence ?? 0,
-    nextWave: { index: plan.index, boss: plan.boss, enemies, bossNext },
+    nextWave: { index: plan.index, boss: plan.boss, enemies, lanes, bossNext },
     sys,
   };
 }

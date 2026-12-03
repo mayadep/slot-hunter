@@ -50,6 +50,8 @@ export const theme = {
     fieldW: 1120, // 전장 길이 픽셀
     fieldY: 150, // 레인 A 상단
     laneH: 150,
+    laneTextX: 6, // 레인 등장 예고 문구의 왼쪽 여백
+    laneTextUp: 15, // 레인 아래 경계에서 예고 문구 중심까지
     cellSize: 96,
     unitSize: 34,
     effectUp: 27, // 칸 아래에서 효과 문구 중심까지 (유닛 이름 줄 위)

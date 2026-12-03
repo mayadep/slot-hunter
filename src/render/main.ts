@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { effectText, enemyText, evolvedName,panelEntries, statusLines, unitText } from './panel';
+import { effectText, enemyText, evolvedName, laneText, panelEntries,statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -305,6 +305,9 @@ async function boot(): Promise<void> {
     // 다음 웨이브 적의 행동 예고 (준비 단계)
     if (ctl.mode === 'prep')
       Object.keys(o.nextWave.enemies).forEach((id, i) => label(uiTexts, enemyText(db, id), L.panelX, L.enemyTextY + i * L.enemyTextGap, F.s, C.textDim, 0));
+    // 레인별 등장 예고 (각 레인 아래쪽, 칸 밑 빈 띠)
+    if (ctl.mode === 'prep')
+      o.nextWave.lanes.forEach((enemies, lane) => label(uiTexts, laneText(db, enemies), L.fieldX + L.laneTextX, L.fieldY + (lane + 1) * L.laneH - L.laneTextUp, F.s, C.textDim, 0));
 
     // 시스템 자원 + 칸 선택 안내
     statusLines(o).forEach((line, i) => label(uiTexts, line, 20, L.statusY + i * L.statusGap, F.s, C.textDim, 0));

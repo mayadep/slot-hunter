@@ -84,6 +84,12 @@ export function unitText(db: ContentDB, unit: string): string {
   return `${def.name}: ${text[def.behavior]}`;
 }
 
+/** 레인 하나에 처음 등장할 적 요약 */
+export function laneText(db: ContentDB, enemies: Record<string, number>): string {
+  const list = Object.entries(enemies).map(([id, n]) => `${db.enemies[id]?.name ?? id}x${n}`);
+  return `예고: ${list.join(' ') || '없음'}`;
+}
+
 /** 적이 전투에서 어떻게 압박하는지 한 줄로. 수치는 콘텐츠 params 에서 읽는다 */
 export function enemyText(db: ContentDB, enemy: string): string {
   const def = db.enemies[enemy];

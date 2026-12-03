@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { effectText, enemyText, itemText,panelEntries, statusLines, unitText } from '../../src/render/panel';
+import { effectText, enemyText, itemText, laneText, panelEntries,statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -59,6 +59,21 @@ describe('render smoke', () => {
     const vow = ctl.legal().find((a) => a.type === 'vow' && (a as { vow?: string }).vow === 'guard_vow');
     expect(vow && ctl.perform(vow)).toBe(true);
     expect(effectText(game.db, 'shield', ctl.previewFx().get(5) ?? {})).toBe('기절4.2초');
+  });
+
+  it('레인 예고는 실제 전투에서 레인별로 처음 등장하는 적과 일치한다', () => {
+    const game = makeGame();
+    for (let seed = 1; seed <= 10; seed++) {
+      const ctl = new PlayController(game, seed, DEFAULT_FLAGS);
+      ctl.run.wave = 9; // 보스 웨이브 (소환/레인 이동은 예고에 없음)
+      const lanes = ctl.obs().nextWave.lanes;
+      const plan = beginWave(game, structuredClone(ctl.run)).plan;
+      for (let lane = 0; lane < 3; lane++) {
+        const n = Object.values(lanes[lane] ?? {}).reduce((a, b) => a + b, 0);
+        expect(n).toBe(plan.spawns.filter((s) => s.lane === lane).length);
+      }
+      expect(laneText(game.db, lanes[1] ?? {})).toContain('군주x1');
+    }
   });
 
   it('상점 버튼은 가격과 아이템 효과를 함께 보여주고, 모든 아이템에 설명이 있다', () => {
