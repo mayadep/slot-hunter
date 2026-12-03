@@ -220,10 +220,15 @@ export class PlayController {
     return this.restartArmMs > 0;
   }
 
+  /** 버리면 잃는 진행이 있는지. 아직 아무것도 안 했거나 끝난 런은 false. 새 런 확인과 페이지 이탈 확인이 같이 쓴다 */
+  hasProgress(): boolean {
+    const untouched = this.mode === 'prep' && this.run.wave === 0 && this.run.spinsUsed === 0;
+    return this.mode !== 'over' && !untouched;
+  }
+
   /** 새 런 버튼. 진행 중인 런은 한 번 더 눌러야 버린다. 아직 아무것도 안 했거나 끝난 런은 바로 새로 시작. 새로 시작했으면 true */
   requestRestart(seed: number): boolean {
-    const untouched = this.mode === 'prep' && this.run.wave === 0 && this.run.spinsUsed === 0;
-    if (this.mode !== 'over' && !untouched && !this.restartArmed) {
+    if (this.hasProgress() && !this.restartArmed) {
       this.restartArmMs = theme.motion.restartConfirmMs;
       return false;
     }

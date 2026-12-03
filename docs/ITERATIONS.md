@@ -1476,3 +1476,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트/빌드/린트 통과. 클릭 좌표 변환은 Pixi EventSystem.mapPositionToPoint 소스로 확인(실제 CSS 크기 기준). 선명도와 클릭은 브라우저에서 확인 못 함
 - 판정: 채택
 - 다음: 26분짜리 런이 새로고침/탭 닫기 한 번에 사라지는지 확인
+
+## #1.193 | Phase 5 | 폴리시 | 채택
+- 진단: 한 런이 20분을 넘는데 저장이 없고, 새 런 버튼은 두 번 눌러 확인하면서 새로고침/탭 닫기는 바로 런을 버림
+- 가설: 잃을 진행이 있을 때 beforeunload 를 막으면 규칙 변경 없이 실수 한 번으로 런이 사라지지 않는다
+- 변경: src/render/controller.ts (hasProgress, requestRestart 와 공용), main.ts, tests/render/smoke.test.ts
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 130/130, 빌드/린트 통과. 브라우저의 확인 창은 확인 못 함
+- 판정: 채택
+- 다음: 누를 수 있는 곳 위에서도 마우스 커서가 그대로인지

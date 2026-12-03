@@ -772,6 +772,21 @@ describe('render smoke', () => {
     expect(eventPopup(game.db, battle, { t: 'death', tick: 0, side: 'enemy', id: 1 })).toBeNull();
   });
 
+  it('잃을 진행은 첫 스핀부터 런이 끝나기 전까지만 있다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(ctl.hasProgress()).toBe(false);
+    ctl.doSpin();
+    expect(ctl.hasProgress()).toBe(true);
+    ctl.fastForward();
+    ctl.doFight();
+    ctl.fastForward();
+    expect(ctl.run.spinsUsed).toBe(0);
+    expect(ctl.hasProgress()).toBe(true);
+    ctl.mode = 'over';
+    expect(ctl.hasProgress()).toBe(false);
+  });
+
   it('돌파 문구는 적이 샌 레인 높이에 뜬다', () => {
     const game = makeGame();
     const run = newRun(game, 1234, DEFAULT_FLAGS);

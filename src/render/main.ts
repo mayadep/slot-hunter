@@ -199,6 +199,10 @@ async function boot(): Promise<void> {
       if (Math.abs(p.x - c.x) <= half && Math.abs(p.y - c.y) <= half) ctl.selectCell(i);
     }
   });
+  // 런은 저장되지 않는다. 진행 중에 새로고침/탭 닫기를 하면 브라우저가 한 번 묻게 한다
+  window.addEventListener('beforeunload', (e) => {
+    if (ctl.hasProgress()) e.preventDefault();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.key === ' ') e.preventDefault(); // 반복 입력을 무시해도 페이지가 스크롤되지 않게
     const cmd = keyCommand(e);
