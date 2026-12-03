@@ -604,6 +604,9 @@ describe('render smoke', () => {
     expect(overtimeText(db, start - 15 * tps, 15)).toBe('연장전까지 15초');
     expect(overtimeText(db, start - 1, 15)).toBe('연장전까지 1초');
     expect(overtimeText(db, start, 15)).toContain('회복·감속 불가');
+    const limit = db.rules.maxTicksPerWave;
+    expect(overtimeText(db, start, 15)).toContain(`${(limit - start) / tps}초 뒤 남은 적 전부 돌파`);
+    expect(overtimeText(db, limit - 1, 15)).toContain('1초 뒤 남은 적 전부 돌파');
   });
 
   it('모든 적에 행동 설명이 있다', () => {

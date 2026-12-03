@@ -135,10 +135,13 @@ export function overText(db: ContentDB, obs: Observation, leaks: readonly Record
   return lanes.length > 0 ? `마지막 돌파: ${lanes.join(' / ')}` : '';
 }
 
-/** 전투 중 연장전 안내. 시작 warnSeconds 초 전부터는 남은 시간을, 시작한 뒤에는 바뀐 규칙을 알린다. 그 전에는 '' */
+/** 전투 중 연장전 안내. 시작 warnSeconds 초 전부터는 남은 시간을, 시작한 뒤에는 바뀐 규칙과 남은 적이 전부 돌파하기까지의 시간을 알린다. 그 전에는 '' */
 export function overtimeText(db: ContentDB, tick: number, warnSeconds: number): string {
   const left = Math.ceil((db.rules.overtimeTick - tick) / db.rules.ticksPerSecond);
-  if (tick >= db.rules.overtimeTick) return '연장전: 회복·감속 불가, 적은 저지 무시';
+  // 틱 상한에 닿으면 core 가 남은 적을 전부 누수로 처리한다
+  const end = Math.max(0, Math.ceil((db.rules.maxTicksPerWave - tick) / db.rules.ticksPerSecond));
+  // 두 줄: 한 줄로 이으면 왼쪽의 적 설명과 겹친다
+  if (tick >= db.rules.overtimeTick) return `연장전: 회복·감속 불가, 적은 저지 무시\n${end}초 뒤 남은 적 전부 돌파`;
   return left <= warnSeconds ? `연장전까지 ${left}초` : '';
 }
 

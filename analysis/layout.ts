@@ -48,9 +48,11 @@ for (let seed = 1; seed <= runs; seed++) {
     statusLines(o).forEach((line, i) => check(`status${i} (적 설명 시작 x까지)`, line, F.s, enemyRight - 20));
     for (const id of enemies) check('enemyText', enemyText(db, id), F.s, L.width - L.panelX);
     // 정지한 전투: 연장전 안내(오른쪽 정렬)와 높이가 겹치는 설명 줄은 그 왼쪽에서 끝나야 한다
-    const overtimeLeft = L.width - 20 - width(overtimeText(db, db.rules.overtimeTick, theme.motion.overtimeWarnSec), F.s);
+    const overtime = overtimeText(db, db.rules.overtimeTick, theme.motion.overtimeWarnSec);
+    const overtimeLeft = L.width - 20 - width(overtime, F.s);
+    const overtimeTop = L.overtimeY - (overtime.split('\n').length * F.s) / 2;
     enemies.forEach((id, i) => {
-      if (L.enemyTextY + i * L.enemyTextGap + F.s / 2 > L.overtimeY - F.s / 2) check('enemyText (연장전 안내 왼쪽까지)', enemyText(db, id), F.s, overtimeLeft - L.panelX);
+      if (L.enemyTextY + i * L.enemyTextGap + F.s / 2 > overtimeTop) check('enemyText (연장전 안내 왼쪽까지)', enemyText(db, id), F.s, overtimeLeft - L.panelX);
     });
     o.nextWave.lanes.forEach((l) => check('laneText', laneText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
     ctl.lastLeaks.forEach((l) => check('leakText', leakText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
