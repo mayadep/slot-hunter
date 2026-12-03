@@ -314,6 +314,26 @@ describe('render smoke', () => {
     expect(battleView(game.db, battle).enemies[0]?.label).toBe('');
   });
 
+  it('보스에게는 다음 소환/이동까지 남은 초가 붙고, 소환 한도를 채우면 소환은 빠진다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    const battle = beginWave(game, run, { recordEvents: true });
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'warlord', lane: 1, tick: 0 }] };
+    tickBattle(game.db, battle);
+    expect(battleView(game.db, battle).enemies[0]?.label).toBe('군주 · 소환 6초 · 이동 10초');
+    // 표시한 시간이 실제 첫 소환 시점과 맞는지
+    let summonTick = -1;
+    while (summonTick < 0 && !battle.done) {
+      battle.events.length = 0;
+      tickBattle(game.db, battle);
+      summonTick = battle.events.find((ev) => ev.t === 'summon')?.tick ?? -1;
+    }
+    expect(Math.ceil((summonTick + 1) / game.db.rules.ticksPerSecond)).toBe(6);
+    const boss = battle.enemies[0];
+    if (boss) boss.summoned = game.db.enemies.warlord?.params.summonMax ?? 0;
+    expect(battleView(game.db, battle).enemies[0]?.label).not.toContain('소환');
+  });
+
   it('보스가 레인을 옮기면 새 레인에 알림이 뜬다', () => {
     const game = makeGame();
     let seen = false;

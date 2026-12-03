@@ -1,5 +1,5 @@
 // 순수 뷰모델: core 상태 → 그릴 도형 목록. Pixi 비의존 (스모크 테스트 대상). 게임 규칙 없음.
-import type { BattleEvent, BattleState, Board, ContentDB, Role, SymbolId } from '../core/index';
+import type { BattleEvent, BattleState, Board, ContentDB, EnemyEntity, Role, SymbolId } from '../core/index';
 import { theme } from './theme';
 
 export type ShapeKind = 'square' | 'triangle' | 'circle' | 'diamond' | 'hex';
@@ -66,6 +66,18 @@ export function boardView(db: ContentDB, board: Board, shown: (SymbolId | null)[
   });
 }
 
+/** 보스 이름 뒤에 다음 소환/레인 이동 판단까지 남은 초. 기절 중에는 타이머가 멈추므로 남은 값도 멈춘다 */
+function bossLabel(db: ContentDB, e: EnemyEntity): string {
+  const def = db.enemies[e.def];
+  if (!def) return e.def;
+  const p = def.params;
+  const secs = (ticks: number): number => Math.max(0, Math.ceil(ticks / db.rules.ticksPerSecond));
+  const out = [def.name];
+  if (p.summonEvery !== undefined && e.summoned < (p.summonMax ?? 0)) out.push(`소환 ${secs(p.summonEvery - e.timerA)}초`);
+  if (p.switchEvery !== undefined) out.push(`이동 ${secs(p.switchEvery - e.timerB)}초`);
+  return out.join(' · ');
+}
+
 export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[]; enemies: ShapeView[] } {
   const units: ShapeView[] = b.units.map((u) => {
     const def = db.units[u.def];
@@ -101,7 +113,7 @@ export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[];
         hp: e.hp / e.maxHp,
         hpColor: theme.color.hpEnemy,
         // 도약을 아직 안 쓴 적은 알려서, 앞의 저지 유닛을 넘어갈 것을 예상할 수 있게 한다
-        label: boss ? (def?.name ?? e.def) : def?.behavior === 'leaper' && !e.leapt ? '도약' : e.ammo > 0 ? `탄${e.ammo}` : '',
+        label: boss ? bossLabel(db, e) :def?.behavior === 'leaper' && !e.leapt ? '도약' : e.ammo > 0 ? `탄${e.ammo}` : '',
         ring: e.shield > 0 ? theme.color.shield : null,
         under: e.slowTicks > 0 ? theme.color.slow : null,
       };
