@@ -142,6 +142,28 @@ describe('render smoke', () => {
     }
   });
 
+  it('구매/교환 버튼은 지금 진형에서 달라지는 칸 수를 알리고 런 상태를 바꾸지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board.fill(null);
+    ctl.run.board[0] = { unit: 'archer', level: 1 };
+    ctl.run.board[1] = { unit: 'archer', level: 1 };
+    ctl.run.board[5] = { unit: 'shield', level: 1 };
+    const items = ctl.run.sys.items as { coins: number; owned: string[]; shop: string[] };
+    items.coins = 3;
+    items.shop = ['volley', 'bulwark', 'wild_center'];
+    const label = (type: string, name: string): string =>
+      ctl.panel().find((e) => e.action.type === type && (e.action as { item?: string }).item === name)?.label ?? '';
+    const before = stateHash(ctl.run);
+    expect(label('buy', 'volley')).toContain('지금 진형은 그대로'); // 엘프 2기 줄은 이미 관통
+    expect(label('buy', 'bulwark')).toContain('지금 1칸 달라짐');
+    expect(label('buy', 'wild_center')).not.toContain('지금');
+    expect(stateHash(ctl.run)).toBe(before);
+    items.owned = ['bulwark'];
+    ctl.run.essence = 6;
+    expect(label('exchange', 'wild_center')).toContain('지금 1칸 달라짐');
+  });
+
   it('서약/전직 버튼은 기본값과 비교한 간격을 보여줘 손해인 선택이 드러난다', () => {
     const game = makeGame();
     const [vow] = panelEntries(game.db, [{ type: 'vow', vow: 'guard_vow' }], null);
