@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -251,6 +251,16 @@ describe('render smoke', () => {
       expect(unitText(game.db, unit.id)).toContain(`${unit.name}: `);
       expect(unitText(game.db, unit.id)).not.toContain('undefined');
     }
+  });
+
+  it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {
+    const { db } = makeGame();
+    const start = db.rules.overtimeTick;
+    const tps = db.rules.ticksPerSecond;
+    expect(overtimeText(db, start - 16 * tps, 15)).toBe('');
+    expect(overtimeText(db, start - 15 * tps, 15)).toBe('연장전까지 15초');
+    expect(overtimeText(db, start - 1, 15)).toBe('연장전까지 1초');
+    expect(overtimeText(db, start, 15)).toContain('회복·감속 불가');
   });
 
   it('모든 적에 행동 설명이 있다', () => {

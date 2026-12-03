@@ -1114,3 +1114,11 @@
 - 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 75x4 분할, 비공식): random .050→.050, greedy .285→.287, optimal .687→.683 (CI .63~.73), skill_gap .401→.396, build_entropy 3.72→3.71, top_build .121→.127, skill_winrate_delta .122→.123, decision_spread .0053→.0053, dry 4→4, crash 0, 테스트 92/92
 - 판정: 목표 메트릭 개선 없음 (전부 오차 안) → 롤백
 - 다음: 정보 전달 (연장전 규칙이 전투 화면에 안 보임)
+
+## #1.148 | Phase 5 | 폴리시 | 채택
+- 진단: 연장전(회복 불가, 감속 무효, 적이 저지를 무시)은 전투 결과를 크게 바꾸는데 전투 화면에 예고도 표시도 없어 방어선이 갑자기 뚫리는 것처럼 보임
+- 가설: 전투 시간 아래에 연장전까지 남은 시간과 시작 뒤의 규칙을 쓰면 규칙 변경 없이 돌파 이유가 읽힌다
+- 변경: src/render/panel.ts (overtimeText), main.ts, theme.ts, tests/render/smoke.test.ts
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 93/93, 빌드/린트 통과. 화면은 눈으로 확인 못 함
+- 판정: 채택
+- 다음: 도약꾼이 도약을 남겨 뒀는지 화면에서 구분이 안 됨

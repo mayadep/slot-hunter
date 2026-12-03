@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, statusLines, unitText, wildCells } from './panel';
+import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, overtimeText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -303,7 +303,11 @@ async function boot(): Promise<void> {
       .join(' ');
     const bossInfo = o.nextWave.boss ? '보스 웨이브!' : o.nextWave.bossNext !== null ? `보스까지 ${o.nextWave.bossNext}` : '';
     if (ctl.mode !== 'over') label(uiTexts, `다음: ${enemySummary}  ${bossInfo}`, 520, 30, F.s, o.nextWave.boss ? C.danger : C.textDim, 0);
-    if (battle) label(uiTexts, `전투 ${(battle.tick / db.rules.ticksPerSecond).toFixed(1)}s`, L.width - 20, 110, F.m, C.text, 1);
+    if (battle) {
+      label(uiTexts, `전투 ${(battle.tick / db.rules.ticksPerSecond).toFixed(1)}s`, L.width - 20, 110, F.m, C.text, 1);
+      const overtime = overtimeText(db, battle.tick, theme.motion.overtimeWarnSec);
+      if (overtime) label(uiTexts, overtime, L.width - 20, L.overtimeY, F.s, C.danger, 1, true);
+    }
 
     // 다음 웨이브 적의 행동 예고 (준비 단계)
     if (ctl.mode === 'prep')

@@ -43,6 +43,7 @@ export const theme = {
     bannerMs: 1200,
     particleMs: 700,
     speeds: [1, 2, 4],
+    overtimeWarnSec: 15, // 연장전 몇 초 전부터 남은 시간을 알릴지
   },
   layout: {
     width: 1280,
@@ -83,6 +84,7 @@ export const theme = {
     statusGap: 18,
     enemyTextY: 70, // 다음 웨이브 적 행동 설명 (패널 위, 최대 6줄)
     enemyTextGap: 12,
+    overtimeY: 132, // 연장전 안내 (전투 시간 아래, 전장 위)
   },
 } as const;
 

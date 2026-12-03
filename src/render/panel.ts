@@ -112,6 +112,13 @@ export function overText(db: ContentDB, obs: Observation, leaks: readonly Record
   return lanes.length > 0 ? `마지막 돌파: ${lanes.join(' / ')}` : '';
 }
 
+/** 전투 중 연장전 안내. 시작 warnSeconds 초 전부터는 남은 시간을, 시작한 뒤에는 바뀐 규칙을 알린다. 그 전에는 '' */
+export function overtimeText(db: ContentDB, tick: number, warnSeconds: number): string {
+  const left = Math.ceil((db.rules.overtimeTick - tick) / db.rules.ticksPerSecond);
+  if (tick >= db.rules.overtimeTick) return '연장전: 회복·감속 불가, 적이 저지를 무시하고 진군';
+  return left <= warnSeconds ? `연장전까지 ${left}초` : '';
+}
+
 /** 적이 전투에서 어떻게 압박하는지 한 줄로. 수치는 콘텐츠 params 에서 읽는다 */
 export function enemyText(db: ContentDB, enemy: string): string {
   const def = db.enemies[enemy];
