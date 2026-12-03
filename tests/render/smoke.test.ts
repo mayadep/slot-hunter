@@ -50,7 +50,7 @@ describe('render smoke', () => {
     expect(stateHash(ctl.run)).toBe(stateHash(ref));
     expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
     expect(statusLines(ctl.obs())[0]).toContain(`다음 스핀 ${ctl.run.spinsUsed}`); // n번째 추가 스핀 비용은 n
-    expect(statusLines(ctl.obs())[0]).toMatch(/잭팟 게이지 \d\/3/);
+    expect(statusLines(ctl.obs()).join('\n')).toMatch(/잭팟 게이지 \d\/3/);
   });
 
   it('칸 선택 안내는 지금 가능한 칸 행동만 알리고, 첫 스핀 전의 전직도 알린다', () => {
@@ -218,6 +218,20 @@ describe('render smoke', () => {
     expect(stateHash(ctl.run)).toBe(before);
     ctl.run.board[2] = { unit: 'blade', level: 1 };
     expect(label()).toMatch(/^수호 서약 · 지금 진형은 그대로\n/);
+  });
+
+  it('가득 찬 잭팟 게이지는 사라지는 조건을 알리고, 그 설명은 core 동작과 일치한다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const agency = ctl.run.sys.agency as { gauge: number };
+    const line = (): string => statusLines(ctl.obs()).find((l) => l.startsWith('잭팟 게이지')) ?? '';
+    expect(line()).toContain('0/3 (소득 없는 스핀 +1');
+    agency.gauge = 3;
+    expect(line()).toContain('소득 있는 스핀이 나오면 사라져');
+    ctl.doSpin(); // 빈 진형의 첫 스핀은 유닛이 놓여 소득이 있다
+    ctl.fastForward();
+    expect(ctl.spin?.gain).toBe(true);
+    expect(line()).toContain('0/3');
   });
 
   it('하단 안내는 홀드를 고르면 홀드 규칙을 알리고, 그 설명은 core 동작과 일치한다', () => {
