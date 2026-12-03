@@ -73,8 +73,9 @@ export function unitText(db: ContentDB, unit: string): string {
   if (!def) return '';
   const p = def.params;
   const elfLine = SYNERGY_PARAMS.elfPierce > 0 && def.tags.includes('elf') ? ' (가로줄에 엘프 2기면 관통)' : '';
+  const armor = p.armor !== undefined && p.armor < 1 ? `받는 피해 ${Math.round((1 - p.armor) * 100)}% 감소, ` : '';
   const text: Record<UnitBehaviorId, string> = {
-    guard: `같은 레인의 가까운 적 타격, ${p.stunEvery}타마다 기절`,
+    guard: `${armor}같은 레인의 가까운 적 타격, ${p.stunEvery}타마다 기절`,
     cleave: '같은 레인에서 닿는 적을 한꺼번에 벰',
     shoot: `같은 레인의 가장 앞 적 사격${elfLine}`,
     bombard: `레인을 가리지 않는 범위 포격, 거리 ${p.minRange} 안의 적은 못 노림`,

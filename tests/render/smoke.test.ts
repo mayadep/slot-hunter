@@ -416,6 +416,12 @@ describe('render smoke', () => {
     }
   });
 
+  it('피해를 덜 받는 유닛은 설명에 감소율을 쓰고, 그 값은 실제 전투 규칙의 armor 다', () => {
+    const { db } = makeGame();
+    expect(unitText(db, 'shield')).toContain(`받는 피해 ${Math.round((1 - (db.units.shield?.params.armor ?? 1)) * 100)}% 감소`);
+    expect(unitText(db, 'blade')).not.toContain('받는 피해');
+  });
+
   it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {
     const { db } = makeGame();
     const start = db.rules.overtimeTick;
