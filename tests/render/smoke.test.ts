@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, overText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -369,6 +369,8 @@ describe('render smoke', () => {
     expect(ctl.mode).toBe('over');
     expect(['won', 'lost']).toContain(ctl.run.phase);
     expect(ctl.canSpin()).toBe(false);
+    const detail = overText(game.db, ctl.obs(), ctl.lastLeaks);
+    expect(detail).toMatch(ctl.run.phase === 'won' ? /^남은 라이프 \d+$/ : /^마지막 돌파: [ABC]레인 /);
     ctl.restart(99);
     expect(ctl.mode).toBe('prep');
     expect(ctl.canSpin()).toBe(true);

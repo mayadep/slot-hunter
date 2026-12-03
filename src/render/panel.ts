@@ -100,6 +100,18 @@ export function leakText(db: ContentDB, enemies: Record<string, number>): string
   return list ? `지난 돌파: ${list}` : '';
 }
 
+/** 런이 끝난 화면의 둘째 줄. 패배면 마지막 전투에서 어느 레인을 누가 뚫었는지, 승리면 남은 라이프 */
+export function overText(db: ContentDB, obs: Observation, leaks: readonly Record<string, number>[]): string {
+  if (obs.phase === 'won') return `남은 라이프 ${obs.lives}`;
+  const lanes = leaks
+    .map((enemies, lane) => {
+      const list = enemyList(db, enemies);
+      return list ? `${LANE_NAMES[lane]}레인 ${list}` : '';
+    })
+    .filter((x) => x !== '');
+  return lanes.length > 0 ? `마지막 돌파: ${lanes.join(' / ')}` : '';
+}
+
 /** 적이 전투에서 어떻게 압박하는지 한 줄로. 수치는 콘텐츠 params 에서 읽는다 */
 export function enemyText(db: ContentDB, enemy: string): string {
   const def = db.enemies[enemy];

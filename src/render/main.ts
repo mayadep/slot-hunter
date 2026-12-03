@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, statusLines, unitText, wildCells } from './panel';
+import { cellHint, effectText, enemyText, essenceText, evolvedName, hintText, laneText, leakText, overText, statusLines, unitText, wildCells } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, eventPopup, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -345,6 +345,8 @@ async function boot(): Promise<void> {
       const color = ctl.mode === 'over' ? (run.phase === 'won' ? C.accent : C.danger) : (ban?.color ?? C.text);
       ui.rect(0, L.height / 2 - 40, L.width, 80).fill({ color: C.bg, alpha: 0.75 });
       label(uiTexts, text, L.width / 2, L.height / 2, F.xl, color, 0.5, true);
+      const detail = ctl.mode === 'over' ? overText(db, o, ctl.lastLeaks) : '';
+      if (detail) label(uiTexts, detail, L.width / 2, L.height / 2 + L.overDetailDown, F.s, C.text);
     }
   });
 }
