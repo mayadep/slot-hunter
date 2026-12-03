@@ -1420,3 +1420,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 125/125, 빌드/린트 통과. 실제 브라우저 키 입력은 확인 못 함
 - 판정: 채택
 - 다음: 보류가 아닌 미통과 없음. optimize(skill_gap, build_entropy) 구조 가설은 random 여유 0 이라 random 2000런으로 먼저 거름
+
+## #1.186 | Phase 5 | 튜닝 | ROLLBACK
+- 진단: S5 의 heavy(중검) 전직은 공격 간격만 늘어나는(cdAdd 4) 순손해 분기라 검사 전직은 whirl 하나만 정답 (함정 선택지)
+- 가설: heavy 에 "벤 적을 3 밀쳐냄(보스·연장전 제외)" 행동을 주면 검사 전직이 실제 선택이 되고 통과 항목은 유지된다
+- 변경: src/core/battle.ts (cleave knockback), src/systems/evolution.ts
+- 결과(시드 20261202, random 2000런, #1.185 대비): random .050→.0515 (103/2000, 상한 .05 이탈, 패→승 3 / 승→패 0). greedy/optimal 은 측정 안 함
+- 판정: 통과 항목 이탈 → 롤백
+- 다음: 같은 행동에 비용을 키운 안 (cdAdd 8)
