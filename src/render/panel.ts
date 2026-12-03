@@ -242,8 +242,9 @@ export function vowHint(legal: readonly Action[]): string {
   return legal.some((a) => a.type === 'vow') ? '서약은 런당 하나, 못 바꿔' : '';
 }
 
-/** 시스템 자원 요약. 꺼진 시스템은 생략 */
+/** 시스템 자원 요약. 꺼진 시스템은 생략. 끝난 런은 더 쓸 데가 없는 재화/안내를 빼고 마지막 구성만 남긴다 */
 export function statusLines(obs: Observation, fighting = false): string[] {
+  if (obs.phase !== 'prep') return buildLine(obs);
   const out: string[] = [];
   const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
   if (agency) {
@@ -254,11 +255,21 @@ export function statusLines(obs: Observation, fighting = false): string[] {
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
   if (items) out.push([`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));
-  const meta = obs.sys[META_ID] as MetaState | undefined;
-  const vow = meta?.vow ? (VOW_NAMES[meta.vow] ?? meta.vow) : '';
-  const last = [agency ? gaugeText(agency.gauge, fighting) : '', vow].filter((x) => x !== '').join('  ');
+  const last = [agency ? gaugeText(agency.gauge, fighting) : '', vowName(obs)].filter((x) => x !== '').join('  ');
   if (last) out.push(last);
   return out;
+}
+
+function vowName(obs: Observation): string {
+  const vow = (obs.sys[META_ID] as MetaState | undefined)?.vow;
+  return vow ? (VOW_NAMES[vow] ?? vow) : '';
+}
+
+/** 런에 남은 아이템과 서약 한 줄. 둘 다 없으면 빈 목록 */
+function buildLine(obs: Observation): string[] {
+  const owned = (obs.sys[ITEMS_ID] as ItemsState | undefined)?.owned ?? [];
+  const line = [owned.length > 0 ? `아이템 ${owned.map(itemName).join(', ')}` : '', vowName(obs)].filter((x) => x !== '').join('  ');
+  return line ? [line] : [];
 }
 
 /** 아직 살 수 없는 이번 웨이브 진열품과 필요한 재화. 살 수 있게 되면 행동 패널에 버튼으로 나오므로 '' */

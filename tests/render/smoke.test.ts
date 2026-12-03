@@ -736,6 +736,17 @@ describe('render smoke', () => {
     expect(ctl.run.lives).toBeLessThanOrEqual(last);
   });
 
+  it('끝난 런의 상태 줄은 쓸 수 없는 재화와 안내 없이 아이템과 서약만 남긴다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    const obs = ctl.obs();
+    expect(statusLines({ ...obs, phase: 'lost' })).toEqual([]);
+    (ctl.run.sys.items as { owned: string[] }).owned = ['volley'];
+    (ctl.run.sys.meta as { vow: string }).vow = 'guard_vow';
+    (ctl.run.sys.agency as { gauge: number }).gauge = AGENCY_PARAMS.gaugeMax;
+    expect(statusLines({ ...ctl.obs(), phase: 'won' })).toEqual([`아이템 ${ITEMS.find((i) => i.id === 'volley')?.name}  수호 서약`]);
+  });
+
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
