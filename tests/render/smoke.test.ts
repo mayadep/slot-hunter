@@ -641,6 +641,11 @@ describe('render smoke', () => {
       expect(enemyText(game.db, enemy.id)).not.toContain('undefined');
     }
     expect(enemyText(game.db, 'warder')).toContain('3초마다');
+    // 도약꾼: 뒤로 간 적을 못 노리는 유닛을 이름으로
+    for (const unit of Object.values(game.db.units)) {
+      const blind = ['shoot', 'bombard', 'chill'].includes(unit.behavior);
+      expect(enemyText(game.db, 'runner').includes(unit.name)).toBe(blind);
+    }
   });
 
   it('방벽이 남은 적에게만 테두리가 생긴다', () => {
