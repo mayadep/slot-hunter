@@ -24,6 +24,17 @@ describe('render smoke', () => {
     expect(press(' ', { repeat: true })).toBeNull();
   });
 
+  it('한글 입력 상태의 단축키는 물리 키 위치로 읽고, 영문 배열은 찍힌 글자를 따른다', () => {
+    const press = (key: string, code: string, repeat = false) => keyCommand({ key, code, ctrlKey: false, metaKey: false, altKey: false, repeat });
+    expect(press('ㄹ', 'KeyF')).toEqual({ type: 'fight' });
+    expect(press('ㄴ', 'KeyS')).toEqual({ type: 'speed' });
+    expect(press('Process', 'KeyN')).toEqual({ type: 'restart' });
+    expect(press('ㅔ', 'KeyP')).toEqual({ type: 'pause' });
+    expect(press('u', 'KeyF')).toBeNull(); // 다른 영문 배열: 찍힌 글자가 아닌 위치로 행동하지 않는다
+    expect(press('Enter', 'Enter')).toBeNull();
+    expect(press('ㄹ', 'KeyF', true)).toBeNull();
+  });
+
   it('가운데 정렬 문구는 화면 좌우 끝에서 안쪽으로 당겨진다', () => {
     expect(clampCenterX(600, 100)).toBe(600);
     expect(clampCenterX(1210, 170)).toBe(1280 - 85 - 4);

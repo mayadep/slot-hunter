@@ -1,6 +1,8 @@
 // 키 입력 해석. DOM/Pixi 비의존 (스모크 테스트 대상). 게임 규칙 없음.
 export interface KeyInput {
   key: string;
+  /** 물리 키 위치 (KeyboardEvent.code) */
+  code?: string;
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
@@ -20,8 +22,16 @@ const COMMANDS: Record<string, KeyCommand> = {
   p: { type: 'pause' },
 };
 
+const CODES: Record<string, string> = { KeyF: 'f', KeyS: 's', KeyN: 'n', KeyP: 'p', Digit1: '1', Digit2: '2', Digit3: '3', Space: ' ' };
+
+/** 눌린 글자. 한글 입력 상태에서는 key 가 자모나 'Process' 로 오므로 그때만 물리 키 위치로 읽는다 (영문 배열은 찍힌 글자가 우선) */
+function pressed(e: KeyInput): string {
+  if (/^[ -~]$/.test(e.key)) return e.key.toLowerCase();
+  return CODES[e.code ?? ''] ?? '';
+}
+
 /** 조합키(브라우저 단축키)와 누르고 있어 생기는 반복 입력은 게임 행동이 아니다. 골드를 쓰는 스핀이 연달아 나가지 않게 한 번 누름 = 한 행동 */
 export function keyCommand(e: KeyInput): KeyCommand | null {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return null;
-  return COMMANDS[e.key.toLowerCase()] ?? null;
+  return COMMANDS[pressed(e)] ?? null;
 }
