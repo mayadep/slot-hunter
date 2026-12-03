@@ -641,6 +641,8 @@ describe('render smoke', () => {
       expect(enemyText(game.db, enemy.id)).not.toContain('undefined');
     }
     expect(enemyText(game.db, 'warder')).toContain('3초마다');
+    const boss = game.db.enemies.warlord!.params;
+    expect(enemyText(game.db, 'warlord')).toContain(`${game.db.enemies.grunt!.name} ${boss.summonCount}기 소환(총 ${boss.summonMax})`);
     // 도약꾼: 뒤로 간 적을 못 노리는 유닛을 이름으로
     for (const unit of Object.values(game.db.units)) {
       const blind = ['shoot', 'bombard', 'chill'].includes(unit.behavior);

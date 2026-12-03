@@ -166,13 +166,15 @@ export function enemyText(db: ContentDB, enemy: string): string {
   // 앞쪽만 노리는 유닛: 뛰어넘어 뒤로 간 적은 이들의 조준에서 벗어난다
   const forward: UnitBehaviorId[] = ['shoot', 'bombard', 'chill'];
   const blind = Object.values(db.units).filter((u) => forward.includes(u.behavior)).map((u) => u.name).join('·');
+  // 소환되는 부하: core 와 같이 보스가 아닌 첫 근접 적. 이번 웨이브 목록에 없을 수 있어 이름으로 쓴다
+  const minion = Object.values(db.enemies).find((e) => e.behavior === 'melee' && !e.boss)?.name ?? '부하';
   const text: Record<EnemyBehaviorId, string> = {
     melee: '걸어와서 막아선 유닛을 때림',
     leaper: `첫 저지 유닛을 뛰어넘음 (지나친 적은 ${blind}가 못 노림)`,
     spitter: `거리 ${def.range}에서 앞 유닛 뒤로 ${p.ammo}발 곡사 뒤 근접`,
     warder: `${secs(p.shieldEvery ?? 0)}마다 같은 레인의 가까운 적에게 방벽`,
     smasher: '때릴 때 옆 레인 같은 열 유닛도 피해',
-    warlord: `${secs(p.summonEvery ?? 0)}마다 부하 소환, 유닛이 적은 레인으로 이동`,
+    warlord: `${secs(p.summonEvery ?? 0)}마다 ${minion} ${p.summonCount ?? 1}기 소환(총 ${p.summonMax ?? 0}), 유닛 적은 레인 이동`,
   };
   const leak = def.leak > 1 ? ` (새면 라이프 -${def.leak})` : '';
   return `${def.name}: ${text[def.behavior]}${leak}`;
