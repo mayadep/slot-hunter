@@ -1,6 +1,6 @@
 // 순수 뷰모델: core 의 합법 행동 + 관측 → 행동 패널에 그릴 버튼/상태 문구. Pixi 비의존. 게임 규칙 없음.
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
-import type { Action, ContentDB, EnemyBehaviorId, Observation, UnitBehaviorId } from '../core/index';
+import type { Action, ContentDB, EnemyBehaviorId, Observation, SpinResult, UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
 import { AGENCY_ID, AGENCY_PARAMS, spinCost, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
@@ -202,9 +202,24 @@ export function statusLines(obs: Observation): string[] {
   return out;
 }
 
-/** 준비 단계 하단 안내. 홀드를 골랐으면 홀드가 실제로 하는 일을 먼저 알린다. 교체 보호 여부는 시스템 params 에서 읽는다 */
-export function hintText(obs: Observation, holdMask: number): string {
+/** 방금 스핀이 진형에 남긴 것. 소득이 없으면 잭팟 게이지가 찬 것을 알린다 */
+export function spinText(obs: Observation, spin: SpinResult): string {
+  const out: string[] = [];
+  if (spin.placed > 0) out.push(`새 유닛 ${spin.placed}`);
+  if (spin.leveled > 0) out.push(`레벨업 ${spin.leveled}`);
+  if (spin.replaced > 0) out.push(`교체 ${spin.replaced}`);
+  if (spin.lines.length > 0) out.push(`라인 ${spin.lines.length}`);
+  if (spin.overflow) out.push(`만렙 초과 ${spin.overflow}(정수)`);
+  if (spin.gain) return `이번 스핀: ${out.join(', ')}`;
+  const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
+  const gauge = agency ? ` → 잭팟 게이지 ${agency.gauge}/${AGENCY_PARAMS.gaugeMax}` : '';
+  return `이번 스핀: ${[...out, '소득 없음'].join(', ')}${gauge}`;
+}
+
+/** 준비 단계 하단 안내. 홀드를 골랐으면 홀드가 실제로 하는 일을 먼저, 방금 돌렸으면 그 결과를 알린다. 교체 보호 여부는 시스템 params 에서 읽는다 */
+export function hintText(obs: Observation, holdMask: number, spin: SpinResult | null = null): string {
   if (holdMask !== 0) return '홀드한 열: 심볼이 멈춘 채 라인 판정에만 쓰여. 그 열은 레벨이 안 올라';
+  if (spin) return spinText(obs, spin);
   const keeps = obs.sys[AGENCY_ID] !== undefined && AGENCY_PARAMS.protectLevel <= 1;
   const other = keeps ? ', 다른 유닛은 못 덮어' : '';
   if (obs.spinsUsed === 0) return `스핀: 같은 칸에 같은 유닛 = 레벨업${other}. 한 줄 3개 = 라인`;

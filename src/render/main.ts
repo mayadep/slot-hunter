@@ -329,7 +329,7 @@ async function boot(): Promise<void> {
       ui.rect(b.x, b.y, b.w, b.h).fill(on ? C.gridHi : C.panel).stroke({ color: active ? C.gold : on ? C.accent : C.grid, width: 2 });
       label(uiTexts, b.label, b.x + b.w / 2, b.y + b.h / 2, b.h < L.buttonH ? F.s : F.m, active ? C.gold : on ? C.text : C.textDim);
     }
-    const hint = ctl.mode === 'prep' ? hintText(o, ctl.holdMask) : '';
+    const hint = ctl.mode === 'prep' ? hintText(o, ctl.holdMask, ctl.spin) : '';
     if (hint) label(uiTexts, hint, 660, L.height - 38, F.s, C.textDim, 0);
 
     // 배너

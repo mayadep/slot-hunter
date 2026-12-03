@@ -183,6 +183,20 @@ describe('render smoke', () => {
     if (ctl.spin === null || ctl.spin.lines.length === 0) expect(column()).toBe(held);
   });
 
+  it('스핀 뒤 하단 안내는 그 스핀이 남긴 것을 알린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    const spin = ctl.spin;
+    expect(spin).not.toBeNull();
+    if (!spin) return;
+    expect(hintText(ctl.obs(), 0, spin)).toContain(`새 유닛 ${spin.placed}`);
+    const empty = { ...spin, placed: 0, leveled: 0, replaced: 0, lines: [], overflow: 0, gain: false };
+    expect(hintText(ctl.obs(), 0, empty)).toMatch(/이번 스핀: 소득 없음 → 잭팟 게이지 \d\/3/);
+    expect(hintText(ctl.obs(), 1, spin)).toContain('홀드한 열');
+  });
+
   it('서약/전직 버튼은 기본값과 비교한 간격을 보여줘 손해인 선택이 드러난다', () => {
     const game = makeGame();
     const [vow] = panelEntries(game.db, [{ type: 'vow', vow: 'guard_vow' }], null);
