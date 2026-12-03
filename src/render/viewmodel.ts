@@ -149,6 +149,11 @@ export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): Popu
     if (!e) return null;
     return { text: `${db.enemies[e.def]?.name ?? e.def} 레인 이동!`, x: xToPx(db, e.x), y: above(ev.lane) - L.noticeUp, color: theme.color.danger };
   }
+  if (ev.t === 'death' && ev.side === 'unit') {
+    // 쓰러진 유닛은 흐려지기만 해서, 어느 순간 진형이 뚫렸는지 놓치기 쉽다
+    const u = b.units.find((x) => x.cell === ev.id);
+    return u ? { text: `${db.units[u.def]?.name ?? u.def} 쓰러짐`, x: xToPx(db, u.x), y: above(u.row) - L.noticeUp, color: theme.color.danger } : null;
+  }
   if (ev.t === 'summon') {
     // 소환된 부하는 웨이브 예고에 없던 적이라 나타난 자리에 알린다
     const e = b.enemies.find((x) => x.id === ev.enemy);

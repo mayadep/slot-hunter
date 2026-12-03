@@ -757,6 +757,21 @@ describe('render smoke', () => {
     expect(popup && popup.y < laneToPy(1)).toBe(true);
   });
 
+  it('아군이 쓰러지면 그 유닛 위에 알리고, 적의 죽음은 알리지 않는다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    run.board[5] = { unit: 'shield', level: 1 };
+    const battle = beginWave(game, run, { recordEvents: true });
+    battle.plan = { ...battle.plan, spawns: Array.from({ length: 12 }, () => ({ enemy: 'brute', lane: 1, tick: 0 })) };
+    while (!tickBattle(game.db, battle));
+    const fallen = battle.events.find((ev) => ev.t === 'death' && ev.side === 'unit');
+    const popup = fallen ? eventPopup(game.db, battle, fallen) : null;
+    expect(popup?.text).toBe(`${game.db.units.shield?.name} 쓰러짐`);
+    expect(popup?.x).toBe(xToPx(game.db, game.db.rules.columnX[2]));
+    expect(popup && popup.y < laneToPy(1) && popup.y > laneToPy(0)).toBe(true);
+    expect(eventPopup(game.db, battle, { t: 'death', tick: 0, side: 'enemy', id: 1 })).toBeNull();
+  });
+
   it('돌파 문구는 적이 샌 레인 높이에 뜬다', () => {
     const game = makeGame();
     const run = newRun(game, 1234, DEFAULT_FLAGS);
