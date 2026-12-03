@@ -6,6 +6,7 @@ import { keyCommand, type KeyInput } from '../../src/render/input';
 import { theme } from '../../src/render/theme';
 import { ITEMS } from '../../src/content/items';
 import { cellHint, effectText, enemyText, evolveHint, hintText, itemText, laneText, leakText, overText, overtimeText, panelEntries, statusLines, unitText, wildCells } from '../../src/render/panel';
+import { AGENCY_PARAMS } from '../../src/systems/agency';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, clampCenterX,eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -390,6 +391,10 @@ describe('render smoke', () => {
     const empty = { ...spin, placed: 0, leveled: 0, replaced: 0, lines: [], overflow: 0, gain: false };
     expect(hintText(ctl.obs(), 0, empty)).toMatch(/이번 스핀: 소득 없음 → 잭팟 게이지 \d\/3/);
     expect(hintText(ctl.obs(), 1, spin)).toContain('홀드한 열');
+    const over = { ...spin, overflow: 2, gain: true };
+    expect(hintText(ctl.obs(), 0, over)).toContain('만렙 초과 2(정수)');
+    ctl.run.essence = AGENCY_PARAMS.essenceCap;
+    expect(hintText(ctl.obs(), 0, over)).toContain('정수 가득, 넘친 건 버려져');
   });
 
   it('서약/전직 버튼은 기본값과 비교한 간격을 보여줘 손해인 선택이 드러난다', () => {

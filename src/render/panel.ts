@@ -270,7 +270,8 @@ export function spinText(obs: Observation, spin: SpinResult): string {
   if (spin.leveled > 0) out.push(`레벨업 ${spin.leveled}`);
   if (spin.replaced > 0) out.push(`교체 ${spin.replaced}`);
   if (spin.lines.length > 0) out.push(`라인 ${spin.lines.length}`);
-  if (spin.overflow) out.push(`만렙 초과 ${spin.overflow}(정수)`);
+  // 상한에 닿아 있으면 이번 초과분이 다 쌓였는지 알 수 없으므로 쌓인 수 대신 상한 규칙을 알린다
+  if (spin.overflow) out.push(`만렙 초과 ${spin.overflow}(${obs.essence >= AGENCY_PARAMS.essenceCap ? '정수 가득, 넘친 건 버려져' : '정수'})`);
   if (spin.gain) return `이번 스핀: ${out.join(', ')}`;
   const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
   const gauge = agency ? ` → 잭팟 게이지 ${agency.gauge}/${AGENCY_PARAMS.gaugeMax}` : '';
