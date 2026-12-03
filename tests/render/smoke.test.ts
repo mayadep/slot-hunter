@@ -251,6 +251,15 @@ describe('render smoke', () => {
     expect(waveText(game.db, ctl.obs(), true)).toBe(before.replace('다음', '지금'));
   });
 
+  it('웨이브가 지나면 적에게 곱해지는 체력/공격 배수를 예고에 쓴다', () => {
+    const game = makeGame();
+    const o = new PlayController(game, 1234, DEFAULT_FLAGS).obs();
+    expect(waveText(game.db, { ...o, wave: 0 }, false)).not.toContain('적 체력');
+    const { hpGrowthPerWave: hp, atkGrowthPerWave: atk } = game.db.waves;
+    const x = (v: number): number => Number(v.toFixed(2));
+    expect(waveText(game.db, { ...o, wave: 10 }, false)).toContain(`적 체력 x${x(1 + 10 * hp)} 공격 x${x(1 + 10 * atk)}`);
+  });
+
   it('릴이 도는 동안 상태 수치는 스핀 직전 값이고 멈춘 뒤에 결과가 보인다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

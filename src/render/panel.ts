@@ -1,6 +1,6 @@
 // 순수 뷰모델: core 의 합법 행동 + 관측 → 행동 패널에 그릴 버튼/상태 문구. Pixi 비의존. 게임 규칙 없음.
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
-import { levelMult, type Action, type ContentDB, type EnemyBehaviorId, type Observation, type SpinResult, type UnitBehaviorId } from '../core/index';
+import { levelMult, planWave, type Action, type ContentDB, type EnemyBehaviorId, type Observation, type SpinResult, type UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
 import { AGENCY_ID, AGENCY_PARAMS, spinCost, waveIncome, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
@@ -114,7 +114,14 @@ const enemyList = (db: ContentDB, enemies: Record<string, number>): string =>
 export function waveText(db: ContentDB, obs: Observation, fighting: boolean): string {
   const { enemies, boss, bossNext } = obs.nextWave;
   const bossInfo = boss ? '보스 웨이브!' : bossNext !== null ? `보스까지 ${bossNext}` : '';
-  return [`${fighting ? '지금' : '다음'}: ${enemyList(db, enemies)}`, bossInfo].filter((x) => x !== '').join('  ');
+  return [`${fighting ? '지금' : '다음'}: ${enemyList(db, enemies)}`, bossInfo, growthText(db, obs.wave)].filter((x) => x !== '').join('  ');
+}
+
+/** 이번 웨이브에 적의 체력/공격에 곱해지는 배수. 마릿수만으로는 같은 적이 강해지는 것이 안 보인다. 배수가 없으면 ''. 값은 core 의 웨이브 계획에서 읽는다 (시드와 무관) */
+function growthText(db: ContentDB, wave: number): string {
+  const { hpMult, atkMult } = planWave(db, 0, wave);
+  const x = (v: number): number => Number(v.toFixed(2));
+  return x(hpMult) === 1 && x(atkMult) === 1 ? '' : `적 체력 x${x(hpMult)} 공격 x${x(atkMult)}`;
 }
 
 /** 레인 하나에 처음 등장할 적 요약 */

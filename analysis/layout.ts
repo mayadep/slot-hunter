@@ -1,7 +1,7 @@
 // 화면 문구의 추정 폭으로 겹침/잘림 후보를 찾는다 (진단 전용, 판정에 쓰지 않음).
 // 실제 글꼴 측정이 아니다: 한글/전각 0.92em, 그 외(Consolas) 0.55em 로 어림한다.
 import { PlayController } from '../src/render/controller';
-import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, levelText, overText,overtimeText, statusLines, unitText, vowHint } from '../src/render/panel';
+import { cellHint, enemyText, evolveHint, hintText, laneText, leakText, levelText, overText,overtimeText, statusLines, unitText, vowHint, waveText } from '../src/render/panel';
 import { theme } from '../src/render/theme';
 import { makeGame, parseFlags } from '../src/sim/setup';
 
@@ -56,9 +56,7 @@ for (let seed = 1; seed <= runs; seed++) {
     });
     o.nextWave.lanes.forEach((l) => check('laneText', laneText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
     ctl.lastLeaks.forEach((l) => check('leakText', leakText(db, l), F.s, L.panelX - L.fieldX - L.laneTextX));
-    const summary = Object.entries(o.nextWave.enemies).map(([id, c]) => `${db.enemies[id]?.name ?? id}x${c}`).join(' ');
-    const boss = o.nextWave.boss ? '보스 웨이브!' : o.nextWave.bossNext !== null ? `보스까지 ${o.nextWave.bossNext}` : '';
-    check('hud 다음', `다음: ${summary}  ${boss}`, F.s, L.width - 20 - width(`시드 ${0xffffffff}  x4`, F.s) - 520);
+    check('hud 다음', waveText(db, o, false), F.s, L.width - 20 - width(`시드 ${0xffffffff}  x4`, F.s) - 520);
     check('hint', hintText(o, ctl.holdMask, ctl.spin, ctl.lastWave?.unitDeaths ?? 0, ctl.canFight()), F.s, L.width - 660);
     check('hint(홀드)', hintText(o, 1), F.s, L.width - 660);
     for (let cell = -1; cell < 9; cell++) {
