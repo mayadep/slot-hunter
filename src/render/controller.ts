@@ -82,6 +82,11 @@ export class PlayController {
     return this.battle ? { ...o, lives: Math.max(0, o.lives - this.battle.leaked) } : o;
   }
 
+  /** 다음 웨이브 예고를 보일지. 스핀은 웨이브를 바꾸지 않으므로 릴이 도는 동안에도 남긴다 */
+  showsForecast(): boolean {
+    return this.mode === 'prep' || this.mode === 'spinning';
+  }
+
   /** 화면에서 홀드로 표시할 열. 스핀을 누르면 holdMask 는 비워지므로 릴이 도는 동안은 그 스핀이 지킨 열 */
   shownHoldMask(): number {
     if (this.mode !== 'spinning' || !this.spin) return this.holdMask;

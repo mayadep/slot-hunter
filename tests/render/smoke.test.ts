@@ -99,6 +99,8 @@ describe('render smoke', () => {
     expect(ctl.spin?.heldReels).toEqual([false, true, false]);
     expect(ctl.holdMask).toBe(0);
     expect(ctl.shownHoldMask()).toBe(2); // 릴이 도는 동안에는 지킨 열 표시가 남는다
+    expect(ctl.showsForecast()).toBe(true);
+    expect(ctl.shownObs().nextWave).toEqual(ctl.obs().nextWave); // 스핀은 다음 웨이브를 바꾸지 않는다
     ctl.fastForward();
     expect(ctl.shownHoldMask()).toBe(0);
     const swaps = ctl.legal().filter((a) => a.type === 'swap');

@@ -333,15 +333,15 @@ async function boot(): Promise<void> {
       if (overtime) label(uiTexts, overtime, L.width - 20, L.overtimeY, F.s, C.danger, 1, true);
     }
 
-    // 다음 웨이브 적의 행동 예고 (준비 단계)
-    if (ctl.mode === 'prep')
+    // 다음 웨이브 적의 행동 예고 (준비 단계, 스핀 연출 포함)
+    if (ctl.showsForecast())
       Object.keys(o.nextWave.enemies).forEach((id, i) => label(uiTexts, enemyText(db, id), L.panelX, L.enemyTextY + i * L.enemyTextGap, F.s, C.textDim, 0));
     // 레인별 등장 예고 (각 레인 아래쪽, 칸 밑 빈 띠)
-    if (ctl.mode === 'prep')
+    if (ctl.showsForecast())
       o.nextWave.lanes.forEach((enemies, lane) => label(uiTexts, laneText(db, enemies), L.fieldX + L.laneTextX, L.fieldY + (lane + 1) * L.laneH - L.laneTextUp, F.s, C.textDim, 0));
 
     // 지난 전투에서 돌파당한 레인 (각 레인 위쪽 빈 띠)
-    if (ctl.mode === 'prep')
+    if (ctl.showsForecast())
       ctl.lastLeaks.forEach((enemies, lane) => {
         const text = leakText(db, enemies);
         if (text) label(uiTexts, text, L.fieldX + L.laneTextX, L.fieldY + lane * L.laneH + L.laneTextUp, F.s, C.danger, 0);
