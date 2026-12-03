@@ -278,6 +278,9 @@ describe('render smoke', () => {
     expect(levelText(db, 1)).toBe('체력·공격 x1→1.55');
     expect(levelText(db, 3)).toBe('체력·공격 x2.1→2.65');
     expect(levelText(db, db.rules.maxLevel)).toBe('체력·공격 x4.3 (만렙)');
+    // 회복 유닛은 공격하지 않는다: 같은 배수가 회복량에 붙는다
+    expect(levelText(db, 1, 'cleric')).toBe('체력·회복 x1→1.55');
+    expect(levelText(db, 1, 'frost')).toBe('체력·공격 x1→1.55');
   });
 
   it('상태 줄은 코인이 전투 뒤에 얼마 들어오는지 알린다', () => {

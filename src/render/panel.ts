@@ -85,10 +85,11 @@ export function unitText(db: ContentDB, unit: string): string {
   return `${def.name}: ${text[def.behavior]}`;
 }
 
-/** 레벨이 체력/공격에 곱하는 배수와 한 단계 올리면 되는 값. 수치는 core 의 계산식을 그대로 쓴다 */
-export function levelText(db: ContentDB, level: number): string {
+/** 레벨이 체력/공격(회복 유닛은 회복량)에 곱하는 배수와 한 단계 올리면 되는 값. 수치는 core 의 계산식을 그대로 쓴다 */
+export function levelText(db: ContentDB, level: number, unit = ''): string {
   const mult = (lv: number): number => Number(levelMult(db, lv).toFixed(2));
-  return `체력·공격 x${mult(level)}${level >= db.rules.maxLevel ? ' (만렙)' : `→${mult(level + 1)}`}`;
+  const power = db.units[unit]?.behavior === 'heal' ? '회복' : '공격';
+  return `체력·${power} x${mult(level)}${level >= db.rules.maxLevel ? ' (만렙)' : `→${mult(level + 1)}`}`;
 }
 
 /** 아직 레벨이 모자라 전직 버튼이 없는 칸에 필요한 레벨과 갈래 이름을 알린다. 갈래가 없거나 이미 열렸거나 전직 시스템이 꺼졌으면 '' */

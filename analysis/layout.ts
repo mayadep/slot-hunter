@@ -65,7 +65,7 @@ for (let seed = 1; seed <= runs; seed++) {
       ctl.selected = cell < 0 ? null : cell;
       const picked = cell < 0 ? null : o.board[cell];
       if (cell < 0) check('패널 위 안내', [cellHint(ctl.legal()), vowHint(ctl.legal())].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
-      if (picked) check('패널 위 칸 설명', [unitText(db, picked.unit), levelText(db, picked.level), evolveHint(db, o, cell)].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
+      if (picked) check('패널 위 칸 설명', [unitText(db, picked.unit), levelText(db, picked.level, picked.unit), evolveHint(db, o, cell)].filter((x) => x !== '').join('  '), F.s, L.width - L.panelX);
       const panel = ctl.panel();
       maxPanel = Math.max(maxPanel, panel.length);
       for (const e of panel) {

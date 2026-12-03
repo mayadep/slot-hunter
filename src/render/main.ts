@@ -369,7 +369,7 @@ async function boot(): Promise<void> {
     const open = ctl.mode === 'prep' && ctl.selected === null ? [cellHint(ctl.legal()), vowHint(ctl.legal())].filter((x) => x !== '').join('  ') : '';
     if (open) label(uiTexts, open, L.panelX, L.panelY - 16, F.s, C.textDim, 0);
     const picked = ctl.mode === 'prep' && ctl.selected !== null ? o.board[ctl.selected] : null;
-    if (picked) label(uiTexts, [unitText(db, picked.unit), levelText(db, picked.level), evolveHint(db, o, ctl.selected ?? 0)].filter((x) => x !== '').join('  '), L.panelX, L.panelY - 16, F.s, C.text, 0);
+    if (picked) label(uiTexts, [unitText(db, picked.unit), levelText(db, picked.level, picked.unit), evolveHint(db, o, ctl.selected ?? 0)].filter((x) => x !== '').join('  '), L.panelX, L.panelY - 16, F.s, C.text, 0);
 
     // 버튼
     const inPrep = ctl.mode === 'prep';
