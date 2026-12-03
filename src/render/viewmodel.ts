@@ -15,6 +15,8 @@ export interface ShapeView {
   hp: number | null; // 0..1
   hpColor: number;
   label: string;
+  /** 방벽이 남아 있는 적을 두르는 테두리 색 (없으면 null) */
+  ring: number | null;
 }
 
 export interface CellView {
@@ -76,6 +78,7 @@ export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[];
       hp: u.alive ? u.hp / u.maxHp : 0,
       hpColor: theme.color.hpAlly,
       label: `${def?.name ?? u.def} ${u.level}`,
+      ring: null,
     };
   });
   const enemies: ShapeView[] = b.enemies
@@ -95,6 +98,7 @@ export function battleView(db: ContentDB, b: BattleState): { units: ShapeView[];
         hp: e.hp / e.maxHp,
         hpColor: theme.color.hpEnemy,
         label: boss ? (def?.name ?? e.def) : '',
+        ring: e.shield > 0 ? theme.color.shield : null,
       };
     });
   return { units, enemies };

@@ -16,12 +16,13 @@ export const theme = {
     hpEnemy: 0xff4d6d,
     blank: 0x30384f,
     base: 0x5a2a3a,
+    shield: 0xa5d8ff, // 방벽이 남은 적의 테두리
   },
   /** 종족 태그 → 색 */
   race: { human: 0x5aa9ff, elf: 0x7cff6b, dwarf: 0xffa94d } as Record<string, number>,
   raceDefault: 0xcccccc,
   /** 적 id → 색 */
-  enemy: { grunt: 0xff6b6b, runner: 0xff9ff3, spitter: 0xb8e994, brute: 0xc0392b, warlord: 0xff2e63 } as Record<string, number>,
+  enemy: { grunt: 0xff6b6b, runner: 0xff9ff3, spitter: 0xb8e994, warder: 0x4c8dff, brute: 0xc0392b, warlord: 0xff2e63 } as Record<string, number>,
   enemyDefault: 0xff6b6b,
   font: {
     family: 'Consolas, "Courier New", monospace',
@@ -54,6 +55,8 @@ export const theme = {
     enemySize: 22,
     bossSize: 44,
     hpBarH: 5,
+    ringPad: 4, // 방벽 테두리와 도형 사이 여백
+    ringW: 2,
     buttonH: 44,
     holdY: 616, // 홀드 토글 상단
     holdW: 120,

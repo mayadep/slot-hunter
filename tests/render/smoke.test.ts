@@ -1,6 +1,6 @@
 // render 스모크 테스트: Pixi 없이 컨트롤러 + 뷰모델만으로 한 런을 끝까지 플레이한다.
 import { describe, expect, it } from 'vitest';
-import { newRun, step, stateHash } from '../../src/core/index';
+import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
 import { enemyText, itemText, panelEntries, statusLines, unitText } from '../../src/render/panel';
@@ -81,6 +81,20 @@ describe('render smoke', () => {
       expect(enemyText(game.db, enemy.id)).not.toContain('undefined');
     }
     expect(enemyText(game.db, 'warder')).toContain('3초마다');
+  });
+
+  it('방벽이 남은 적에게만 테두리가 생긴다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    step(game, run, { type: 'spin' });
+    const battle = beginWave(game, run);
+    tickBattle(game.db, battle);
+    const enemy = battle.enemies[0];
+    expect(enemy).toBeDefined();
+    if (!enemy) return;
+    expect(battleView(game.db, battle).enemies[0]?.ring).toBeNull();
+    enemy.shield = 5;
+    expect(battleView(game.db, battle).enemies[0]?.ring).not.toBeNull();
   });
 
   it('플레이 화면 루프로 런을 끝까지 진행하고, step() 기반 런과 같은 상태가 된다', () => {

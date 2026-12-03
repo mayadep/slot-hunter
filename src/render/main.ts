@@ -245,6 +245,7 @@ async function boot(): Promise<void> {
       for (const s of [...v.units, ...v.enemies]) {
         drawShape(dyn, s.kind, s.x, s.y, s.size, s.color, s.alpha);
         drawHp(dyn, s);
+        if (s.ring !== null) dyn.circle(s.x, s.y, s.size / 2 + L.ringPad).stroke({ color: s.ring, width: L.ringW });
         if (s.label) label(texts, s.label, s.x, s.y + s.size / 2 + 10, F.s, C.textDim);
       }
     } else {
