@@ -43,6 +43,8 @@ describe('render smoke', () => {
     }
     expect(stateHash(ctl.run)).toBe(stateHash(ref));
     expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
+    expect(statusLines(ctl.obs())[0]).toContain(`다음 스핀 ${ctl.run.spinsUsed}`); // n번째 추가 스핀 비용은 n
+    expect(statusLines(ctl.obs())[0]).toMatch(/잭팟 게이지 \d\/3/);
   });
 
   it('칸 효과 미리보기는 합쳐진 결과를 보여주고 런 상태를 바꾸지 않는다', () => {

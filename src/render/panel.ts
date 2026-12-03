@@ -2,7 +2,7 @@
 // 무엇이 가능한지는 legalActions 가 정한다. 여기서는 이름을 붙이고 선택한 칸 기준으로 추리기만 한다.
 import type { Action, ContentDB, EnemyBehaviorId, Observation, UnitBehaviorId } from '../core/index';
 import { ITEMS } from '../content/items';
-import { AGENCY_ID, type AgencyState } from '../systems/agency';
+import { AGENCY_ID, AGENCY_PARAMS, spinCost, type AgencyState } from '../systems/agency';
 import { EVOLUTION_ID, EVOLUTION_PARAMS, type EvolutionState } from '../systems/evolution';
 import { ITEMS_ID, ITEMS_PARAMS, type ItemsState } from '../systems/items';
 import { META_ID, VOWS, type MetaState } from '../systems/meta';
@@ -168,13 +168,19 @@ export function panelEntries(db: ContentDB, legal: readonly Action[], selected: 
 export function statusLines(obs: Observation): string[] {
   const out: string[] = [];
   const agency = obs.sys[AGENCY_ID] as AgencyState | undefined;
-  if (agency) out.push(`골드 ${agency.gold}  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}  잭팟 게이지 ${agency.gauge}`);
+  if (agency) {
+    const spin = obs.spinsUsed < obs.spinsPerWave ? `다음 스핀 ${spinCost(obs.spinsUsed)}` : '스핀 끝';
+    out.push(`골드 ${agency.gold} (${spin})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}  잭팟 게이지 ${agency.gauge}/${AGENCY_PARAMS.gaugeMax}`);
+  }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
   if (items) out.push(`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`);
   const meta = obs.sys[META_ID] as MetaState | undefined;
   if (meta?.vow) out.push(VOW_NAMES[meta.vow] ?? meta.vow);
   return out;
 }
+
+/** 상단의 정수 표시. 상한을 같이 써서 넘치면 버려지는 것이 보이게 */
+export const essenceText = (essence: number): string => `정수 ${essence}/${AGENCY_PARAMS.essenceCap}`;
 
 /** 칸의 전직 이름. 전직하지 않았거나 유닛이 바뀌었으면 null */
 export function evolvedName(obs: Observation, cell: number): string | null {
