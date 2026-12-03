@@ -273,6 +273,25 @@ describe('render smoke', () => {
     expect(fight).not.toContain('첫 스핀 뒤부터');
   });
 
+  it('얻는 것 없이 느려지기만 하는 전직에는 손해만이라고 쓴다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board.fill(null);
+    ctl.run.board[0] = { unit: 'blade', level: 4 };
+    ctl.run.board[1] = { unit: 'archer', level: 4 };
+    ctl.run.board[2] = { unit: 'shield', level: 4 };
+    const label = (cell: number, name: string): string => {
+      ctl.selected = cell;
+      return ctl.panel().find((e) => e.label.startsWith(`전직: ${name}`))?.label ?? '';
+    };
+    expect(label(0, '중검')).toContain('손해만');
+    expect(label(0, '회전검')).not.toContain('손해만');
+    expect(label(1, '관통수')).not.toContain('손해만'); // 관통을 얻는 대신 느려진다
+    expect(label(2, '요새')).toContain('손해만'); // 기절도 간격도 길어진다
+    expect(ctl.perform({ type: 'vow', vow: 'guard_vow' })).toBe(true);
+    expect(label(2, '요새')).not.toContain('손해만'); // 서약 위에서는 기절이 잦아진다
+  });
+
   it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

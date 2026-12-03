@@ -18,7 +18,7 @@ import {
   type SpinResult,
   type WaveRecord,
 } from '../core/index';
-import { evolveNote, formationNote, itemNote, jackpotNote, panelEntries, swapNote, type PanelEntry } from './panel';
+import { evolveNote, formationNote, itemNote, jackpotNote, onlyWorse, panelEntries, swapNote, type PanelEntry } from './panel';
 import { theme } from './theme';
 
 export type ViewMode = 'prep' | 'spinning' | 'battle' | 'over';
@@ -155,8 +155,10 @@ export class PlayController {
       const { cell, branch } = entry.action as unknown as { cell: number; branch: string };
       const unit = before.board[cell]?.unit ?? '';
       const after = beginWave(this.game, sim).units.find((u) => u.cell === cell)?.fx ?? {};
-      const note = evolveNote(this.game.db, unit, branch, this.previewFx().get(cell) ?? {}, after);
-      return note ? { ...entry, label: `${entry.label.split('\n')[0]}\n${note}` } : entry;
+      const was = this.previewFx().get(cell) ?? {};
+      const note = evolveNote(this.game.db, unit, branch, was, after);
+      const label = note ? `${entry.label.split('\n')[0]}\n${note}` : entry.label;
+      return { ...entry, label: onlyWorse(this.game.db, unit, was, after) ? `${label} · 손해만` : label };
     });
   }
 

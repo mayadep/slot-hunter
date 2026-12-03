@@ -68,6 +68,7 @@ for (let seed = 1; seed <= runs; seed++) {
       maxPanel = Math.max(maxPanel, panel.length);
       for (const e of panel) {
         check(`버튼 ${e.action.type}`, e.label, F.s, L.panelW);
+        if (e.label.includes('손해만')) check('버튼 손해만', e.label, F.s, L.panelW);
         check('버튼 줄 수', 'x'.repeat(e.label.split('\n').length), 1, 0.55 * 2);
       }
     }

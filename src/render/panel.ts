@@ -175,6 +175,21 @@ export function evolveNote(db: ContentDB, unit: string, branch: string, before: 
   return now === branchText(db, branch) ? '' : `이 칸: ${now || '기본 행동'}`;
 }
 
+/** 이 칸에서 전직하면 나빠지기만 하는지: 공격 간격/기절 간격이 길어지거나 관통을 잃고, 그 대신 얻는 것이 없다 */
+export function onlyWorse(db: ContentDB, unit: string, before: Record<string, number>, after: Record<string, number>): boolean {
+  const def = db.units[unit];
+  if (!def) return false;
+  // 작을수록 좋은 값들
+  const costs = (fx: Record<string, number>): number[] => {
+    const cooldown = Math.max(1, def.cooldown + (fx.cdAdd ?? 0));
+    const every = fx.stunEvery ?? def.params.stunEvery ?? 0;
+    return [cooldown, every * cooldown, (fx.pierce ?? 0) > 0 ? 0 : 1];
+  };
+  const was = costs(before);
+  const diff = costs(after).map((v, i) => v - (was[i] ?? 0));
+  return diff.some((d) => d > 0) && diff.every((d) => d >= 0);
+}
+
 function vowText(db: ContentDB, id: string): string {
   const v = VOWS.find((x) => x.id === id);
   return v ? fxText(db, v.behavior, v.fx) : '';
