@@ -134,7 +134,7 @@ export interface PopupSpec {
 export function eventPopup(db: ContentDB, b: BattleState, ev: BattleEvent): PopupSpec | null {
   const above = (lane: number): number => laneToPy(lane) - L.popupUp;
   if (ev.t === 'hit' && ev.from === 'unit') return { text: String(Math.round(ev.amount)), x: xToPx(db, ev.x), y: above(ev.lane), color: theme.color.text };
-  if (ev.t === 'leak') return { text: `-${ev.amount}`, x: L.fieldX - L.leakLeft, y: L.fieldY + L.popupUp, color: theme.color.danger };
+  if (ev.t === 'leak') return { text: `-${ev.amount}`, x: L.fieldX - L.leakLeft, y: above(ev.lane), color: theme.color.danger };
   if (ev.t === 'heal') {
     const u = b.units.find((x) => x.cell === ev.target);
     return u ? { text: `+${Math.round(ev.amount)}`, x: xToPx(db, u.x), y: above(u.row), color: theme.color.hpAlly } : null;

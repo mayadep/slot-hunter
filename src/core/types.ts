@@ -219,7 +219,7 @@ export type BattleEvent =
   | { t: 'hit'; tick: number; from: 'unit' | 'enemy'; target: number; amount: number; lane: number; x: number }
   | { t: 'heal'; tick: number; target: number; amount: number }
   | { t: 'death'; tick: number; side: 'unit' | 'enemy'; id: number }
-  | { t: 'leak'; tick: number; enemy: number; amount: number }
+  | { t: 'leak'; tick: number; enemy: number; amount: number; def: string; lane: number }
   | { t: 'spawn'; tick: number; enemy: number }
   | { t: 'summon'; tick: number; enemy: number }
   | { t: 'lane'; tick: number; enemy: number; lane: number };

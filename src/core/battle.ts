@@ -143,7 +143,7 @@ function damageEnemy(b: BattleState, e: EnemyEntity, amount: number): void {
 function leak(b: BattleState, e: EnemyEntity, def: EnemyDef): void {
   e.alive = false;
   b.leaked += def.leak;
-  emit(b, { t: 'leak', tick: b.tick, enemy: e.id, amount: def.leak });
+  emit(b, { t: 'leak', tick: b.tick, enemy: e.id, amount: def.leak, def: def.id, lane: e.lane });
 }
 
 // ---------------- 적 행동 ----------------

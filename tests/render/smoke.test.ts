@@ -419,6 +419,19 @@ describe('render smoke', () => {
     expect(popup && popup.y < laneToPy(1)).toBe(true);
   });
 
+  it('돌파 문구는 적이 샌 레인 높이에 뜬다', () => {
+    const game = makeGame();
+    const run = newRun(game, 1234, DEFAULT_FLAGS);
+    const battle = beginWave(game, run, { recordEvents: true });
+    battle.plan = { ...battle.plan, spawns: [{ enemy: 'grunt', lane: 2, tick: 0 }] };
+    while (!tickBattle(game.db, battle));
+    const leak = battle.events.find((ev) => ev.t === 'leak');
+    expect(leak).toMatchObject({ lane: 2, def: 'grunt' });
+    const popup = leak ? eventPopup(game.db, battle, leak) : null;
+    expect(popup?.text).toBe('-1');
+    expect(popup && popup.y > laneToPy(1) && popup.y < laneToPy(2)).toBe(true);
+  });
+
   it('지난 전투의 레인별 돌파 기록은 실제로 잃은 라이프와 일치한다', () => {
     const game = makeGame();
     const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);

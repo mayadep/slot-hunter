@@ -1186,3 +1186,11 @@
 - 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 100/100, 빌드/린트 통과. 근거는 Pixi 소스(AbstractText 의 style setter)이고 브라우저 프레임 시간과 화면은 확인 못 함
 - 판정: 채택
 - 다음: 보류가 아닌 미통과 없음. 구조 가설(skill_gap) 또는 정보 전달. 다음 체크포인트 #1.161
+
+## #1.157 | Phase 5 | 폴리시 | 채택
+- 진단: 적이 어느 레인으로 새도 라이프 감소 문구가 항상 A레인 위쪽에 떠서, 전투 중에 뚫린 레인을 잘못 읽게 됨
+- 가설: leak 이벤트에 레인과 적 id 를 실으면 규칙 변경 없이 돌파한 레인 높이에 문구가 뜬다
+- 변경: src/core/types.ts, battle.ts (이벤트 필드만 추가), src/render/viewmodel.ts, controller.ts (적 목록 스냅샷 우회 삭제), tests/render/smoke.test.ts
+- 결과: 이벤트는 런 상태/해시에 안 들어가고 시뮬은 recordEvents=false → 메트릭 불변. 테스트 101/101, 빌드/린트 통과. 화면은 눈으로 확인 못 함
+- 판정: 채택
+- 다음: 방벽에 전부 막힌 타격이 0 으로 뜸

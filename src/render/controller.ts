@@ -227,13 +227,11 @@ export class PlayController {
     while (this.tickAcc >= tickMs && !b.done) {
       this.tickAcc -= tickMs;
       b.events.length = 0;
-      const present = b.enemies.slice(); // 돌파한 적은 틱 안에서 목록에서 빠질 수 있다
       tickBattle(this.game.db, b);
       for (const ev of b.events) {
         if (ev.t !== 'leak') continue;
-        const e = present.find((x) => x.id === ev.enemy);
-        const lane = e ? this.lastLeaks[e.lane] : undefined;
-        if (e && lane) lane[e.def] = (lane[e.def] ?? 0) + 1;
+        const lane = this.lastLeaks[ev.lane];
+        if (lane) lane[ev.def] = (lane[ev.def] ?? 0) + 1;
       }
       events.push(...b.events);
     }
