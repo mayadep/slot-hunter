@@ -18,7 +18,7 @@ import {
   type SpinResult,
   type WaveRecord,
 } from '../core/index';
-import { panelEntries, swapNote, type PanelEntry } from './panel';
+import { evolveNote, panelEntries, swapNote, type PanelEntry } from './panel';
 import { theme } from './theme';
 
 export type ViewMode = 'prep' | 'spinning' | 'battle' | 'over';
@@ -78,16 +78,24 @@ export class PlayController {
     return this.mode === 'prep' ? legalActions(this.game, this.run) : [];
   }
 
-  /** 행동 패널 항목. 맞바꾸기에는 복제한 런에서 미리 실행해 본 전직 변화를 덧붙인다 */
+  /** 행동 패널 항목. 맞바꾸기와 전직은 복제한 런에서 미리 실행해 본 결과를 라벨에 반영한다 */
   panel(): PanelEntry[] {
     const before = this.obs();
     return panelEntries(this.game.db, this.legal(), this.selected).map((entry) => {
-      if (entry.action.type !== 'swap') return entry;
+      const { type } = entry.action;
+      if (type !== 'swap' && type !== 'evolve') return entry;
       const sim = cloneState(this.run);
       step(this.game, sim, entry.action);
-      const { a, b } = entry.action as unknown as { a: number; b: number };
-      const note = swapNote(before, observe(this.game, sim), a, b);
-      return note ? { ...entry, label: `${entry.label}\n${note}` } : entry;
+      if (type === 'swap') {
+        const { a, b } = entry.action as unknown as { a: number; b: number };
+        const note = swapNote(before, observe(this.game, sim), a, b);
+        return note ? { ...entry, label: `${entry.label}\n${note}` } : entry;
+      }
+      const { cell, branch } = entry.action as unknown as { cell: number; branch: string };
+      const unit = before.board[cell]?.unit ?? '';
+      const after = beginWave(this.game, sim).units.find((u) => u.cell === cell)?.fx ?? {};
+      const note = evolveNote(this.game.db, unit, branch, this.previewFx().get(cell) ?? {}, after);
+      return note ? { ...entry, label: `${entry.label.split('\n')[0]}\n${note}` } : entry;
     });
   }
 

@@ -126,6 +126,19 @@ function branchText(db: ContentDB, id: string): string {
   return '';
 }
 
+/**
+ * 전직 버튼의 기본 설명(기본 유닛 대비)이 이 칸의 실제 결과와 다를 때 대신 쓸 줄. 같으면 ''.
+ * before/after 는 core 가 계산한 이 칸의 전직 전후 fx (시너지/아이템/서약이 합쳐진 값)
+ */
+export function evolveNote(db: ContentDB, unit: string, branch: string, before: Record<string, number>, after: Record<string, number>): string {
+  const behavior = db.units[unit]?.behavior;
+  if (!behavior) return '';
+  const was = fxText(db, behavior, before);
+  const now = fxText(db, behavior, after);
+  if (was === now) return '이 칸: 변화 없음';
+  return now === branchText(db, branch) ? '' : `이 칸: ${now || '기본 행동'}`;
+}
+
 function vowText(db: ContentDB, id: string): string {
   const v = VOWS.find((x) => x.id === id);
   return v ? fxText(db, v.behavior, v.fx) : '';

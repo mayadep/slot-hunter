@@ -84,6 +84,23 @@ describe('render smoke', () => {
     expect(ctl.panel().find((e) => e.label.startsWith('맞바꾸기 → A중열'))?.label).not.toContain('전직');
   });
 
+  it('전직 버튼은 서약/아이템과 합쳐진 이 칸의 실제 결과를 알린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board.fill(null);
+    ctl.run.board[0] = { unit: 'archer', level: 4 };
+    ctl.selectCell(0);
+    const rapid = (): string => ctl.panel().find((e) => e.label.startsWith('전직: 속사수'))?.label ?? '';
+    expect(rapid()).toBe('전직: 속사수\n공격 간격 0.9초→0.85초');
+    const before = stateHash(ctl.run);
+    expect(ctl.perform({ type: 'vow', vow: 'archer_vow' })).toBe(true);
+    expect(stateHash(ctl.run)).not.toBe(before);
+    ctl.selectCell(0);
+    expect(rapid()).toBe('전직: 속사수\n이 칸: 변화 없음');
+    ctl.run.board[1] = { unit: 'frost', level: 1 };
+    expect(ctl.panel().find((e) => e.label.startsWith('전직: 관통수'))?.label).toContain('전직: 관통수\n이 칸: ');
+  });
+
   it('레인 예고는 실제 전투에서 레인별로 처음 등장하는 적과 일치한다', () => {
     const game = makeGame();
     for (let seed = 1; seed <= 10; seed++) {
