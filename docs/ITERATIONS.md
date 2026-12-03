@@ -1066,3 +1066,11 @@
 - 결과: items 0→4 (상한 40). random .050, greedy .285 (시드 20261202, 2000런 재측정, #1.131 과 일치). core/systems/content/bots 무변경이라 optimal 은 재측정 안 함. 테스트 89/89, 빌드/린트 통과
 - 판정: 채택
 - 다음: 10회 단위 체크포인트 cp-1.141
+
+## #1.142 | Phase 5 | 압박 | 롤백
+- 진단: 보류가 아닌 미통과 없음, random 이 상한 .05 에 걸려 여유 0 → 행동 기반 압박으로 여유와 optimize(skill_gap) 를 같이 노림
+- 가설: 파쇄자의 파급 피해가 같은 레인 바로 뒤 열까지 닿으면 뒤 칸 배치를 따져야 해서 skill_gap 이 올라가고 random 에 여유가 생긴다
+- 변경(롤백됨): src/core/battle.ts (smasher 파급 범위)
+- 결과(시드 20261202, #1.131 대비, random/greedy 2000, optimal 300 = 64+80+80+76 분할, 비공식): random .050→.041, greedy .285→.264, optimal .687→.673 (CI .62~.72), skill_gap .401→.409, build_entropy 3.72→3.69, top_build .121→.149, skill_winrate_delta .122→.116, decision_spread .0053→.0054, dry 4→4, crash 0
+- 판정: 개선 방향은 오차 안이고 우선 지표 top_build_share 가 상한(.15) 바로 밑까지 악화 → 롤백
+- 다음: 정보 전달 (경제: 이자 규칙이 화면에 없음)
