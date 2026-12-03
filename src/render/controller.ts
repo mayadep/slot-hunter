@@ -184,6 +184,12 @@ export class PlayController {
     this.selected = this.selected === cell ? null : cell;
   }
 
+  /** 고른 칸과 새 런 확인 대기를 푼다. 게임 상태는 건드리지 않는다 */
+  cancel(): void {
+    this.selected = null;
+    this.restartArmMs = 0;
+  }
+
   /** 스핀/전투 외의 행동 (구매, 맞바꾸기, 전직 등). 합법 행동이 아니면 무시 */
   perform(action: Action): boolean {
     if (action.type === 'spin' || action.type === 'fight') return false;

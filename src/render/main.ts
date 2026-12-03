@@ -206,6 +206,10 @@ async function boot(): Promise<void> {
       ctl.toggleHold(cmd.col);
       return;
     }
+    if (cmd.type === 'cancel') {
+      ctl.cancel();
+      return;
+    }
     const b = cmd.type === 'pause' ? pauseButton : buttons[['spin', 'fight', 'speed', 'restart'].indexOf(cmd.type)];
     if (b && b.enabled()) {
       e.preventDefault();

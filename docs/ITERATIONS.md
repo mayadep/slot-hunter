@@ -1412,3 +1412,11 @@
 - 결과: random/greedy 2000런(시드 20261202) 런 기록이 #1.181 시점과 완전 일치 (analysis/same.ts different=0/0). 승률 .050/.285 불변. optimal 은 같은 합법 행동을 쓰므로 재측정하지 않음. 테스트 124/124, 빌드/린트 통과
 - 판정: 채택
 - 다음: 고른 칸을 키보드로 풀 방법 확인
+
+## #1.185 | Phase 5 | 폴리시 | 채택
+- 진단: 고른 칸은 같은 칸을 다시 눌러야만 풀리고, 새 런 확인 대기는 시간이 지나야 풀림. 취소 키가 없음
+- 가설: Esc 로 둘 다 풀면 규칙 변경 없이 잘못 고른 칸의 선택지(잭팟/전직)를 닫고 나올 수 있다
+- 변경: src/render/input.ts, controller.ts (cancel), main.ts, tests/render/smoke.test.ts
+- 결과: core/systems/content/bots 무변경 → 메트릭 불변. 테스트 125/125, 빌드/린트 통과. 실제 브라우저 키 입력은 확인 못 함
+- 판정: 채택
+- 다음: 보류가 아닌 미통과 없음. optimize(skill_gap, build_entropy) 구조 가설은 random 여유 0 이라 random 2000런으로 먼저 거름

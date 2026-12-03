@@ -35,6 +35,21 @@ describe('render smoke', () => {
     expect(press('ㄹ', 'KeyF', true)).toBeNull();
   });
 
+  it('Esc 는 고른 칸과 새 런 확인 대기를 풀고 런은 건드리지 않는다', () => {
+    expect(keyCommand({ key: 'Escape', code: 'Escape', ctrlKey: false, metaKey: false, altKey: false, repeat: false })).toEqual({ type: 'cancel' });
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.doSpin();
+    ctl.fastForward();
+    ctl.selectCell(4);
+    expect(ctl.requestRestart(1)).toBe(false);
+    const before = stateHash(ctl.run);
+    ctl.cancel();
+    expect(ctl.selected).toBeNull();
+    expect(ctl.restartArmed).toBe(false);
+    expect(stateHash(ctl.run)).toBe(before);
+  });
+
   it('주 버튼(왼쪽 클릭/터치)만 게임 행동이 된다', () => {
     expect([0, 1, 2, 3, 4].map(isPrimaryPress)).toEqual([true, false, false, false, false]);
   });
