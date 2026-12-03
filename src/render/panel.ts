@@ -237,7 +237,8 @@ export function statusLines(obs: Observation): string[] {
   if (agency) {
     const spin = obs.spinsUsed < obs.spinsPerWave ? `다음 스핀 ${spinCost(obs.spinsUsed)}` : '스핀 끝';
     const income = waveIncome(agency.gold);
-    out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}`);
+    const later = obs.spinsUsed === 0 ? ' (첫 스핀 뒤부터)' : '';
+    out.push(`골드 ${agency.gold} (${spin}, 전투 뒤 +${income.total} 중 이자 ${income.interest})  홀드 ${agency.holdsLeft}  맞바꾸기 ${agency.swapsLeft}${later}`);
   }
   const items = obs.sys[ITEMS_ID] as ItemsState | undefined;
   if (items) out.push([`코인 ${items.coins}  아이템 ${items.owned.map(itemName).join(', ') || '없음'}`, shopText(items, obs.essence)].filter((x) => x !== '').join('  '));

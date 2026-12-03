@@ -453,6 +453,18 @@ describe('render smoke', () => {
     expect(hintText(ctl.obs(), 0, null, 0, ctl.canFight())).not.toContain('스핀 없이');
   });
 
+  it('첫 스핀 전에는 홀드/맞바꾸기가 아직 안 열린다고 알리고, 스핀 뒤에는 그 말이 사라진다', () => {
+    const ctl = new PlayController(makeGame(), 1234, DEFAULT_FLAGS);
+    const line = (): string => statusLines(ctl.obs())[0] ?? '';
+    expect(ctl.canToggleHold(0)).toBe(false);
+    expect(ctl.legal().some((a) => a.type === 'swap')).toBe(false);
+    expect(line()).toContain('(첫 스핀 뒤부터)');
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(ctl.canToggleHold(0)).toBe(true);
+    expect(line()).not.toContain('첫 스핀');
+  });
+
   it('연장전 안내는 시작 전에는 남은 시간을, 시작 뒤에는 바뀐 규칙을 알린다', () => {
     const { db } = makeGame();
     const start = db.rules.overtimeTick;
