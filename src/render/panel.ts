@@ -187,6 +187,14 @@ export function panelEntries(db: ContentDB, legal: readonly Action[], selected: 
   return out;
 }
 
+/** 칸을 골라야 열리는 행동 중 지금 합법인 것만 알린다. 하나도 없으면 '' */
+export function cellHint(legal: readonly Action[]): string {
+  const kinds = ([['swap', '맞바꾸기'], ['evolve', '전직'], ['jackpot', '잭팟']] as const)
+    .filter(([type]) => legal.some((a) => a.type === type))
+    .map(([, name]) => name);
+  return kinds.length > 0 ? `칸을 누르면 ${kinds.join(' / ')} 선택지가 열려` : '';
+}
+
 /** 시스템 자원 요약. 꺼진 시스템은 생략 */
 export function statusLines(obs: Observation): string[] {
   const out: string[] = [];

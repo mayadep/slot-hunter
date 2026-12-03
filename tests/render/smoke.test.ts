@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { effectText, enemyText, hintText, itemText, laneText,leakText, panelEntries,statusLines, unitText } from '../../src/render/panel';
+import { cellHint, effectText, enemyText, hintText, itemText, laneText, leakText, panelEntries, statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, eventPopup, laneToPy, spinningSymbols, xToPx } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -45,6 +45,17 @@ describe('render smoke', () => {
     expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
     expect(statusLines(ctl.obs())[0]).toContain(`다음 스핀 ${ctl.run.spinsUsed}`); // n번째 추가 스핀 비용은 n
     expect(statusLines(ctl.obs())[0]).toMatch(/잭팟 게이지 \d\/3/);
+  });
+
+  it('칸 선택 안내는 지금 가능한 칸 행동만 알리고, 첫 스핀 전의 전직도 알린다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    expect(cellHint(ctl.legal())).toBe('');
+    ctl.run.board[0] = { unit: 'archer', level: 4 };
+    expect(cellHint(ctl.legal())).toBe('칸을 누르면 전직 선택지가 열려');
+    ctl.doSpin();
+    ctl.fastForward();
+    expect(cellHint(ctl.legal())).toContain('맞바꾸기');
   });
 
   it('상태 줄의 전투 뒤 수입은 실제로 받는 골드와 같다', () => {
