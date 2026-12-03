@@ -28,7 +28,7 @@ describe('sys.synergy', () => {
     }
   });
 
-  it('인간 인접 방패병은 기절 주기 2, 같은 줄 엘프 2기 궁수는 관통', () => {
+  it('같은 줄 엘프 2기 궁수는 관통, 방패병은 시너지로 바뀌지 않는다', () => {
     const s = newRun(withSys, 1, { base: true, [SYNERGY_FLAG]: true });
     s.board[0] = { unit: 'archer', level: 1 };
     s.board[1] = { unit: 'archer', level: 1 };
@@ -39,7 +39,7 @@ describe('sys.synergy', () => {
     const at = (c: number) => b.units.find((u) => u.cell === c)!;
     expect(at(0).fx.pierce).toBe(1);
     expect(at(1).fx.pierce).toBe(1);
-    expect(at(3).fx.stunEvery).toBe(3);
+    expect(at(3).fx.stunEvery).toBeUndefined();
     expect(at(8).fx.stunEvery).toBeUndefined();
   });
 });
