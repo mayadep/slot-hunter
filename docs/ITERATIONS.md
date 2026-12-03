@@ -978,3 +978,11 @@
 - 결과(시드 20261202, 전체 규모 random/greedy 2000, optimal 300 = 60+80+80+80 분할, analysis/fulljudge.ts 비공식): skill_gap .39→.415, build_entropy 3.69→3.72, random .050→.049, greedy .286→.278, optimal .677→.693 (CI .64~.74), top_build .138→.125, skill_winrate_delta .126→.120, decision_spread .0052→.0053, PTR .033→.033, dry 4→4, early_death 0→0, run_minutes 26.0, magnitude_max 3120. crash/무한루프 0, 테스트 81/81(결정론 포함), 빌드/린트 통과
 - 판정: 개선 방향 2개 상승 + 통과 항목 유지 → 채택. skill_gap 상승폭(.025)은 optimal 300런 오차 안이라 확실한 개선이라고 보긴 어려움
 - 다음: 체크포인트(#1.131). random .049 라 Q-72(서약 덮어쓰기) 재시도 여유가 약 2런뿐
+
+## #1.131 | Phase 5 | 튜닝 | 채택
+- 진단: Q-72. 수호 서약이 압박 방패(아이템)/요새(전직)의 2타 기절을 3타로 덮어 그 선택을 무효로 만듦. #1.116 은 random .051 로 롤백했고 #1.130 뒤 random .049 라 재시도
+- 가설: 서약 적용 시 더 짧은 기절 주기를 유지하면 아이템/전직 선택이 살아나고 통과 항목은 유지된다
+- 변경: src/systems/meta.ts (onWaveStart), tests/meta.test.ts
+- 결과(시드 20261202, #1.130 대비, 전체 규모 random/greedy 2000, optimal 300 = 70+80+80+70 분할, 비공식): random .049→.050 (100/2000, 상한에 정확히 걸림), greedy .278→.285, optimal .693→.687, top_build .125→.121, skill_winrate_delta .120→.122, skill_gap .415→.401, build_entropy 3.722→3.721, decision_spread .0053→.0053, dry 4→4, run_minutes 26.09. crash/무한루프 0, 테스트 82/82, 빌드/린트 통과
+- 판정: 선택이 조용히 무효가 되는 결함 수정이고 통과 항목이 모두 범위 안 → 채택. 개선 방향 지표는 좋아지지 않음 (skill_gap -.014, 오차 안)
+- 다음: random 여유 0. 체크포인트 cp-1.131

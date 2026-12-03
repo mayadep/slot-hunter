@@ -59,7 +59,13 @@ export function makeMeta(vows: Vow[] = VOWS): GameSystem {
     onWaveStart(db: ContentDB, s: RunState, b: BattleState) {
       const v = vows.find((x) => x.id === st(s).vow);
       if (!v) return;
-      for (const u of b.units) if (db.units[u.def]?.behavior === v.behavior) Object.assign(u.fx, v.fx);
+      for (const u of b.units) {
+        if (db.units[u.def]?.behavior !== v.behavior) continue;
+        // 아이템/전직이 이미 더 짧은 기절 주기를 줬으면 서약이 덮어쓰지 않는다
+        const stun = u.fx.stunEvery;
+        Object.assign(u.fx, v.fx);
+        if (stun !== undefined) u.fx.stunEvery = Math.min(stun, u.fx.stunEvery ?? stun);
+      }
     },
   };
 }
