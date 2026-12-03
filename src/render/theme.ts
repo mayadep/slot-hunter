@@ -52,6 +52,7 @@ export const theme = {
     laneH: 150,
     cellSize: 96,
     unitSize: 34,
+    effectUp: 27, // 칸 아래에서 효과 문구 중심까지 (유닛 이름 줄 위)
     enemySize: 22,
     bossSize: 44,
     hpBarH: 5,

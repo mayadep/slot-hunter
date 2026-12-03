@@ -2,6 +2,7 @@
 // 게임 규칙 없음 — 스핀/전투 결과는 전부 core 가 결정한다.
 import {
   beginWave,
+  cloneState,
   doSpin,
   finishWave,
   legalActions,
@@ -56,6 +57,18 @@ export class PlayController {
 
   obs(): Observation {
     return observe(this.game, this.run);
+  }
+
+  private fxCache: { key: string; fx: Map<number, Record<string, number>> } | null = null;
+
+  /** 지금 진형으로 전투를 시작하면 칸마다 붙을 행동 변경. 복제한 런에서 core 로 전투를 만들어 읽는다 (원본은 건드리지 않음) */
+  previewFx(): Map<number, Record<string, number>> {
+    const key = JSON.stringify([this.run.seed, this.run.wave, this.run.board, this.run.sys]);
+    if (this.fxCache?.key !== key) {
+      const battle = beginWave(this.game, cloneState(this.run));
+      this.fxCache = { key, fx: new Map(battle.units.map((u) => [u.cell, u.fx])) };
+    }
+    return this.fxCache.fx;
   }
 
   legal(): Action[] {

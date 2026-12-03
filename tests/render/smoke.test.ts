@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginWave, newRun, step, stateHash, tickBattle } from '../../src/core/index';
 import { PlayController } from '../../src/render/controller';
 import { ITEMS } from '../../src/content/items';
-import { enemyText, itemText, panelEntries, statusLines, unitText } from '../../src/render/panel';
+import { effectText, enemyText, itemText,panelEntries, statusLines, unitText } from '../../src/render/panel';
 import { ITEMS_PARAMS } from '../../src/systems/items';
 import { battleView, boardView, spinningSymbols } from '../../src/render/viewmodel';
 import { DEFAULT_FLAGS, makeGame } from '../../src/sim/setup';
@@ -43,6 +43,22 @@ describe('render smoke', () => {
     }
     expect(stateHash(ctl.run)).toBe(stateHash(ref));
     expect(statusLines(ctl.obs()).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('칸 효과 미리보기는 합쳐진 결과를 보여주고 런 상태를 바꾸지 않는다', () => {
+    const game = makeGame();
+    const ctl = new PlayController(game, 1234, DEFAULT_FLAGS);
+    ctl.run.board[0] = { unit: 'archer', level: 1 };
+    ctl.run.board[1] = { unit: 'archer', level: 1 };
+    ctl.run.board[5] = { unit: 'shield', level: 1 };
+    const before = stateHash(ctl.run);
+    const plainFx = ctl.previewFx();
+    expect(effectText(game.db, 'archer', plainFx.get(0) ?? {})).toBe('관통');
+    expect(effectText(game.db, 'shield', plainFx.get(5) ?? {})).toBe('');
+    expect(stateHash(ctl.run)).toBe(before);
+    const vow = ctl.legal().find((a) => a.type === 'vow' && (a as { vow?: string }).vow === 'guard_vow');
+    expect(vow && ctl.perform(vow)).toBe(true);
+    expect(effectText(game.db, 'shield', ctl.previewFx().get(5) ?? {})).toBe('기절4.2초');
   });
 
   it('상점 버튼은 가격과 아이템 효과를 함께 보여주고, 모든 아이템에 설명이 있다', () => {

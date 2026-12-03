@@ -2,7 +2,7 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { makeGame, parseFlags } from '../sim/setup';
 import { PlayController } from './controller';
-import { enemyText, evolvedName, panelEntries, statusLines, unitText } from './panel';
+import { effectText, enemyText, evolvedName,panelEntries, statusLines, unitText } from './panel';
 import { theme } from './theme';
 import { battleView, boardView, cellCenter, roleShape, spinningSymbols, unitColor, type ShapeKind, type ShapeView } from './viewmodel';
 
@@ -267,6 +267,9 @@ async function boot(): Promise<void> {
           label(texts, `${db.units[cell.unit]?.name ?? cell.unit} Lv${cell.level}`, cell.x, cell.y + half - 12, F.s, C.text);
           const branch = evolvedName(ctl.obs(), cell.index);
           if (branch) label(texts, branch, cell.x, cell.y - half + 10, F.s, C.gold);
+          const fx = ctl.mode === 'prep' ? ctl.previewFx().get(cell.index) : undefined;
+          const effect = fx ? effectText(db, cell.unit, fx) : '';
+          if (effect) label(texts, effect, cell.x, cell.y + half - L.effectUp, F.s, C.accent);
         }
       }
     }

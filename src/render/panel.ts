@@ -38,6 +38,25 @@ export function fxText(db: ContentDB, behavior: UnitBehaviorId, fx: Record<strin
   return out.join(', ');
 }
 
+/**
+ * 칸 하나에 실제로 적용될 행동 변경(시너지/아이템/전직/서약이 합쳐진 결과)을 짧게. 바뀐 게 없으면 ''.
+ * 방패병은 기절 간격, 나머지는 공격 간격이 기본과 다를 때만 초 단위로 쓴다 (칸 폭이 좁다)
+ */
+export function effectText(db: ContentDB, unit: string, fx: Record<string, number>): string {
+  const def = db.units[unit];
+  if (!def) return '';
+  const secs = (ticks: number): string => `${Number((ticks / db.rules.ticksPerSecond).toFixed(2))}초`;
+  const cooldown = Math.max(1, def.cooldown + (fx.cdAdd ?? 0));
+  const out: string[] = [];
+  if ((fx.pierce ?? 0) > 0) out.push('관통');
+  const every = def.params.stunEvery;
+  if (every !== undefined) {
+    const stun = (fx.stunEvery ?? every) * cooldown;
+    if (stun !== every * def.cooldown) out.push(`기절${secs(stun)}`);
+  } else if (cooldown !== def.cooldown) out.push(`간격${secs(cooldown)}`);
+  return out.join(' ');
+}
+
 /** 아이템이 무엇을 바꾸는지 한 줄로. 수치는 아이템 데이터의 params 에서 읽는다 */
 export function itemText(id: string): string {
   const def = ITEMS.find((i) => i.id === id);
